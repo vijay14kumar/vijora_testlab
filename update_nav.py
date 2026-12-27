@@ -22,11 +22,26 @@ def build_nav_json():
         if not line or ";" not in line:
             continue
         parts = [p.strip() for p in line.split(";")]
-        if len(parts) < 6:
+
+        code = parts[0]
+        if not code.isdigit() or code in seen_codes:
             continue
 
-        code, name, nav_str, date_str = parts[0], parts[3], parts[4], parts[5]
-        if not code.isdigit() or code in seen_codes:
+        # Naya 8-column AMFI format: Code;ISIN1;ISIN2;Scheme Name;Plan;Option;NAV;Date
+        if len(parts) >= 8:
+            base_name = parts[3]
+            plan = parts[4]
+            option = parts[5]
+            nav_str = parts[6]
+            date_str = parts[7]
+            extra = " - ".join([x for x in [plan, option] if x and x != "-"])
+            name = (base_name + " - " + extra) if extra else base_name
+        # Purana 6-column AMFI format: Code;ISIN1;ISIN2;Scheme Name;NAV;Date
+        elif len(parts) >= 6:
+            name = parts[3]
+            nav_str = parts[4]
+            date_str = parts[5]
+        else:
             continue
 
         try:
@@ -49,7 +64,7 @@ def build_nav_json():
 
     print("Total valid schemes extracted: " + str(len(nav_list)))
     if len(nav_list) < 5000:
-        raise RuntimeError("Too few schemes (" + str(len(nav_list)) + "). Worker returned: " + raw_text[:120])
+        raise RuntimeError("Too few schemes (" + str(len(nav_list)) + ").")
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(nav_list, f, separators=(",", ":"), ensure_ascii=False)
