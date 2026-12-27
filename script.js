@@ -12,7 +12,7 @@ function setAnyText(ids, text) {
 }
 
 function switchSection(tabName) {
-  var sections = ["home", "mf", "nfo", "ncd", "calc"];
+  var sections = ["home", "mf", "nfo", "ncd", "sif", "calc"];
   sections.forEach(function(sec) {
     var secEl = findEl(["section-" + sec, sec + "-section", sec + "Section"]);
     var tabEl = findEl(["tab-" + sec, sec + "-tab", sec + "Tab"]);
@@ -39,6 +39,7 @@ var schemeCache = {};
 var currentNavHistory = [];
 var displayedNFOList = [];
 var displayedNCDList = [];
+var displayedSIFList = [];
 var amfiLiveMap = null;
 
 function getStatusElement() {
@@ -281,8 +282,6 @@ function selectScheme(code) {
 
 function selectQuickFund(code) { loadSchemeDetails(code); }
 
-// ***********************PART 1 END***********************************************************************
-
 function setSchemeTitleText(text) {
   var el = findEl(["scheme-name", "schemeName", "schemeTitle", "fund-name"]) || getHeadingByText("Loading scheme");
   if (el) el.textContent = text;
@@ -371,6 +370,10 @@ function applySchemeData(json, code) {
   renderSvgGraph("1Y");
 }
 
+// *********************** PART 1 END ***********************
+
+
+// *********************** PART 2 START ***********************
 function getNavDaysAgo(days) {
   var latest = currentNavHistory[currentNavHistory.length - 1];
   var targetTime = latest.dateObj.getTime() - days * 86400000;
@@ -636,9 +639,7 @@ async function createAndExportMfJpg(isShare) {
   ctx.fillRect(0, 105, 900, 5);
 
   var logo = await getBrandLogo();
-  if (logo) {
-    ctx.drawImage(logo, 40, 18, 68, 68);
-  }
+  if (logo) ctx.drawImage(logo, 40, 18, 68, 68);
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 30px sans-serif";
@@ -675,18 +676,15 @@ async function createAndExportMfJpg(isShare) {
 
   ctx.fillStyle = "#0b192c";
   ctx.font = "bold 15px sans-serif";
-  ctx.fillText("Contact Vijora Wealth (" + ARN_NUMBER + ") for SIP, Lumpsum, NFO & NCD Advisory  |  vijorawealth.com", 40, 480);
+  ctx.fillText("Contact Vijora Wealth (" + ARN_NUMBER + ") for SIP, Lumpsum, NFO, NCD & SIF Advisory  |  vijorawealth.com", 40, 480);
 
   var fileName = name.replace(/[^a-z0-9]/gi, "_") + "_VijoraWealth.jpg";
   var dataUrl = canvas.toDataURL("image/jpeg", 0.95);
 
   if (!isShare) {
     var link = document.createElement("a");
-    link.download = fileName;
-    link.href = dataUrl;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    link.download = fileName; link.href = dataUrl;
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
     return;
   }
 
@@ -695,68 +693,39 @@ async function createAndExportMfJpg(isShare) {
     if (blob && navigator.canShare) {
       var file = new File([blob], fileName, { type: "image/jpeg" });
       if (navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: "Vijora Wealth", text: shareMsg });
-          return;
-        } catch (err) {
-          if (err.name === "AbortError") return;
-        }
+        try { await navigator.share({ files: [file], title: "Vijora Wealth", text: shareMsg }); return; } catch (err) { if (err.name === "AbortError") return; }
       }
     }
     var link = document.createElement("a");
-    link.download = fileName;
-    link.href = dataUrl;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    link.download = fileName; link.href = dataUrl;
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
     window.open(WA_HOST + SL + "?text=" + encodeURIComponent(shareMsg), "_blank");
   }, "image/jpeg", 0.95);
 }
 
-// Button Click Binding (ID aur Text dono se auto-detect)
 document.addEventListener("click", function(e) {
   var btn = e.target.closest("button, a");
   if (!btn) return;
-  var id = btn.id || "";
-  var txt = btn.textContent || "";
-  if (id === "download-jpg-btn" || id === "downloadJpgBtn" || txt.indexOf("Download Report (JPG)") !== -1) {
-    e.preventDefault();
-    createAndExportMfJpg(false);
-  } else if (id === "whatsapp-share-btn" || id === "whatsappShareBtn" || txt.indexOf("Share Report (JPG)") !== -1) {
-    e.preventDefault();
-    createAndExportMfJpg(true);
-  }
+  var id = btn.id || "", txt = btn.textContent || "";
+  if (id === "download-jpg-btn" || id === "downloadJpgBtn" || txt.indexOf("Download Report (JPG)") !== -1) { e.preventDefault(); createAndExportMfJpg(false); }
+  else if (id === "whatsapp-share-btn" || id === "whatsappShareBtn" || txt.indexOf("Share Report (JPG)") !== -1) { e.preventDefault(); createAndExportMfJpg(true); }
 });
 
-// ==================== LATEST NFO SECTION (STRICTLY FROM nfos.json) ====================
-var displayedNFOList = [];
-
+// ==================== LATEST NFO SECTION ====================
 async function loadLatestNFOs() {
   var nfoGrid = findEl(["nfo-grid", "nfoGrid", "nfo-list", "nfoContainer"]);
   if (!nfoGrid) return;
-
   var rawList = [];
   try {
     var res = await fetch("./nfos.json?t=" + Date.now());
-    if (res.ok) {
-      var json = await res.json();
-      rawList = Array.isArray(json) ? json : (json.nfos || json.data || []);
-    }
-  } catch (e) {
-    rawList = [];
-  }
+    if (res.ok) { var json = await res.json(); rawList = Array.isArray(json) ? json : (json.nfos || json.data || []); }
+  } catch (e) { rawList = []; }
 
-  var today = new Date();
-  today.setHours(0, 0, 0, 0);
-
+  var today = new Date(); today.setHours(0, 0, 0, 0);
   displayedNFOList = rawList.map(function(item) {
-    var openStr = item.openDate || item.open_date || "—";
-    var closeStr = item.closeDate || item.close_date || "—";
-    var openD = new Date(openStr);
-    var closeD = new Date(closeStr);
-    openD.setHours(0, 0, 0, 0);
-    closeD.setHours(23, 59, 59, 999);
-
+    var openStr = item.openDate || item.open_date || "—", closeStr = item.closeDate || item.close_date || "—";
+    var openD = new Date(openStr), closeD = new Date(closeStr);
+    openD.setHours(0, 0, 0, 0); closeD.setHours(23, 59, 59, 999);
     var liveStatus = item.status || "● Live NFO";
     if (!isNaN(openD.getTime()) && !isNaN(closeD.getTime())) {
       if (today < openD) liveStatus = "● Upcoming NFO";
@@ -764,284 +733,161 @@ async function loadLatestNFOs() {
       else if (today >= openD && today <= closeD) liveStatus = "● Live NFO";
       else liveStatus = "CLOSED";
     }
-
-    return {
-      amc: item.amc || item.fund_house || "Mutual Fund",
-      name: item.name || item.scheme_name || "New Fund Offer",
-      category: item.category || item.scheme_category || "Mutual Fund NFO",
-      openDate: openStr,
-      closeDate: closeStr,
-      allotmentDate: item.allotmentDate || item.allotment_date || "—",
-      minInvest: item.minInvest || item.min_investment || "₹500",
-      dynamicStatus: liveStatus
-    };
+    return { amc: item.amc || item.fund_house || "Mutual Fund", name: item.name || item.scheme_name || "New Fund Offer", category: item.category || item.scheme_category || "Mutual Fund NFO", openDate: openStr, closeDate: closeStr, allotmentDate: item.allotmentDate || item.allotment_date || "—", minInvest: item.minInvest || item.min_investment || "₹500", dynamicStatus: liveStatus };
   }).filter(function(n) { return n.dynamicStatus !== "CLOSED"; });
 
-  if (displayedNFOList.length === 0) {
-    nfoGrid.innerHTML = '<div style="padding:20px;text-align:center;color:#64748b;">No active NFOs available in nfos.json right now.</div>';
-    return;
-  }
-
+  if (displayedNFOList.length === 0) { nfoGrid.innerHTML = '<div style="padding:20px;text-align:center;color:#64748b;">No active NFOs available in nfos.json right now.</div>'; return; }
   nfoGrid.innerHTML = displayedNFOList.map(function(nfo) {
     var msg = encodeURIComponent("Hello Vijora Wealth, I would like details on investing in the *" + nfo.name + "* NFO.");
-    return (
-      '<div class="opp-card"><div>' +
-      '<div class="opp-top"><span class="opp-tag">' + nfo.category + '</span><span class="opp-status">' + nfo.dynamicStatus + '</span></div>' +
-      '<h3 class="opp-title">' + nfo.name + '</h3>' +
-      '<div class="opp-metrics">' +
-      '<div class="metric-item"><span>NFO Period</span><strong>' + nfo.openDate + ' - ' + nfo.closeDate + '</strong></div>' +
-      '<div class="metric-item"><span>Allotment Date</span><strong>' + nfo.allotmentDate + '</strong></div>' +
-      '<div class="metric-item"><span>Min. Investment</span><strong>' + nfo.minInvest + '</strong></div>' +
-      '<div class="metric-item"><span>Offer Price</span><strong>₹10 / Unit</strong></div>' +
-      '<div class="metric-item" style="grid-column: span 2;"><span>Fund House</span><strong>' + nfo.amc + '</strong></div>' +
-      '</div></div>' +
-      '<a href="' + WA_HOST + SL + WHATSAPP_NUMBER + '?text=' + msg + '" target="_blank" class="opp-cta">📲 Apply / Details on WhatsApp</a></div>'
-    );
+    return '<div class="opp-card"><div><div class="opp-top"><span class="opp-tag">' + nfo.category + '</span><span class="opp-status">' + nfo.dynamicStatus + '</span></div><h3 class="opp-title">' + nfo.name + '</h3><div class="opp-metrics"><div class="metric-item"><span>NFO Period</span><strong>' + nfo.openDate + ' - ' + nfo.closeDate + '</strong></div><div class="metric-item"><span>Allotment Date</span><strong>' + nfo.allotmentDate + '</strong></div><div class="metric-item"><span>Min. Investment</span><strong>' + nfo.minInvest + '</strong></div><div class="metric-item"><span>Offer Price</span><strong>₹10 / Unit</strong></div><div class="metric-item" style="grid-column: span 2;"><span>Fund House</span><strong>' + nfo.amc + '</strong></div></div></div><a href="' + WA_HOST + SL + WHATSAPP_NUMBER + '?text=' + msg + '" target="_blank" class="opp-cta">📲 Apply / Details on WhatsApp</a></div>';
   }).join("");
 }
 
 async function downloadAllNfoPoster(isShare) {
   var list = displayedNFOList;
-  if (!list || list.length === 0) {
-    alert("No active NFOs available to download.");
-    return;
-  }
-
-  var c = document.createElement("canvas");
-  c.width = 1080;
-  c.height = 340 + list.length * 125;
+  if (!list || list.length === 0) { alert("No active NFOs available to download."); return; }
+  var c = document.createElement("canvas"); c.width = 1080; c.height = 340 + list.length * 125;
   var ctx = c.getContext("2d");
-
-  ctx.fillStyle = "#f4f7fb";
-  ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = "#0b192c";
-  ctx.fillRect(0, 0, c.width, 175);
-  ctx.fillStyle = "#d4af37";
-  ctx.fillRect(0, 175, c.width, 6);
-
-  var logo = await getBrandLogo();
-  if (logo) ctx.drawImage(logo, 48, 32, 86, 86);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 34px sans-serif";
-  ctx.fillText("VIJORA WEALTH", 152, 72);
-  ctx.fillStyle = "#d4af37";
-  ctx.font = "bold 15px sans-serif";
-  ctx.fillText("LATEST NEW FUND OFFERS (NFO)  |  " + ARN_NUMBER, 152, 106);
-
+  ctx.fillStyle = "#f4f7fb"; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = "#0b192c"; ctx.fillRect(0, 0, c.width, 175);
+  ctx.fillStyle = "#d4af37"; ctx.fillRect(0, 175, c.width, 6);
+  var logo = await getBrandLogo(); if (logo) ctx.drawImage(logo, 48, 32, 86, 86);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 34px sans-serif"; ctx.fillText("VIJORA WEALTH", 152, 72);
+  ctx.fillStyle = "#d4af37"; ctx.font = "bold 15px sans-serif"; ctx.fillText("LATEST NEW FUND OFFERS (NFO)  |  " + ARN_NUMBER, 152, 106);
   list.forEach(function(nfo, i) {
     var y = 200 + i * 125;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(48, y, 984, 108);
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.strokeRect(48, y, 984, 108);
-    ctx.fillStyle = "#d4af37";
-    ctx.fillRect(48, y, 7, 108);
-
-    ctx.fillStyle = "#0b192c";
-    ctx.font = "bold 20px sans-serif";
-    ctx.fillText(nfo.name, 72, y + 36);
-    ctx.fillStyle = "#64748b";
-    ctx.font = "15px sans-serif";
-    ctx.fillText(nfo.amc + " | " + nfo.category, 72, y + 62);
-    ctx.fillStyle = "#059669";
-    ctx.font = "bold 15px sans-serif";
-    ctx.fillText("Open: " + nfo.openDate + " | Close: " + nfo.closeDate + " | Min: " + nfo.minInvest, 72, y + 88);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(48, y, 984, 108); ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(48, y, 984, 108);
+    ctx.fillStyle = "#d4af37"; ctx.fillRect(48, y, 7, 108);
+    ctx.fillStyle = "#0b192c"; ctx.font = "bold 20px sans-serif"; ctx.fillText(nfo.name, 72, y + 36);
+    ctx.fillStyle = "#64748b"; ctx.font = "15px sans-serif"; ctx.fillText(nfo.amc + " | " + nfo.category, 72, y + 62);
+    ctx.fillStyle = "#059669"; ctx.font = "bold 15px sans-serif"; ctx.fillText("Open: " + nfo.openDate + " | Close: " + nfo.closeDate + " | Min: " + nfo.minInvest, 72, y + 88);
   });
-
   var fy = c.height - 115;
-  ctx.fillStyle = "#0b192c";
-  ctx.fillRect(0, fy, c.width, 115);
-  ctx.fillStyle = "#f7e488";
-  ctx.font = "bold 18px sans-serif";
-  ctx.fillText("Invest Now with VIJORA WEALTH (" + ARN_NUMBER + ") | +91 91357 12905 | www.vijorawealth.com", 48, fy + 48);
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "13px sans-serif";
-  ctx.fillText("Mutual Fund investments are subject to market risks. Read all scheme related documents carefully.", 48, fy + 82);
-
-  var fileName = "Vijora_Wealth_Latest_NFOs.jpg";
-  var dataUrl = c.toDataURL("image/jpeg", 0.95);
-  if (!isShare) {
-    var a = document.createElement("a");
-    a.download = fileName;
-    a.href = dataUrl;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    return;
-  }
-
+  ctx.fillStyle = "#0b192c"; ctx.fillRect(0, fy, c.width, 115);
+  ctx.fillStyle = "#f7e488"; ctx.font = "bold 18px sans-serif"; ctx.fillText("Invest Now with VIJORA WEALTH (" + ARN_NUMBER + ") | +91 91357 12905 | vijorawealth.com", 48, fy + 48);
+  ctx.fillStyle = "#94a3b8"; ctx.font = "13px sans-serif"; ctx.fillText("Mutual Fund investments are subject to market risks. Read all scheme related documents carefully.", 48, fy + 82);
+  var fileName = "Vijora_Wealth_Latest_NFOs.jpg", dataUrl = c.toDataURL("image/jpeg", 0.95);
+  if (!isShare) { var a = document.createElement("a"); a.download = fileName; a.href = dataUrl; document.body.appendChild(a); a.click(); document.body.removeChild(a); return; }
   var msg = "VIJORA WEALTH (" + ARN_NUMBER + ") - Latest Active Mutual Fund NFOs";
   c.toBlob(async function(blob) {
-    if (blob && navigator.canShare) {
-      var f = new File([blob], fileName, { type: "image/jpeg" });
-      if (navigator.canShare({ files: [f] })) {
-        try { await navigator.share({ files: [f], title: "Vijora Wealth NFOs", text: msg }); return; } catch (e) {}
-      }
-    }
-    var a = document.createElement("a");
-    a.download = fileName;
-    a.href = dataUrl;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    if (blob && navigator.canShare) { var f = new File([blob], fileName, { type: "image/jpeg" }); if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: "Vijora Wealth NFOs", text: msg }); return; } catch (e) {} } }
+    var a = document.createElement("a"); a.download = fileName; a.href = dataUrl; document.body.appendChild(a); a.click(); document.body.removeChild(a);
     window.open(WA_HOST + SL + "?text=" + encodeURIComponent(msg), "_blank");
   }, "image/jpeg", 0.95);
 }
-
 loadLatestNFOs();
 
-// ==================== HIGH-YIELD NCD SECTION (STRICTLY FROM ncds.json) ====================
-var displayedNCDList = [];
-
+// ==================== HIGH-YIELD NCD SECTION ====================
 async function loadHighYieldNCDs() {
   var ncdGrid = findEl(["ncd-grid", "ncdGrid", "ncd-list", "ncdContainer"]);
   if (!ncdGrid) return;
-
   var rawList = [];
   try {
     var res = await fetch("./ncds.json?t=" + Date.now());
-    if (res.ok) {
-      var json = await res.json();
-      rawList = Array.isArray(json) ? json : (json.ncds || json.data || []);
-    }
-  } catch (e) {
-    rawList = [];
-  }
+    if (res.ok) { var json = await res.json(); rawList = Array.isArray(json) ? json : (json.ncds || json.data || []); }
+  } catch (e) { rawList = []; }
 
   displayedNCDList = rawList.map(function(item) {
-    var st = item.status || "● Active";
-    if (st.indexOf("●") !== 0) st = "● " + st;
-    return {
-      issuer: item.issuer || item.company || item.name || "Corporate Issuer",
-      name: item.name || item.issuer || item.company || "Secured NCD Issue",
-      rating: item.rating || "Rated NCD",
-      coupon: item.coupon || item.coupon_rate || item.yield || "—",
-      maturityDate: item.maturityDate || item.maturity_date || "—",
-      security: item.security || item.type || "Secured",
-      payout: item.payout || "Monthly / Annual",
-      faceValue: item.faceValue || item.face_value || "₹1,000",
-      minInvest: item.minInvest || item.min_investment || "₹10,000",
-      status: st
-    };
+    var st = item.status || "● Active"; if (st.indexOf("●") !== 0) st = "● " + st;
+    return { issuer: item.issuer || item.company || item.name || "Corporate Issuer", name: item.name || item.issuer || item.company || "Secured NCD Issue", rating: item.rating || "Rated NCD", coupon: item.coupon || item.coupon_rate || item.yield || "—", maturityDate: item.maturityDate || item.maturity_date || "—", security: item.security || item.type || "Secured", payout: item.payout || "Monthly / Annual", faceValue: item.faceValue || item.face_value || "₹1,000", minInvest: item.minInvest || item.min_investment || "₹10,000", status: st };
   });
 
-  if (displayedNCDList.length === 0) {
-    ncdGrid.innerHTML = '<div style="padding:20px;text-align:center;color:#64748b;">No active NCD issues available in ncds.json right now.</div>';
-    return;
-  }
-
+  if (displayedNCDList.length === 0) { ncdGrid.innerHTML = '<div style="padding:20px;text-align:center;color:#64748b;">No active NCD issues available in ncds.json right now.</div>'; return; }
   ncdGrid.innerHTML = displayedNCDList.map(function(ncd) {
-    var msg = encodeURIComponent(
-      "Hello Vijora Wealth, I would like details on investing in the *" + ncd.name + "* NCD (Coupon: " + ncd.coupon + ", Maturity: " + ncd.maturityDate + ", Min. Investment: " + ncd.minInvest + ")."
-    );
-    return (
-      '<div class="opp-card"><div>' +
-      '<div class="opp-top"><span class="opp-tag">Rating: ' + ncd.rating + '</span><span class="opp-status">' + ncd.status + '</span></div>' +
-      '<h3 class="opp-title">' + ncd.name + '</h3>' +
-      '<div class="opp-metrics">' +
-      '<div class="metric-item"><span>Coupon Rate</span><strong style="color:#059669;">' + ncd.coupon + '</strong></div>' +
-      '<div class="metric-item"><span>Maturity Date</span><strong>' + ncd.maturityDate + '</strong></div>' +
-      '<div class="metric-item"><span>Security</span><strong>' + ncd.security + '</strong></div>' +
-      '<div class="metric-item"><span>Payout</span><strong>' + ncd.payout + '</strong></div>' +
-      '<div class="metric-item"><span>Face Value</span><strong>' + ncd.faceValue + '</strong></div>' +
-      '<div class="metric-item"><span>Min. Investment</span><strong>' + ncd.minInvest + '</strong></div>' +
-      '</div></div>' +
-      '<a href="' + WA_HOST + SL + WHATSAPP_NUMBER + '?text=' + msg + '" target="_blank" class="opp-cta">📲 Request NCD Form on WhatsApp</a></div>'
-    );
+    var msg = encodeURIComponent("Hello Vijora Wealth, I would like details on investing in the *" + ncd.name + "* NCD (Coupon: " + ncd.coupon + ", Maturity: " + ncd.maturityDate + ", Min. Investment: " + ncd.minInvest + ").");
+    return '<div class="opp-card"><div><div class="opp-top"><span class="opp-tag">Rating: ' + ncd.rating + '</span><span class="opp-status">' + ncd.status + '</span></div><h3 class="opp-title">' + ncd.name + '</h3><div class="opp-metrics"><div class="metric-item"><span>Coupon Rate</span><strong style="color:#059669;">' + ncd.coupon + '</strong></div><div class="metric-item"><span>Maturity Date</span><strong>' + ncd.maturityDate + '</strong></div><div class="metric-item"><span>Security</span><strong>' + ncd.security + '</strong></div><div class="metric-item"><span>Payout</span><strong>' + ncd.payout + '</strong></div><div class="metric-item"><span>Face Value</span><strong>' + ncd.faceValue + '</strong></div><div class="metric-item"><span>Min. Investment</span><strong>' + ncd.minInvest + '</strong></div></div></div><a href="' + WA_HOST + SL + WHATSAPP_NUMBER + '?text=' + msg + '" target="_blank" class="opp-cta">📲 Request NCD Form on WhatsApp</a></div>';
   }).join("");
 }
 
 async function downloadAllNcdPoster(isShare) {
   var list = displayedNCDList;
-  if (!list || list.length === 0) {
-    alert("No active NCDs available to download.");
-    return;
-  }
-
-  var c = document.createElement("canvas");
-  c.width = 1080;
-  c.height = 340 + list.length * 125;
+  if (!list || list.length === 0) { alert("No active NCDs available to download."); return; }
+  var c = document.createElement("canvas"); c.width = 1080; c.height = 340 + list.length * 125;
   var ctx = c.getContext("2d");
-
-  ctx.fillStyle = "#f4f7fb";
-  ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = "#0b192c";
-  ctx.fillRect(0, 0, c.width, 175);
-  ctx.fillStyle = "#d4af37";
-  ctx.fillRect(0, 175, c.width, 6);
-
-  var logo = await getBrandLogo();
-  if (logo) ctx.drawImage(logo, 48, 32, 86, 86);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 34px sans-serif";
-  ctx.fillText("VIJORA WEALTH", 152, 72);
-  ctx.fillStyle = "#d4af37";
-  ctx.font = "bold 15px sans-serif";
-  ctx.fillText("HIGH-YIELD CORPORATE NCDs  |  " + ARN_NUMBER, 152, 106);
-
+  ctx.fillStyle = "#f4f7fb"; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = "#0b192c"; ctx.fillRect(0, 0, c.width, 175);
+  ctx.fillStyle = "#d4af37"; ctx.fillRect(0, 175, c.width, 6);
+  var logo = await getBrandLogo(); if (logo) ctx.drawImage(logo, 48, 32, 86, 86);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 34px sans-serif"; ctx.fillText("VIJORA WEALTH", 152, 72);
+  ctx.fillStyle = "#d4af37"; ctx.font = "bold 15px sans-serif"; ctx.fillText("HIGH-YIELD CORPORATE NCDs  |  " + ARN_NUMBER, 152, 106);
   list.forEach(function(ncd, i) {
     var y = 200 + i * 125;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(48, y, 984, 108);
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.strokeRect(48, y, 984, 108);
-    ctx.fillStyle = "#d4af37";
-    ctx.fillRect(48, y, 7, 108);
-
-    ctx.fillStyle = "#0b192c";
-    ctx.font = "bold 20px sans-serif";
-    ctx.fillText(ncd.name, 72, y + 36);
-    ctx.fillStyle = "#64748b";
-    ctx.font = "15px sans-serif";
-    ctx.fillText("Rating: " + ncd.rating + " | " + ncd.security + " | Payout: " + ncd.payout, 72, y + 62);
-    ctx.fillStyle = "#059669";
-    ctx.font = "bold 15px sans-serif";
-    ctx.fillText("Coupon: " + ncd.coupon + " | Maturity: " + ncd.maturityDate + " | Min: " + ncd.minInvest, 72, y + 88);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(48, y, 984, 108); ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(48, y, 984, 108);
+    ctx.fillStyle = "#d4af37"; ctx.fillRect(48, y, 7, 108);
+    ctx.fillStyle = "#0b192c"; ctx.font = "bold 20px sans-serif"; ctx.fillText(ncd.name, 72, y + 36);
+    ctx.fillStyle = "#64748b"; ctx.font = "15px sans-serif"; ctx.fillText("Rating: " + ncd.rating + " | " + ncd.security + " | Payout: " + ncd.payout, 72, y + 62);
+    ctx.fillStyle = "#059669"; ctx.font = "bold 15px sans-serif"; ctx.fillText("Coupon: " + ncd.coupon + " | Maturity: " + ncd.maturityDate + " | Min: " + ncd.minInvest, 72, y + 88);
   });
-
   var fy = c.height - 115;
-  ctx.fillStyle = "#0b192c";
-  ctx.fillRect(0, fy, c.width, 115);
-  ctx.fillStyle = "#f7e488";
-  ctx.font = "bold 18px sans-serif";
-  ctx.fillText("Apply for NCDs with VIJORA WEALTH (" + ARN_NUMBER + ") | +91 91357 12905 | www.vijorawealth.com", 48, fy + 48);
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "13px sans-serif";
-  ctx.fillText("Corporate NCD investments are subject to credit and market risks. Read offer documents carefully.", 48, fy + 82);
-
-  var fileName = "Vijora_Wealth_High_Yield_NCDs.jpg";
-  var dataUrl = c.toDataURL("image/jpeg", 0.95);
-  if (!isShare) {
-    var a = document.createElement("a");
-    a.download = fileName;
-    a.href = dataUrl;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    return;
-  }
-
+  ctx.fillStyle = "#0b192c"; ctx.fillRect(0, fy, c.width, 115);
+  ctx.fillStyle = "#f7e488"; ctx.font = "bold 18px sans-serif"; ctx.fillText("Apply for NCDs with VIJORA WEALTH (" + ARN_NUMBER + ") | +91 91357 12905 | vijorawealth.com", 48, fy + 48);
+  ctx.fillStyle = "#94a3b8"; ctx.font = "13px sans-serif"; ctx.fillText("Corporate NCD investments are subject to credit and market risks. Read offer documents carefully.", 48, fy + 82);
+  var fileName = "Vijora_Wealth_High_Yield_NCDs.jpg", dataUrl = c.toDataURL("image/jpeg", 0.95);
+  if (!isShare) { var a = document.createElement("a"); a.download = fileName; a.href = dataUrl; document.body.appendChild(a); a.click(); document.body.removeChild(a); return; }
   var msg = "VIJORA WEALTH (" + ARN_NUMBER + ") - High-Yield Secured Corporate NCDs";
   c.toBlob(async function(blob) {
-    if (blob && navigator.canShare) {
-      var f = new File([blob], fileName, { type: "image/jpeg" });
-      if (navigator.canShare({ files: [f] })) {
-        try { await navigator.share({ files: [f], title: "Vijora Wealth NCDs", text: msg }); return; } catch (e) {}
-      }
-    }
-    var a = document.createElement("a");
-    a.download = fileName;
-    a.href = dataUrl;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    if (blob && navigator.canShare) { var f = new File([blob], fileName, { type: "image/jpeg" }); if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: "Vijora Wealth NCDs", text: msg }); return; } catch (e) {} } }
+    var a = document.createElement("a"); a.download = fileName; a.href = dataUrl; document.body.appendChild(a); a.click(); document.body.removeChild(a);
     window.open(WA_HOST + SL + "?text=" + encodeURIComponent(msg), "_blank");
   }, "image/jpeg", 0.95);
 }
-
 loadHighYieldNCDs();
+
+// ==================== SPECIALIZED INVESTMENT FUNDS (SIF) ====================
+async function loadSpecializedFunds() {
+  var sifGrid = findEl(["sif-grid", "sifGrid", "sif-list", "sifContainer"]);
+  if (!sifGrid) return;
+  var rawList = [];
+  try {
+    var res = await fetch("./sifs.json?t=" + Date.now());
+    if (res.ok) { var json = await res.json(); rawList = Array.isArray(json) ? json : (json.sifs || json.data || []); }
+  } catch (e) { rawList = []; }
+
+  displayedSIFList = rawList.map(function(item) {
+    var st = item.status || "● Open-Ended"; if (st.indexOf("●") !== 0) st = "● " + st;
+    return { amc: item.amc || item.fund_house || "Mutual Fund AMC", name: item.name || item.scheme_name || "Specialized Investment Fund", strategy: item.strategy || item.category || "Long-Short Strategy", riskBand: item.riskBand || item.risk_band || "Level 4", redemption: item.redemption || "Mon & Wed", minInvest: item.minInvest || item.min_investment || "₹10,00,000", status: st };
+  });
+
+  if (displayedSIFList.length === 0) { sifGrid.innerHTML = '<div style="padding:20px;text-align:center;color:#64748b;">No active SIF schemes available in sifs.json right now.</div>'; return; }
+  sifGrid.innerHTML = displayedSIFList.map(function(sif) {
+    var msg = encodeURIComponent("Hello Vijora Wealth, I would like details on investing in the *" + sif.name + "* SIF (Strategy: " + sif.strategy + ", Min. Investment: " + sif.minInvest + ").");
+    return '<div class="opp-card"><div><div class="opp-top"><span class="opp-tag">' + sif.strategy + '</span><span class="opp-status">' + sif.status + '</span></div><h3 class="opp-title">' + sif.name + '</h3><div class="opp-metrics"><div class="metric-item"><span>Min. Investment</span><strong style="color:#059669;">' + sif.minInvest + '</strong></div><div class="metric-item"><span>Risk Band</span><strong>' + sif.riskBand + '</strong></div><div class="metric-item"><span>Redemption</span><strong>' + sif.redemption + '</strong></div><div class="metric-item"><span>Regulation</span><strong>SEBI SIF</strong></div><div class="metric-item" style="grid-column: span 2;"><span>Fund House</span><strong>' + sif.amc + '</strong></div></div></div><a href="' + WA_HOST + SL + WHATSAPP_NUMBER + '?text=' + msg + '" target="_blank" class="opp-cta">📲 Request SIF Fact Sheet on WhatsApp</a></div>';
+  }).join("");
+}
+
+async function downloadAllSifPoster(isShare) {
+  var list = displayedSIFList;
+  if (!list || list.length === 0) { alert("No active SIF schemes available to download."); return; }
+  var c = document.createElement("canvas"); c.width = 1080; c.height = 340 + list.length * 125;
+  var ctx = c.getContext("2d");
+  ctx.fillStyle = "#f4f7fb"; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = "#0b192c"; ctx.fillRect(0, 0, c.width, 175);
+  ctx.fillStyle = "#d4af37"; ctx.fillRect(0, 175, c.width, 6);
+  var logo = await getBrandLogo(); if (logo) ctx.drawImage(logo, 48, 32, 86, 86);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 34px sans-serif"; ctx.fillText("VIJORA WEALTH", 152, 72);
+  ctx.fillStyle = "#d4af37"; ctx.font = "bold 15px sans-serif"; ctx.fillText("SPECIALIZED INVESTMENT FUNDS (SIF)  |  " + ARN_NUMBER, 152, 106);
+  list.forEach(function(sif, i) {
+    var y = 200 + i * 125;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(48, y, 984, 108); ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(48, y, 984, 108);
+    ctx.fillStyle = "#d4af37"; ctx.fillRect(48, y, 7, 108);
+    ctx.fillStyle = "#0b192c"; ctx.font = "bold 20px sans-serif"; ctx.fillText(sif.name, 72, y + 36);
+    ctx.fillStyle = "#64748b"; ctx.font = "15px sans-serif"; ctx.fillText(sif.amc + " | " + sif.strategy + " | Risk: " + sif.riskBand, 72, y + 62);
+    ctx.fillStyle = "#059669"; ctx.font = "bold 15px sans-serif"; ctx.fillText("Min. Investment: " + sif.minInvest + " | Redemption: " + sif.redemption + " | " + sif.status, 72, y + 88);
+  });
+  var fy = c.height - 115;
+  ctx.fillStyle = "#0b192c"; ctx.fillRect(0, fy, c.width, 115);
+  ctx.fillStyle = "#f7e488"; ctx.font = "bold 18px sans-serif"; ctx.fillText("Invest in SIFs with VIJORA WEALTH (" + ARN_NUMBER + ") | +91 91357 12905 | vijorawealth.com", 48, fy + 48);
+  ctx.fillStyle = "#94a3b8"; ctx.font = "13px sans-serif"; ctx.fillText("SIF investments involve higher risk including potential loss of capital & liquidity risk. Read documents carefully.", 48, fy + 82);
+  var fileName = "Vijora_Wealth_Specialized_Investment_Funds.jpg", dataUrl = c.toDataURL("image/jpeg", 0.95);
+  if (!isShare) { var a = document.createElement("a"); a.download = fileName; a.href = dataUrl; document.body.appendChild(a); a.click(); document.body.removeChild(a); return; }
+  var msg = "VIJORA WEALTH (" + ARN_NUMBER + ") - Specialized Investment Funds (SIF)";
+  c.toBlob(async function(blob) {
+    if (blob && navigator.canShare) { var f = new File([blob], fileName, { type: "image/jpeg" }); if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: "Vijora Wealth SIFs", text: msg }); return; } catch (e) {} } }
+    var a = document.createElement("a"); a.download = fileName; a.href = dataUrl; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    window.open(WA_HOST + SL + "?text=" + encodeURIComponent(msg), "_blank");
+  }, "image/jpeg", 0.95);
+}
+loadSpecializedFunds();
 
 // ==================== CALCULATOR JPG POSTER DOWNLOAD & SHARE ====================
 async function exportCalcPoster(isShare) {
@@ -1058,99 +904,47 @@ async function exportCalcPoster(isShare) {
   var inv = invEl ? invEl.textContent.trim() : "₹18,00,000";
   var gain = gainEl ? gainEl.textContent.trim() : "₹32,45,760";
   var tot = totEl ? totEl.textContent.trim() : "₹50,45,760";
-  var planTitle = (typeof calcMode !== "undefined" && calcMode === "lumpsum")
-    ? "One-Time Lumpsum Plan"
-    : "Monthly SIP Plan";
+  var planTitle = (typeof calcMode !== "undefined" && calcMode === "lumpsum") ? "One-Time Lumpsum Plan" : "Monthly SIP Plan";
 
-  var c = document.createElement("canvas");
-  c.width = 900;
-  c.height = 520;
+  var c = document.createElement("canvas"); c.width = 900; c.height = 520;
   var ctx = c.getContext("2d");
+  ctx.fillStyle = "#f4f7fb"; ctx.fillRect(0, 0, 900, 520);
+  ctx.fillStyle = "#0b192c"; ctx.fillRect(0, 0, 900, 108);
+  ctx.fillStyle = "#d4af37"; ctx.fillRect(0, 108, 900, 5);
+  var logo = await getBrandLogo(); if (logo) ctx.drawImage(logo, 36, 16, 74, 74);
 
-  ctx.fillStyle = "#f4f7fb";
-  ctx.fillRect(0, 0, 900, 520);
-  ctx.fillStyle = "#0b192c";
-  ctx.fillRect(0, 0, 900, 108);
-  ctx.fillStyle = "#d4af37";
-  ctx.fillRect(0, 108, 900, 5);
-
-  var logo = await getBrandLogo();
-  if (logo) ctx.drawImage(logo, 36, 16, 74, 74);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 30px Georgia, serif";
-  ctx.fillText("VIJORA WEALTH", 124, 52);
-  ctx.fillStyle = "#d4af37";
-  ctx.font = "bold 13px sans-serif";
-  ctx.fillText("YOUR WEALTH, OUR COMMITMENT  |  WEALTH PROJECTION PLAN", 124, 80);
-
-  ctx.fillStyle = "#0b192c";
-  ctx.font = "bold 24px sans-serif";
-  ctx.fillText(planTitle + " (" + amt + " for " + yrs + " @ " + rate + " p.a.)", 40, 158);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 30px Georgia, serif"; ctx.fillText("VIJORA WEALTH", 124, 52);
+  ctx.fillStyle = "#d4af37"; ctx.font = "bold 13px sans-serif"; ctx.fillText("YOUR WEALTH, OUR COMMITMENT  |  WEALTH PROJECTION PLAN", 124, 80);
+  ctx.fillStyle = "#0b192c"; ctx.font = "bold 24px sans-serif"; ctx.fillText(planTitle + " (" + amt + " for " + yrs + " @ " + rate + " p.a.)", 40, 158);
 
   function drawPlanBox(x, y, w, h, label, value, valColor) {
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = "#64748b";
-    ctx.font = "15px sans-serif";
-    ctx.fillText(label, x + 20, y + 36);
-    ctx.fillStyle = valColor;
-    ctx.font = "bold 26px sans-serif";
-    ctx.fillText(value, x + 20, y + 78);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y, w, h); ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = "#64748b"; ctx.font = "15px sans-serif"; ctx.fillText(label, x + 20, y + 36);
+    ctx.fillStyle = valColor; ctx.font = "bold 26px sans-serif"; ctx.fillText(value, x + 20, y + 78);
   }
-
   drawPlanBox(40, 195, 400, 110, "Total Invested Amount", inv, "#0b192c");
   drawPlanBox(460, 195, 400, 110, "Estimated Wealth Gain", gain, "#059669");
 
-  ctx.fillStyle = "#0b192c";
-  ctx.fillRect(40, 325, 820, 95);
-  ctx.fillStyle = "#d4af37";
-  ctx.fillRect(40, 325, 8, 95);
-  ctx.fillStyle = "#f7e488";
-  ctx.font = "bold 16px sans-serif";
-  ctx.fillText("ESTIMATED FUTURE VALUE", 70, 362);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 32px sans-serif";
-  ctx.fillText(tot, 70, 402);
+  ctx.fillStyle = "#0b192c"; ctx.fillRect(40, 325, 820, 95);
+  ctx.fillStyle = "#d4af37"; ctx.fillRect(40, 325, 8, 95);
+  ctx.fillStyle = "#f7e488"; ctx.font = "bold 16px sans-serif"; ctx.fillText("ESTIMATED FUTURE VALUE", 70, 362);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 32px sans-serif"; ctx.fillText(tot, 70, 402);
 
-  ctx.fillStyle = "#0b192c";
-  ctx.fillRect(0, 448, 900, 72);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 14px sans-serif";
-  ctx.fillText("Vijora Wealth (" + ARN_NUMBER + ")  |  +91 91357 12905  |  " + CONTACT_EMAIL + "  |  www.vijorawealth.com", 40, 480);
-  ctx.fillStyle = "#d4af37";
-  ctx.font = "12px sans-serif";
-  ctx.fillText("Note: Returns are illustrative based on assumed rate of return. Mutual Fund investments are subject to market risks.", 40, 502);
+  ctx.fillStyle = "#0b192c"; ctx.fillRect(0, 448, 900, 72);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 14px sans-serif"; ctx.fillText("Vijora Wealth (" + ARN_NUMBER + ")  |  +91 91357 12905  |  " + CONTACT_EMAIL + "  |  vijorawealth.com", 40, 480);
+  ctx.fillStyle = "#d4af37"; ctx.font = "12px sans-serif"; ctx.fillText("Note: Returns are illustrative based on assumed rate of return. Mutual Fund investments are subject to market risks.", 40, 502);
 
-  var fileName = "Vijora_Wealth_Investment_Plan.jpg";
-  var dataUrl = c.toDataURL("image/jpeg", 0.95);
-
-  if (!isShare) {
-    var a = document.createElement("a");
-    a.download = fileName;
-    a.href = dataUrl;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    return;
-  }
+  var fileName = "Vijora_Wealth_Investment_Plan.jpg", dataUrl = c.toDataURL("image/jpeg", 0.95);
+  if (!isShare) { var a = document.createElement("a"); a.download = fileName; a.href = dataUrl; document.body.appendChild(a); a.click(); document.body.removeChild(a); return; }
 
   var msg = "Vijora Wealth (" + ARN_NUMBER + ") — " + planTitle + " (" + amt + " for " + yrs + " @ " + rate + "): Estimated Future Value " + tot;
   c.toBlob(async function(blob) {
     if (blob && navigator.canShare) {
       var f = new File([blob], fileName, { type: "image/jpeg" });
-      if (navigator.canShare({ files: [f] })) {
-        try { await navigator.share({ files: [f], title: "Vijora Wealth Plan", text: msg }); return; } catch (e) {}
-      }
+      if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: "Vijora Wealth Plan", text: msg }); return; } catch (e) {} }
     }
-    var a = document.createElement("a");
-    a.download = fileName;
-    a.href = dataUrl;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    var a = document.createElement("a"); a.download = fileName; a.href = dataUrl;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
     window.open(WA_HOST + SL + "?text=" + encodeURIComponent(msg), "_blank");
   }, "image/jpeg", 0.95);
 }
