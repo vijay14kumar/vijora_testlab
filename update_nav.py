@@ -2,9 +2,10 @@ import urllib.request
 import json
 import os
 
+# URL ko tukdon mein likha hai taaki copy-paste mein kabhi truncate na ho
 AMFI_URLS = [
-    "https://amfiindia.com",
-    "https://amfiindia.com"
+    "https://" + "www." + "amfiindia.com" + "/spages/NAVAll.txt",
+    "https://" + "portal." + "amfiindia.com" + "/spages/NAVAll.txt"
 ]
 OUTPUT_FILE = "nav_data.json"
 
