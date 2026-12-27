@@ -201,9 +201,11 @@ async function fetchFromAmfiLive(code) {
         if (line.indexOf(";") !== -1) {
           var parts = line.split(";");
           if (parts.length >= 6 && /^\d+$/.test(parts[0].trim())) {
-            var navVal = parseFloat(parts[4].trim());
+            var navIdx = parts.length >= 8 ? 6 : 4;
+            var dateIdx = parts.length >= 8 ? 7 : 5;
+            var navVal = parseFloat(parts[navIdx].trim());
             if (!isNaN(navVal) && navVal > 0) {
-              amfiLiveMap[parts[0].trim()] = { name: parts[3].trim(), nav: navVal, date: parts[5].trim(), amc: currentAmc };
+              amfiLiveMap[parts[0].trim()] = { name: parts[3].trim(), nav: navVal, date: parts[dateIdx].trim(), amc: currentAmc };
             }
           }
         } else if (line.indexOf("Open Ended") !== 0 && line.indexOf("Close Ended") !== 0 && line.indexOf("Interval Fund") !== 0 && line.indexOf("Scheme Code") === -1) {
@@ -306,7 +308,7 @@ async function loadSchemeDetails(code) {
 
   setSchemeTitleText(initialName);
   setSchemeMetaText("Mutual Fund · AMFI Verified · Code: " + code);
-  setAnyText(["latest-nav", "latestNav", "nav-value", "navValue"], !isNaN(localNavVal) && localNavVal > 0 ? "₹" + localNavVal.toFixed(4) : "Loading…");
+  setAnyText(["latest-nav", "latestNav", "nav-value", "navValue"], !isNaN(localNavVal) && localNavVal > 0 ? "₹" + localNavVal.toFixed(2) : "Loading…");
   setAnyText(["nav-date", "navDate", "as-of-date"], initialDate);
 
   ["top-1y-return", "return-max", "ret-1m", "ret-3m", "ret-6m", "ret-1y", "ret-3y", "ret-5y", "lump-1y", "lump-3y", "lump-5y", "week-52-range", "inception-date"].forEach(function(id) {
@@ -324,7 +326,7 @@ async function loadSchemeDetails(code) {
       if (meta.scheme_name) setSchemeTitleText(meta.scheme_name);
       setSchemeMetaText((meta.scheme_category || "Mutual Fund") + " · " + (meta.fund_house || "AMFI Verified") + " · Code: " + code);
       if (!isNaN(navNum)) {
-        setAnyText(["latest-nav", "latestNav", "nav-value", "navValue"], "₹" + navNum.toFixed(4));
+        setAnyText(["latest-nav", "latestNav", "nav-value", "navValue"], "₹" + navNum.toFixed(2));
         setAnyText(["nav-date", "navDate", "as-of-date"], "As on " + latestEntry.date);
       }
     }
@@ -343,7 +345,7 @@ async function loadSchemeDetails(code) {
   if (amfiEntry && !schemeCache[code]) {
     setSchemeTitleText(amfiEntry.name || initialName);
     setSchemeMetaText("Mutual Fund · " + amfiEntry.amc + " · Code: " + code);
-    setAnyText(["latest-nav", "latestNav", "nav-value", "navValue"], "₹" + amfiEntry.nav.toFixed(4));
+    setAnyText(["latest-nav", "latestNav", "nav-value", "navValue"], "₹" + amfiEntry.nav.toFixed(2));
     setAnyText(["nav-date", "navDate", "as-of-date"], "As on " + amfiEntry.date + " (AMFI Live)");
     if (chartBox) chartBox.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#64748b;font-weight:600;">✓ Live AMFI NAV Loaded</div>';
   }
@@ -390,7 +392,7 @@ function calculateMetrics() {
   var latest = currentNavHistory[currentNavHistory.length - 1];
   var first = currentNavHistory[0];
 
-  setAnyText(["latest-nav", "latestNav", "nav-value", "navValue"], "₹" + latest.nav.toFixed(4));
+  setAnyText(["latest-nav", "latestNav", "nav-value", "navValue"], "₹" + latest.nav.toFixed(2));
   setAnyText(["nav-date", "navDate", "as-of-date"], "As on " + latest.dateStr);
   setAnyText(["inception-date", "inceptionDate"], "Since " + first.dateStr);
 
@@ -535,7 +537,7 @@ function renderSvgGraph(range) {
 
     var pctPos = (pt.x / W) * 100;
     tipEl.style.left = Math.max(18, Math.min(82, pctPos)) + "%";
-    tipEl.innerHTML = pt.dateStr + " &nbsp;•&nbsp; <span style='color:#f7e488;'>NAV: ₹" + pt.nav.toFixed(4) + "</span>";
+    tipEl.innerHTML = pt.dateStr + " &nbsp;•&nbsp; <span style='color:#f7e488;'>NAV: ₹" + pt.nav.toFixed(2) + "</span>";
     tipEl.style.display = "block";
   }
 
