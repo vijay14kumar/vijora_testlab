@@ -2,17 +2,36 @@ import urllib.request
 import json
 import os
 
-AMFI_URL = "https://amfiindia.com"
+AMFI_URLS = [
+    "https://amfiindia.com",
+    "https://amfiindia.com"
+]
 OUTPUT_FILE = "nav_data.json"
 
+def download_amfi_text():
+    last_err = None
+    for url in AMFI_URLS:
+        try:
+            print(f"Trying {url} ...")
+            req = urllib.request.Request(
+                url,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                    "Accept": "text/plain,*/*"
+                }
+            )
+            with urllib.request.urlopen(req, timeout=60) as response:
+                text = response.read().decode("utf-8", errors="ignore")
+                if len(text) > 100000 and ";" in text:
+                    print("Download successful!")
+                    return text
+        except Exception as e:
+            print(f"Failed for {url}: {e}")
+            last_err = e
+    raise RuntimeError(f"Could not download AMFI NAVAll.txt. Last error: {last_err}")
+
 def fetch_and_build_nav():
-    print("Downloading AMFI NAVAll.txt...")
-    req = urllib.request.Request(
-        AMFI_URL,
-        headers={"User-Agent": "Mozilla/5.0"}
-    )
-    with urllib.request.urlopen(req, timeout=45) as response:
-        raw_text = response.read().decode("utf-8", errors="ignore")
+    raw_text = download_amfi_text()
 
     nav_list = []
     seen_codes = set()
@@ -23,13 +42,6 @@ def fetch_and_build_nav():
             continue
 
         parts = [p.strip() for p in line.split(";")]
-        # AMFI format:
-        # parts[0] = Scheme Code
-        # parts[1] = ISIN Div Payout / Growth
-        # parts[2] = ISIN Div Reinvestment
-        # parts[3] = Scheme Name
-        # parts[4] = Net Asset Value (NAV)
-        # parts[5] = Date
         if len(parts) < 6:
             continue
 
@@ -38,11 +50,9 @@ def fetch_and_build_nav():
         nav_str = parts[4]
         date_str = parts[5]
 
-        # Scheme code strictly digits hona chahiye
         if not code.isdigit() or code in seen_codes:
             continue
 
-        # NAV valid float hona chahiye ("N.A." ya blank ko skip karein)
         try:
             nav_val = float(nav_str)
             if nav_val <= 0:
@@ -63,11 +73,9 @@ def fetch_and_build_nav():
 
     print(f"Total valid schemes extracted: {len(nav_list)}")
 
-    # Safety check: agar kisi wajah se data kam aaye to purani file overwrite na karein
     if len(nav_list) < 5000:
-        raise RuntimeError(f"Too few schemes ({len(nav_list)}). Aborting to protect existing file.")
+        raise RuntimeError(f"Too few schemes ({len(nav_list)}). Aborting.")
 
-    # Compact JSON (bina extra space ke) taaki file size chhota rahe aur super fast load ho
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(nav_list, f, separators=(",", ":"), ensure_ascii=False)
 
