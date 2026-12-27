@@ -281,10 +281,6 @@ function selectQuickFund(code) { loadSchemeDetails(code); }
 
 // ***********************PART 1 END***********************************************************************
 
-
-
-
-
 function setSchemeTitleText(text) {
   var el = findEl(["scheme-name", "schemeName", "schemeTitle", "fund-name"]) || getHeadingByText("Loading scheme");
   if (el) el.textContent = text;
@@ -730,45 +726,23 @@ document.addEventListener("click", function(e) {
   }
 });
 
-// ==================== LATEST NFO SECTION + JPG POSTER ====================
+// ==================== LATEST NFO SECTION (STRICTLY FROM nfos.json) ====================
 var displayedNFOList = [];
-
-var fallbackNFOList = [
-  {
-    amc: "HDFC Mutual Fund",
-    name: "HDFC BSE Capital Markets ETF",
-    category: "Sectoral / Capital Markets ETF",
-    openDate: "24 Dec 2026",
-    closeDate: "04 Jan 2027",
-    allotmentDate: "11 Jan 2027",
-    minInvest: "₹500",
-    status: "● Live NFO"
-  },
-  {
-    amc: "Motilal Oswal Mutual Fund",
-    name: "Motilal Oswal Nifty Energy Index Fund",
-    category: "Thematic Index Fund",
-    openDate: "22 Dec 2026",
-    closeDate: "31 Dec 2026",
-    allotmentDate: "07 Jan 2027",
-    minInvest: "₹500 (SIP/Lumpsum)",
-    status: "● Live NFO"
-  }
-];
 
 async function loadLatestNFOs() {
   var nfoGrid = findEl(["nfo-grid", "nfoGrid", "nfo-list", "nfoContainer"]);
   if (!nfoGrid) return;
 
-  var rawList = fallbackNFOList;
+  var rawList = [];
   try {
     var res = await fetch("./nfos.json?t=" + Date.now());
     if (res.ok) {
       var json = await res.json();
-      var arr = Array.isArray(json) ? json : (json.nfos || json.data || []);
-      if (arr.length > 0) rawList = arr;
+      rawList = Array.isArray(json) ? json : (json.nfos || json.data || []);
     }
-  } catch (e) {}
+  } catch (e) {
+    rawList = [];
+  }
 
   var today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -802,7 +776,7 @@ async function loadLatestNFOs() {
   }).filter(function(n) { return n.dynamicStatus !== "CLOSED"; });
 
   if (displayedNFOList.length === 0) {
-    nfoGrid.innerHTML = '<div style="padding:20px;text-align:center;color:#64748b;">No active NFOs at the moment. Check back soon!</div>';
+    nfoGrid.innerHTML = '<div style="padding:20px;text-align:center;color:#64748b;">No active NFOs available in nfos.json right now.</div>';
     return;
   }
 
@@ -825,7 +799,12 @@ async function loadLatestNFOs() {
 }
 
 async function downloadAllNfoPoster(isShare) {
-  var list = displayedNFOList.length > 0 ? displayedNFOList : fallbackNFOList;
+  var list = displayedNFOList;
+  if (!list || list.length === 0) {
+    alert("No active NFOs available to download.");
+    return;
+  }
+
   var c = document.createElement("canvas");
   c.width = 1080;
   c.height = 340 + list.length * 125;
@@ -910,49 +889,23 @@ async function downloadAllNfoPoster(isShare) {
 
 loadLatestNFOs();
 
-// ==================== HIGH-YIELD NCD SECTION + JPG POSTER ====================
+// ==================== HIGH-YIELD NCD SECTION (STRICTLY FROM ncds.json) ====================
 var displayedNCDList = [];
-
-var fallbackNCDList = [
-  {
-    issuer: "Muthoot Finance Ltd",
-    name: "Muthoot Finance Ltd Secured NCD",
-    rating: "CRISIL AA+/Stable",
-    coupon: "9.75% p.a.",
-    maturityDate: "36 / 60 Months",
-    security: "Secured",
-    payout: "Monthly / Annual",
-    faceValue: "₹1,000",
-    minInvest: "₹10,000",
-    status: "● Active"
-  },
-  {
-    issuer: "Shriram Finance Ltd",
-    name: "Shriram Finance Ltd Secured NCD",
-    rating: "ICRA AA/Stable",
-    coupon: "10.15% p.a.",
-    maturityDate: "36 / 60 Months",
-    security: "Secured",
-    payout: "Monthly / Cumulative",
-    faceValue: "₹1,000",
-    minInvest: "₹10,000",
-    status: "● Active"
-  }
-];
 
 async function loadHighYieldNCDs() {
   var ncdGrid = findEl(["ncd-grid", "ncdGrid", "ncd-list", "ncdContainer"]);
   if (!ncdGrid) return;
 
-  var rawList = fallbackNCDList;
+  var rawList = [];
   try {
     var res = await fetch("./ncds.json?t=" + Date.now());
     if (res.ok) {
       var json = await res.json();
-      var arr = Array.isArray(json) ? json : (json.ncds || json.data || []);
-      if (arr.length > 0) rawList = arr;
+      rawList = Array.isArray(json) ? json : (json.ncds || json.data || []);
     }
-  } catch (e) {}
+  } catch (e) {
+    rawList = [];
+  }
 
   displayedNCDList = rawList.map(function(item) {
     var st = item.status || "● Active";
@@ -972,7 +925,7 @@ async function loadHighYieldNCDs() {
   });
 
   if (displayedNCDList.length === 0) {
-    ncdGrid.innerHTML = '<div style="padding:20px;text-align:center;color:#64748b;">No active NCD issues at the moment. Check back soon!</div>';
+    ncdGrid.innerHTML = '<div style="padding:20px;text-align:center;color:#64748b;">No active NCD issues available in ncds.json right now.</div>';
     return;
   }
 
@@ -998,7 +951,12 @@ async function loadHighYieldNCDs() {
 }
 
 async function downloadAllNcdPoster(isShare) {
-  var list = displayedNCDList.length > 0 ? displayedNCDList : fallbackNCDList;
+  var list = displayedNCDList;
+  if (!list || list.length === 0) {
+    alert("No active NCDs available to download.");
+    return;
+  }
+
   var c = document.createElement("canvas");
   c.width = 1080;
   c.height = 340 + list.length * 125;
@@ -1095,104 +1053,4 @@ async function exportCalcPoster(isShare) {
   var amt = amtEl ? amtEl.textContent.trim() : "₹10,000";
   var rate = rateEl ? rateEl.textContent.trim() : "12%";
   var yrs = yrsEl ? yrsEl.textContent.trim() : "15 Years";
-  var inv = invEl ? invEl.textContent.trim() : "₹18,00,000";
-  var gain = gainEl ? gainEl.textContent.trim() : "₹32,45,760";
-  var tot = totEl ? totEl.textContent.trim() : "₹50,45,760";
-  var planTitle = (typeof calcMode !== "undefined" && calcMode === "lumpsum")
-    ? "One-Time Lumpsum Plan"
-    : "Monthly SIP Plan";
-
-  var c = document.createElement("canvas");
-  c.width = 900;
-  c.height = 520;
-  var ctx = c.getContext("2d");
-
-  ctx.fillStyle = "#f4f7fb";
-  ctx.fillRect(0, 0, 900, 520);
-  ctx.fillStyle = "#0b192c";
-  ctx.fillRect(0, 0, 900, 108);
-  ctx.fillStyle = "#d4af37";
-  ctx.fillRect(0, 108, 900, 5);
-
-  var logo = await getBrandLogo();
-  if (logo) ctx.drawImage(logo, 36, 16, 74, 74);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 30px Georgia, serif";
-  ctx.fillText("VIJORA WEALTH", 124, 52);
-  ctx.fillStyle = "#d4af37";
-  ctx.font = "bold 13px sans-serif";
-  ctx.fillText("YOUR WEALTH, OUR COMMITMENT  |  WEALTH PROJECTION PLAN", 124, 80);
-
-  ctx.fillStyle = "#0b192c";
-  ctx.font = "bold 24px sans-serif";
-  ctx.fillText(planTitle + " (" + amt + " for " + yrs + " @ " + rate + " p.a.)", 40, 158);
-
-  function drawPlanBox(x, y, w, h, label, value, valColor) {
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = "#64748b";
-    ctx.font = "15px sans-serif";
-    ctx.fillText(label, x + 20, y + 36);
-    ctx.fillStyle = valColor;
-    ctx.font = "bold 26px sans-serif";
-    ctx.fillText(value, x + 20, y + 78);
-  }
-
-  drawPlanBox(40, 195, 400, 110, "Total Invested Amount", inv, "#0b192c");
-  drawPlanBox(460, 195, 400, 110, "Estimated Wealth Gain", gain, "#059669");
-
-  ctx.fillStyle = "#0b192c";
-  ctx.fillRect(40, 325, 820, 95);
-  ctx.fillStyle = "#d4af37";
-  ctx.fillRect(40, 325, 8, 95);
-  ctx.fillStyle = "#f7e488";
-  ctx.font = "bold 16px sans-serif";
-  ctx.fillText("ESTIMATED FUTURE VALUE", 70, 362);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 32px sans-serif";
-  ctx.fillText(tot, 70, 402);
-
-  ctx.fillStyle = "#0b192c";
-  ctx.fillRect(0, 448, 900, 72);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 14px sans-serif";
-  ctx.fillText("Vijora Wealth (" + ARN_NUMBER + ")  |  +91 96088 88804  |  " + CONTACT_EMAIL + "  |  vijorawealth.com", 40, 480);
-  ctx.fillStyle = "#d4af37";
-  ctx.font = "12px sans-serif";
-  ctx.fillText("Note: Returns are illustrative based on assumed rate of return. Mutual Fund investments are subject to market risks.", 40, 502);
-
-  var fileName = "Vijora_Wealth_Investment_Plan.jpg";
-  var dataUrl = c.toDataURL("image/jpeg", 0.95);
-
-  if (!isShare) {
-    var a = document.createElement("a");
-    a.download = fileName;
-    a.href = dataUrl;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    return;
-  }
-
-  var msg = "Vijora Wealth (" + ARN_NUMBER + ") — " + planTitle + " (" + amt + " for " + yrs + " @ " + rate + "): Estimated Future Value " + tot;
-  c.toBlob(async function(blob) {
-    if (blob && navigator.canShare) {
-      var f = new File([blob], fileName, { type: "image/jpeg" });
-      if (navigator.canShare({ files: [f] })) {
-        try { await navigator.share({ files: [f], title: "Vijora Wealth Plan", text: msg }); return; } catch (e) {}
-      }
-    }
-    var a = document.createElement("a");
-    a.download = fileName;
-    a.href = dataUrl;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.open(WA_HOST + SL + "?text=" + encodeURIComponent(msg), "_blank");
-  }, "image/jpeg", 0.95);
-}
-
-// PART 2 END
+  var inv = invEl ? invEl.textContent.trim() : "₹18,00,
