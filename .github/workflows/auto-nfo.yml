@@ -1,0 +1,33 @@
+name: Auto Update AMFI NFOs
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-nfo-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run NFO Scraper
+        run: python update_nfos.py
+
+      - name: Commit & Push Updated nfos.json
+        run: |
+          if [ -f nfos.json ]; then
+            git config --local user.email "github-actions[bot]@github.com"
+            git config --local user.name "github-actions[bot]"
+            git add nfos.json
+            git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update latest NFOs from AMFI" && git push)
+          fi
