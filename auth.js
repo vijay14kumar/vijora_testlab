@@ -6,10 +6,9 @@ const EMAILJS_PUBLIC_KEY = "Kpzlz2RVXgQE3A501";
 const EMAILJS_SERVICE_ID = "service_5auhfs4";
 const EMAILJS_TEMPLATE_ID = "template_a6keq89";
 
-const FIRESTORE_BASE = ["https://firestore.", "googleapis.com", FIREBASE_PROJECT_ID, "/databases/(default)/documents"].join("");
-const AUTH_BASE = ["https://identitytoolkit.", "googleapis.com"].join("");
-const EMAILJS_URL = ["https://api.", "emailjs.com"].join("");
-
+const FIRESTORE_BASE = ["https://", "googleapis.com", "/v1/projects/", FIREBASE_PROJECT_ID, "/databases/(default)/documents"].join("");
+const AUTH_BASE = ["https://", "googleapis.com", "/v1/accounts"].join("");
+const EMAILJS_URL = ["https://", "emailjs.com", "/api/v1.0/email/send"].join("");
 
 let generatedOTP = null;
 let verifiedEmailAddress = null;
