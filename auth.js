@@ -1,10 +1,14 @@
-// ==================== 1. ULTRA-FAST REST API CONFIG ====================
+// ==================== 1. COMPLETE REST API CONFIG ====================
 const FIREBASE_API_KEY = "AIzaSyAHH9NQBYcX2LfKvvakiAIymnm4lCQ_cLo";
 const FIREBASE_PROJECT_ID = "vijora-wealth";
 
 const EMAILJS_PUBLIC_KEY = "Kpzlz2RVXgQE3A501";
 const EMAILJS_SERVICE_ID = "service_5auhfs4";
 const EMAILJS_TEMPLATE_ID = "template_a6keq89";
+
+const FIRESTORE_BASE = ["https://", "googleapis.com", FIREBASE_PROJECT_ID, "/databases/(default)/documents"].join("");
+const AUTH_BASE = ["https://", "googleapis.com"].join("");
+const EMAILJS_URL = ["https://", "emailjs.com"].join("");
 
 let generatedOTP = null;
 let verifiedEmailAddress = null;
@@ -80,7 +84,7 @@ async function sendEmailOTP() {
   sendBtn.textContent = "Checking PAN...";
 
   try {
-    const panCheckUrl = `https://googleapis.com{FIREBASE_PROJECT_ID}/databases/(default)/documents/pan_registry/${pan}?key=${FIREBASE_API_KEY}`;
+    const panCheckUrl = `${FIRESTORE_BASE}/pan_registry/${pan}?key=${FIREBASE_API_KEY}`;
     const panRes = await fetch(panCheckUrl);
 
     if (panRes.ok) {
@@ -95,7 +99,7 @@ async function sendEmailOTP() {
     verifiedEmailAddress = null;
     sendBtn.textContent = "Sending OTP...";
 
-    const emailRes = await fetch("https://emailjs.com", {
+    const emailRes = await fetch(EMAILJS_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -171,7 +175,7 @@ async function handleFinalRegistration(e) {
   createBtn.textContent = "Creating Account...";
 
   try {
-    const signUpRes = await fetch(`https://googleapis.com{FIREBASE_API_KEY}`, {
+    const signUpRes = await fetch(`${AUTH_BASE}:signUp?key=${FIREBASE_API_KEY}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password, returnSecureToken: true })
@@ -182,13 +186,13 @@ async function handleFinalRegistration(e) {
     const uid = signUpData.localId;
     const idToken = signUpData.idToken;
 
-    await fetch(`https://googleapis.com{FIREBASE_API_KEY}`, {
+    await fetch(`${AUTH_BASE}:update?key=${FIREBASE_API_KEY}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ idToken, displayName: name, returnSecureToken: true })
     });
 
-    await fetch(`https://googleapis.com{FIREBASE_PROJECT_ID}/databases/(default)/documents/clients?documentId=${uid}&key=${FIREBASE_API_KEY}`, {
+    await fetch(`${FIRESTORE_BASE}/clients?documentId=${uid}&key=${FIREBASE_API_KEY}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${idToken}` },
       body: JSON.stringify({
@@ -203,7 +207,7 @@ async function handleFinalRegistration(e) {
       })
     });
 
-    await fetch(`https://googleapis.com{FIREBASE_PROJECT_ID}/databases/(default)/documents/pan_registry?documentId=${pan}&key=${FIREBASE_API_KEY}`, {
+    await fetch(`${FIRESTORE_BASE}/pan_registry?documentId=${pan}&key=${FIREBASE_API_KEY}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${idToken}` },
       body: JSON.stringify({
@@ -238,7 +242,7 @@ async function handleClientLogin(e) {
   loginBtn.textContent = "Logging in...";
 
   try {
-    const loginRes = await fetch(`https://googleapis.com{FIREBASE_API_KEY}`, {
+    const loginRes = await fetch(`${AUTH_BASE}:signInWithPassword?key=${FIREBASE_API_KEY}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password, returnSecureToken: true })
