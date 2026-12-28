@@ -518,13 +518,21 @@
         <button class="quick-btn" data-nav="mutual-funds">Market Screener</button>
       </div>
 
-      <div class="market-ticker">
-        <span class="live-dot"></span>
-        <span>NIFTY 50: <strong id="niftyPrice">25,280.40</strong> <span id="niftyChange" class="ticker-down">(-0.96%)</span></span>
-        <span class="ticker-dot">•</span>
-        <span>SENSEX: <strong id="sensexPrice">82,179.20</strong> <span id="sensexChange" class="ticker-down">(-0.95%)</span></span>
-      </div>
-    </div>
+    <div style="width: 420px; height: 38px; overflow: hidden;">
+  <div class="tradingview-widget-container">
+    <div class="tradingview-widget-container__widget"></div>
+    <script type="text/javascript" src="https://tradingview.com" async>
+    {
+      "symbol": "NSE:NIFTY",
+      "width": "100%",
+      "isTransparent": true,
+      "colorTheme": "light",
+      "locale": "in"
+    }
+    </script>
+  </div>
+</div>
+
 
     <main class="container">
       <div class="welcome-header">
