@@ -1,4 +1,4 @@
-// ==================== 1. ULTRA-FAST REST API CONFIG (ZERO EXTERNAL SCRIPTS) ====================
+// ==================== 1. ULTRA-FAST REST API CONFIG ====================
 const FIREBASE_API_KEY = "AIzaSyAHH9NQBYcX2LfKvvakiAIymnm4lCQ_cLo";
 const FIREBASE_PROJECT_ID = "vijora-wealth";
 
@@ -9,13 +9,8 @@ const EMAILJS_TEMPLATE_ID = "template_a6keq89";
 let generatedOTP = null;
 let verifiedEmailAddress = null;
 
-// ==================== 2. SESSION & DUPLICATE LOGIN GUARD ====================
 function getSavedUser() {
-  try {
-    return JSON.parse(localStorage.getItem("vw_logged_user"));
-  } catch {
-    return null;
-  }
+  try { return JSON.parse(localStorage.getItem("vw_logged_user")); } catch { return null; }
 }
 
 function updateNavbarUI() {
@@ -34,7 +29,6 @@ function updateNavbarUI() {
 
 document.addEventListener("DOMContentLoaded", () => {
   updateNavbarUI();
-
   const oldBtn = document.getElementById("clientAuthBtn");
   if (oldBtn) {
     const newBtn = oldBtn.cloneNode(true);
@@ -68,12 +62,9 @@ function switchAuthTab(mode) {
   document.getElementById("tab-signup").classList.toggle("active", mode === "signup");
 }
 
-// ==================== 3. PAN DUPLICATE CHECK + SEND EMAIL OTP ====================
+// ==================== 2. PAN CHECK + SEND EMAIL OTP ====================
 async function sendEmailOTP() {
-  if (getSavedUser()) {
-    alert("You are already logged in!");
-    return;
-  }
+  if (getSavedUser()) return alert("You are already logged in!");
 
   const name = document.getElementById("signup-name").value.trim();
   const pan = document.getElementById("signup-pan").value.trim().toUpperCase();
@@ -89,7 +80,6 @@ async function sendEmailOTP() {
   sendBtn.textContent = "Checking PAN...";
 
   try {
-    // 1. Firestore REST API से जांचें कि PAN पहले से रजिस्टर तो नहीं है
     const panCheckUrl = `https://googleapis.com{FIREBASE_PROJECT_ID}/databases/(default)/documents/pan_registry/${pan}?key=${FIREBASE_API_KEY}`;
     const panRes = await fetch(panCheckUrl);
 
@@ -101,7 +91,6 @@ async function sendEmailOTP() {
       return;
     }
 
-    // 2. 6-अंकों का OTP बनाएं और EmailJS REST API से तुरंत भेजें
     generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
     verifiedEmailAddress = null;
     sendBtn.textContent = "Sending OTP...";
@@ -138,7 +127,7 @@ async function sendEmailOTP() {
   }
 }
 
-// ==================== 4. VERIFY EMAIL OTP ====================
+// ==================== 3. VERIFY EMAIL OTP ====================
 function verifyEmailOTP() {
   const enteredOTP = document.getElementById("signup-otp").value.trim();
   const currentEmail = document.getElementById("signup-email").value.trim().toLowerCase();
@@ -161,14 +150,10 @@ function verifyEmailOTP() {
   createBtn.textContent = "Complete Registration & Create Account →";
 }
 
-// ==================== 5. FINAL ACCOUNT CREATION & DATABASE SAVE ====================
+// ==================== 4. FINAL ACCOUNT CREATION & DATABASE SAVE ====================
 async function handleFinalRegistration(e) {
   e.preventDefault();
-
-  if (getSavedUser()) {
-    alert("You are already logged in.");
-    return;
-  }
+  if (getSavedUser()) return alert("You are already logged in.");
 
   const name = document.getElementById("signup-name").value.trim();
   const pan = document.getElementById("signup-pan").value.trim().toUpperCase();
@@ -186,28 +171,23 @@ async function handleFinalRegistration(e) {
   createBtn.textContent = "Creating Account...";
 
   try {
-    // 1. Firebase Auth REST API से यूज़र बनाएं
     const signUpRes = await fetch(`https://googleapis.com{FIREBASE_API_KEY}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password, returnSecureToken: true })
     });
     const signUpData = await signUpRes.json();
-    if (!signUpRes.ok) {
-      throw new Error(signUpData.error?.message || "Registration failed.");
-    }
+    if (!signUpRes.ok) throw new Error(signUpData.error?.message || "Registration failed.");
 
     const uid = signUpData.localId;
     const idToken = signUpData.idToken;
 
-    // 2. Display Name अपडेट करें
     await fetch(`https://googleapis.com{FIREBASE_API_KEY}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ idToken, displayName: name, returnSecureToken: true })
     });
 
-    // 3. Firestore में पूरा क्लाइंट प्रोफाइल सेव करें
     await fetch(`https://googleapis.com{FIREBASE_PROJECT_ID}/databases/(default)/documents/clients?documentId=${uid}&key=${FIREBASE_API_KEY}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${idToken}` },
@@ -223,7 +203,6 @@ async function handleFinalRegistration(e) {
       })
     });
 
-    // 4. PAN Registry में PAN लॉक करें ताकि दोबारा रजिस्ट्रेशन न हो सके
     await fetch(`https://googleapis.com{FIREBASE_PROJECT_ID}/databases/(default)/documents/pan_registry?documentId=${pan}&key=${FIREBASE_API_KEY}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${idToken}` },
@@ -248,7 +227,7 @@ async function handleFinalRegistration(e) {
   }
 }
 
-// ==================== 6. CLIENT LOGIN ====================
+// ==================== 5. CLIENT LOGIN ====================
 async function handleClientLogin(e) {
   e.preventDefault();
   const email = document.getElementById("login-id").value.trim().toLowerCase();
@@ -265,9 +244,7 @@ async function handleClientLogin(e) {
       body: JSON.stringify({ email, password, returnSecureToken: true })
     });
     const loginData = await loginRes.json();
-    if (!loginRes.ok) {
-      throw new Error(loginData.error?.message || "Invalid email or password.");
-    }
+    if (!loginRes.ok) throw new Error(loginData.error?.message || "Invalid email or password.");
 
     const rawName = loginData.displayName || email.split("@")[0];
     const firstName = rawName.split(" ")[0].charAt(0).toUpperCase() + rawName.split(" ")[0].slice(1).toLowerCase();
