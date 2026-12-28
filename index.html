@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vijora Wealth - Client Dashboard</title>
+  <title>Vijora Wealth - Wealth & Market Intelligence</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
@@ -16,10 +16,13 @@
   <!-- Top Navigation -->
   <header class="navbar">
     <a href="#" class="brand">
-      <svg class="brand-logo" viewBox="0 0 48 42" fill="none" xmlns="http://w3.org">
-        <path d="M4 6L17 36L24 20L31 36L44 6" stroke="#C5A038" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M9 6L17 25L24 10L31 25L39 6" stroke="#D8B95A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
+      <div class="logo-pill">
+        <img src="logo.png" alt="Vijora Wealth" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <svg class="brand-logo-fallback" viewBox="0 0 48 42" fill="none" xmlns="http://w3.org">
+          <path d="M4 6L17 36L24 20L31 36L44 6" stroke="#C5A038" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9 6L17 25L24 10L31 25L39 6" stroke="#E5C76B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
       <div class="brand-text">
         <h1>VIJORA WEALTH</h1>
         <span>YOUR WEALTH, OUR COMMITMENT</span>
@@ -27,53 +30,54 @@
     </a>
 
     <nav class="nav-links">
-      <a href="#" class="active">Dashboard</a>
+      <a href="#" class="active">Overview</a>
       <a href="#">Mutual Funds</a>
       <a href="#">SIF</a>
       <a href="#">NFO &amp; NCD</a>
-      <a href="#">Calculators <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></a>
+      <a href="#">Calculators</a>
       <a href="#">Goal Planner</a>
-      <a href="#">Tax &amp; Reports</a>
-      <a href="#">Services <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></a>
+      <a href="#">Insights</a>
+      <a href="#">Services</a>
     </nav>
 
     <div class="nav-right">
-      <div class="user-profile">
-        <div class="avatar">RS</div>
-        <div class="user-info">
-          <div class="user-name">Rahul Sharma</div>
-          <div class="client-id">Client ID: VW-84920</div>
-        </div>
-      </div>
-      <div class="nav-icons">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-      </div>
+      <button class="btn-portal" id="clientPortalBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Client Portal
+      </button>
+      <button class="icon-btn" aria-label="Notifications">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      </button>
+      <button class="btn-access" id="institutionalBtn">
+        Institutional Access
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
     </div>
   </header>
 
-  <!-- Secondary Quick Action & Ticker Bar -->
+  <!-- Secondary Quick Action & Live Ticker Bar -->
   <div class="sub-navbar">
     <div class="quick-actions">
       <button class="quick-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
         Start SIP
       </button>
       <button class="quick-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
-        Check KYC Status
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+        Check KYC
       </button>
       <button class="quick-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
-        Book Advisor Call
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        Book Advisory
       </button>
       <button class="quick-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Download Statement
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        Market Screener
       </button>
     </div>
 
     <div class="market-ticker">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg>
       <span>NIFTY 50: 24,150.45 <span class="ticker-up">(+0.65%)</span></span>
       <span class="ticker-dot">•</span>
       <span>SENSEX: 79,280.20 <span class="ticker-up">(+0.58%)</span></span>
@@ -82,66 +86,66 @@
 
   <!-- Main Content -->
   <main class="container">
-    <!-- Welcome Banner -->
+    <!-- Header Banner -->
     <div class="welcome-header">
       <div class="welcome-title">
-        <h2>Welcome back, Rahul Sharma</h2>
-        <p>Your portfolio performance overview as of December 2026 • ARN-148293</p>
+        <h2>Wealth &amp; Market Intelligence</h2>
+        <p>Curated investment solutions &amp; live market analytics • ARN-148293</p>
       </div>
       <div class="header-controls">
-        <select class="date-select">
-          <option>Date Range: All Time</option>
-          <option>Last 1 Year</option>
-          <option>Last 3 Years</option>
-          <option>FY 2026-27</option>
+        <select class="date-select" id="timeframeSelect">
+          <option value="1y">Timeframe: 1 Year</option>
+          <option value="3y">Timeframe: 3 Years</option>
+          <option value="5y">Timeframe: 5 Years</option>
+          <option value="all">Timeframe: All Time</option>
         </select>
-        <button class="btn-gold">Invest Now</button>
+        <button class="btn-gold">Explore Funds</button>
       </div>
     </div>
 
-    <!-- 4 KPI Cards -->
+    <!-- 4 Institutional KPI Cards -->
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-top">
-          <span class="kpi-label">Total Invested</span>
+          <span class="kpi-label">Top Equity Category (1Y)</span>
           <span class="kpi-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9h4M10 12h4M12 9v6"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
           </span>
         </div>
-        <div class="kpi-value">₹12,50,000</div>
+        <div class="kpi-value green">+26.40%</div>
+        <div class="kpi-sub">Flexi Cap Category Avg</div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-top">
-          <span class="kpi-label">Current Value</span>
+          <span class="kpi-label">Active NFOs &amp; NCDs</span>
           <span class="kpi-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/><path d="M6 20v-3M10 20v-5M14 20v-3M18 20v-7"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
           </span>
         </div>
-        <div class="kpi-value">₹16,85,400</div>
+        <div class="kpi-value">12 Open</div>
+        <div class="kpi-sub">8 Equity NFOs • 4 NCD Offerings</div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-top">
-          <span class="kpi-label">Overall Profit</span>
+          <span class="kpi-label">Benchmark XIRR (5Y)</span>
           <span class="kpi-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
           </span>
         </div>
-        <div class="kpi-value-row">
-          <span class="kpi-value green">+₹4,35,400</span>
-          <span class="badge-green">+34.83%</span>
-        </div>
+        <div class="kpi-value">16.85%</div>
+        <div class="kpi-sub">Nifty 500 Multicap Index</div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-top">
-          <span class="kpi-label">XIRR (Annualized)</span>
+          <span class="kpi-label">Best NCD Yield</span>
         </div>
         <div class="xirr-flex">
           <div>
-            <div class="kpi-value">18.42%</div>
-            <div class="kpi-sub">vs Nifty 50 benchmark</div>
+            <div class="kpi-value">9.75% p.a.</div>
+            <div class="kpi-sub">AA+ Rated Non-Convertible Debentures</div>
           </div>
           <svg width="68" height="30" viewBox="0 0 68 30" fill="none">
             <path d="M2 25 L16 18 L28 21 L42 10 L54 12 L66 3" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -150,25 +154,28 @@
       </div>
     </section>
 
-    <!-- Bottom Analytics & Holdings Section -->
+    <!-- Bottom Analytics & Opportunities Grid -->
     <section class="bottom-grid">
-      <!-- Asset Allocation -->
+      <!-- Model Asset Allocation -->
       <div class="panel-card">
         <div class="panel-header">
-          <h3 class="panel-title">Asset Allocation</h3>
+          <h3 class="panel-title">Model Asset Allocation</h3>
         </div>
         <div class="donut-wrapper">
           <canvas id="assetChart"></canvas>
-          <div class="donut-center">₹16.85 L</div>
+          <div class="donut-center">
+            <span>Balanced</span>
+            <small>₹</small>
+          </div>
         </div>
         <div class="legend-list">
           <div class="legend-item">
             <div class="legend-left"><span class="dot dot-equity"></span> Equity</div>
-            <span class="legend-pct">72%</span>
+            <span class="legend-pct">70%</span>
           </div>
           <div class="legend-item">
             <div class="legend-left"><span class="dot dot-debt"></span> Debt</div>
-            <span class="legend-pct">18%</span>
+            <span class="legend-pct">20%</span>
           </div>
           <div class="legend-item">
             <div class="legend-left"><span class="dot dot-gold"></span> Gold</div>
@@ -177,24 +184,24 @@
         </div>
       </div>
 
-      <!-- Portfolio Growth -->
+      <!-- Wealth Creation Index -->
       <div class="panel-card">
         <div class="panel-header">
-          <h3 class="panel-title">Portfolio Growth</h3>
+          <h3 class="panel-title">Wealth Creation Index</h3>
         </div>
         <div class="growth-chart-box">
           <canvas id="growthChart"></canvas>
         </div>
         <div class="growth-legend">
-          <div class="legend-left"><span class="dot dot-gold"></span> Your Portfolio</div>
+          <div class="legend-left"><span class="dot dot-gold"></span> Model Portfolio</div>
           <div class="legend-left"><span class="dot dot-equity"></span> Nifty 50</div>
         </div>
       </div>
 
-      <!-- Holdings Breakdown -->
+      <!-- Featured Investment Opportunities -->
       <div class="panel-card holdings-panel">
         <div class="panel-header">
-          <h3 class="panel-title">Holdings Breakdown</h3>
+          <h3 class="panel-title">Featured Investment Opportunities</h3>
           <div class="filter-tabs">
             <button class="tab-btn active" data-filter="all">All (4)</button>
             <button class="tab-btn" data-filter="equity">Equity (3)</button>
@@ -203,55 +210,47 @@
         </div>
 
         <div class="table-responsive">
-          <table id="holdingsTable">
+          <table id="opportunitiesTable">
             <thead>
               <tr>
-                <th>Holding Name</th>
-                <th class="num">Invested</th>
-                <th class="num">NAV</th>
-                <th class="num">Current Value</th>
-                <th class="num">Returns</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th class="num">3Y Return</th>
+                <th class="num">Exp. Rating</th>
               </tr>
             </thead>
             <tbody>
               <tr data-category="equity">
                 <td class="fund-name">Parag Parikh Flexi Cap Fund - Direct (G)</td>
-                <td class="num">₹4,00,000</td>
-                <td class="num">₹84.32</td>
-                <td class="num">₹5,92,400</td>
-                <td class="num return-pos">+48.1%</td>
+                <td class="cat-cell">Flexi Cap</td>
+                <td class="num return-pos">+28.1%</td>
+                <td class="num stars">★★★★★</td>
               </tr>
               <tr data-category="equity">
                 <td class="fund-name">HDFC Flexi Cap Fund - Growth</td>
-                <td class="num">₹3,50,000</td>
-                <td class="num">₹1,642.10</td>
-                <td class="num">₹4,65,500</td>
-                <td class="num return-pos">+33.0%</td>
+                <td class="cat-cell">Flexi Cap</td>
+                <td class="num return-pos">+24.0%</td>
+                <td class="num stars">★★★★<span class="star-muted">★</span></td>
               </tr>
               <tr data-category="equity">
                 <td class="fund-name">SBI Small Cap Fund - Growth</td>
-                <td class="num">₹2,50,000</td>
-                <td class="num">₹156.45</td>
-                <td class="num">₹3,42,500</td>
-                <td class="num return-pos">+37.0%</td>
+                <td class="cat-cell">Small Cap</td>
+                <td class="num return-pos">+26.5%</td>
+                <td class="num stars">★★★★★</td>
               </tr>
               <tr data-category="debt">
                 <td class="fund-name">Muthoot Finance NCD 9.50% (Series V)</td>
-                <td class="num">₹2,50,000</td>
-                <td class="num">₹1,000</td>
-                <td class="num">₹2,85,000</td>
-                <td class="num return-pos">+14.0%</td>
+                <td class="cat-cell">NCD / Debt</td>
+                <td class="num return-pos">9.50% p.a.</td>
+                <td class="num rating-text">AAA Rated</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <div class="table-footer">
-          <button class="btn-download" id="downloadBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download Statement (JPG)
-          </button>
-          <a href="#" class="tax-link">Detailed Tax Report</a>
+          <button class="btn-download" id="compareBtn">Compare &amp; Invest</button>
+          <a href="#" class="tax-link" id="downloadReportBtn">Download Market Report</a>
         </div>
       </div>
     </section>
