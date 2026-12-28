@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vijora Wealth - Wealth & Market Intelligence</title>
+  <title>Vijora Wealth - Wealth & Mutual Funds Portal</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://jsdelivr.net" defer></script>
   <script src="https://jsdelivr.net" defer></script>
   <script src="script.js" defer></script>
 </head>
@@ -15,7 +16,7 @@
 
   <!-- Top Navigation -->
   <header class="navbar">
-    <a href="#" class="brand">
+    <a href="#" class="brand" data-nav="dashboard">
       <div class="logo-pill">
         <img src="logo.png" alt="Vijora Wealth" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
         <svg class="brand-logo-fallback" viewBox="0 0 48 42" fill="none" xmlns="http://w3.org">
@@ -29,232 +30,366 @@
       </div>
     </a>
 
-    <nav class="nav-links">
-      <a href="#" class="active">Overview</a>
-      <a href="#">Mutual Funds</a>
+    <nav class="nav-links" id="mainNav">
+      <a href="#" class="active" data-nav="dashboard">Dashboard</a>
+      <a href="#" data-nav="mutual-funds">Mutual Funds</a>
       <a href="#">SIF</a>
       <a href="#">NFO &amp; NCD</a>
-      <a href="#">Calculators</a>
+      <a href="#">Calculators <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></a>
       <a href="#">Goal Planner</a>
-      <a href="#">Insights</a>
-      <a href="#">Services</a>
+      <a href="#">Tax &amp; Reports</a>
+      <a href="#">Services <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></a>
     </nav>
 
     <div class="nav-right">
       <button class="btn-portal" id="clientPortalBtn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-        Client Portal
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Client Login
       </button>
-      <button class="icon-btn" aria-label="Notifications">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-      </button>
-      <button class="btn-access" id="institutionalBtn">
-        Institutional Access
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
+      <button class="btn-outline-gold" id="investNowTopBtn">Invest Now</button>
     </div>
   </header>
 
-  <!-- Secondary Quick Action & Live Ticker Bar -->
-  <div class="sub-navbar">
-    <div class="quick-actions">
-      <button class="quick-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-        Start SIP
-      </button>
-      <button class="quick-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
-        Check KYC
-      </button>
-      <button class="quick-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-        Book Advisory
-      </button>
-      <button class="quick-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-        Market Screener
-      </button>
+  <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+  <div id="view-dashboard" class="page-view active">
+    <div class="sub-navbar">
+      <div class="quick-actions">
+        <button class="quick-btn" data-nav="mutual-funds">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          Start SIP
+        </button>
+        <button class="quick-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+          Check KYC
+        </button>
+        <button class="quick-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          Book Advisory
+        </button>
+        <button class="quick-btn" data-nav="mutual-funds">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          Market Screener
+        </button>
+      </div>
+
+      <div class="market-ticker">
+        <span>NIFTY 50: 24,150.45 <span class="ticker-up">(+0.65%)</span></span>
+        <span class="ticker-dot">•</span>
+        <span>SENSEX: 79,280.20 <span class="ticker-up">(+0.58%)</span></span>
+      </div>
     </div>
 
-    <div class="market-ticker">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg>
-      <span>NIFTY 50: 24,150.45 <span class="ticker-up">(+0.65%)</span></span>
-      <span class="ticker-dot">•</span>
-      <span>SENSEX: 79,280.20 <span class="ticker-up">(+0.58%)</span></span>
-    </div>
+    <main class="container">
+      <div class="welcome-header">
+        <div class="welcome-title">
+          <h2>Wealth &amp; Market Intelligence</h2>
+          <p>Curated investment solutions &amp; live market analytics • ARN-148293</p>
+        </div>
+        <div class="header-controls">
+          <select class="date-select">
+            <option>Timeframe: 1 Year</option>
+            <option>Timeframe: 3 Years</option>
+            <option>Timeframe: 5 Years</option>
+          </select>
+          <button class="btn-gold" data-nav="mutual-funds">Explore Funds</button>
+        </div>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Top Equity Category (1Y)</span>
+            <span class="kpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
+          </div>
+          <div class="kpi-value green">+26.40%</div>
+          <div class="kpi-sub">Flexi Cap Category Avg</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Active NFOs &amp; NCDs</span>
+            <span class="kpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span>
+          </div>
+          <div class="kpi-value">12 Open</div>
+          <div class="kpi-sub">8 Equity NFOs • 4 NCD Offerings</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Benchmark XIRR (5Y)</span>
+            <span class="kpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
+          </div>
+          <div class="kpi-value">16.85%</div>
+          <div class="kpi-sub">Nifty 500 Multicap Index</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Best NCD Yield</span>
+          </div>
+          <div class="xirr-flex">
+            <div>
+              <div class="kpi-value">9.75% p.a.</div>
+              <div class="kpi-sub">AA+ Rated Non-Convertible Debentures</div>
+            </div>
+            <svg width="68" height="30" viewBox="0 0 68 30" fill="none">
+              <path d="M2 25 L16 18 L28 21 L42 10 L54 12 L66 3" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Grid -->
+      <section class="bottom-grid">
+        <div class="panel-card">
+          <div class="panel-header"><h3 class="panel-title">Model Asset Allocation</h3></div>
+          <div class="donut-wrapper">
+            <canvas id="assetChart"></canvas>
+            <div class="donut-center"><span>Balanced</span><small>₹</small></div>
+          </div>
+          <div class="legend-list">
+            <div class="legend-item"><div class="legend-left"><span class="dot dot-equity"></span> Equity</div><span class="legend-pct">70%</span></div>
+            <div class="legend-item"><div class="legend-left"><span class="dot dot-debt"></span> Debt</div><span class="legend-pct">20%</span></div>
+            <div class="legend-item"><div class="legend-left"><span class="dot dot-gold"></span> Gold</div><span class="legend-pct">10%</span></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header"><h3 class="panel-title">Wealth Creation Index</h3></div>
+          <div class="growth-chart-box"><canvas id="growthChart"></canvas></div>
+          <div class="growth-legend">
+            <div class="legend-left"><span class="dot dot-gold"></span> Model Portfolio</div>
+            <div class="legend-left"><span class="dot dot-equity"></span> Nifty 50</div>
+          </div>
+        </div>
+
+        <div class="panel-card holdings-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Featured Investment Opportunities</h3>
+            <div class="filter-tabs">
+              <button class="tab-btn active" data-filter="all">All (4)</button>
+              <button class="tab-btn" data-filter="equity">Equity (3)</button>
+              <button class="tab-btn" data-filter="debt">Debt/NCD (1)</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table id="opportunitiesTable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th class="num">3Y Return</th>
+                  <th class="num">Exp. Rating</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-category="equity" class="clickable-row" data-scheme="122639">
+                  <td class="fund-name">Parag Parikh Flexi Cap Fund - Direct Plan - Growth</td>
+                  <td class="cat-cell">Flexi Cap</td>
+                  <td class="num return-pos">+28.1%</td>
+                  <td class="num stars">★★★★★</td>
+                </tr>
+                <tr data-category="equity" class="clickable-row" data-scheme="118989">
+                  <td class="fund-name">HDFC Flexi Cap Fund - Regular Plan - Growth</td>
+                  <td class="cat-cell">Flexi Cap</td>
+                  <td class="num return-pos">+24.0%</td>
+                  <td class="num stars">★★★★<span class="star-muted">★</span></td>
+                </tr>
+                <tr data-category="equity" class="clickable-row" data-scheme="125497">
+                  <td class="fund-name">SBI Small Cap Fund - Regular Plan - Growth</td>
+                  <td class="cat-cell">Small Cap</td>
+                  <td class="num return-pos">+26.5%</td>
+                  <td class="num stars">★★★★★</td>
+                </tr>
+                <tr data-category="debt">
+                  <td class="fund-name">Muthoot Finance NCD 9.50% (Series V)</td>
+                  <td class="cat-cell">NCD / Debt</td>
+                  <td class="num return-pos">9.50% p.a.</td>
+                  <td class="num rating-text">AAA Rated</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <button class="btn-download" data-nav="mutual-funds">Compare &amp; Invest</button>
+            <a href="#" class="tax-link">Download Market Report</a>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <!-- Main Content -->
-  <main class="container">
-    <!-- Header Banner -->
-    <div class="welcome-header">
-      <div class="welcome-title">
-        <h2>Wealth &amp; Market Intelligence</h2>
-        <p>Curated investment solutions &amp; live market analytics • ARN-148293</p>
-      </div>
-      <div class="header-controls">
-        <select class="date-select" id="timeframeSelect">
-          <option value="1y">Timeframe: 1 Year</option>
-          <option value="3y">Timeframe: 3 Years</option>
-          <option value="5y">Timeframe: 5 Years</option>
-          <option value="all">Timeframe: All Time</option>
-        </select>
-        <button class="btn-gold">Explore Funds</button>
-      </div>
-    </div>
-
-    <!-- 4 Institutional KPI Cards -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-label">Top Equity Category (1Y)</span>
-          <span class="kpi-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-          </span>
+  <!-- ==================== VIEW 2: MUTUAL FUNDS LIVE EXPLORER ==================== -->
+  <div id="view-mutual-funds" class="page-view">
+    <main class="container">
+      <div class="welcome-header" style="margin-bottom: 18px;">
+        <div class="welcome-title">
+          <h2>Mutual Funds Live Explorer</h2>
+          <p>Track live AMFI NAV, performance history, and download client-ready reports • AMFI Registered Distributor ARN-148293</p>
         </div>
-        <div class="kpi-value green">+26.40%</div>
-        <div class="kpi-sub">Flexi Cap Category Avg</div>
       </div>
 
-      <div class="kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-label">Active NFOs &amp; NCDs</span>
-          <span class="kpi-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-          </span>
+      <!-- Search Box with Live Dropdown -->
+      <div class="mf-search-wrapper">
+        <div class="mf-search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="mfSearchInput" placeholder="Search 8,000+ Mutual Fund Schemes (e.g. Parag Parikh, HDFC Flexi Cap, SBI Small Cap)..." autocomplete="off" />
+          <span class="search-status" id="mfSearchStatus">Loading AMFI schemes...</span>
         </div>
-        <div class="kpi-value">12 Open</div>
-        <div class="kpi-sub">8 Equity NFOs • 4 NCD Offerings</div>
+        <div class="mf-search-results" id="mfSearchResults"></div>
       </div>
 
-      <div class="kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-label">Benchmark XIRR (5Y)</span>
-          <span class="kpi-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-          </span>
-        </div>
-        <div class="kpi-value">16.85%</div>
-        <div class="kpi-sub">Nifty 500 Multicap Index</div>
+      <!-- Category Filter Chips -->
+      <div class="mf-chips" id="mfCategoryChips">
+        <button class="chip active" data-cat="All">All Funds</button>
+        <button class="chip" data-cat="Equity">Equity</button>
+        <button class="chip" data-cat="Large Cap">Large Cap</button>
+        <button class="chip" data-cat="Mid Cap">Mid Cap</button>
+        <button class="chip" data-cat="Small Cap">Small Cap</button>
+        <button class="chip" data-cat="Hybrid">Hybrid / Balanced</button>
+        <button class="chip" data-cat="ELSS">Tax Saver (ELSS)</button>
+        <button class="chip" data-cat="Debt">Debt &amp; Liquid</button>
       </div>
 
-      <div class="kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-label">Best NCD Yield</span>
-        </div>
-        <div class="xirr-flex">
-          <div>
-            <div class="kpi-value">9.75% p.a.</div>
-            <div class="kpi-sub">AA+ Rated Non-Convertible Debentures</div>
+      <!-- Main Split Layout: Left Fund Card + Right Overview & Actions -->
+      <div class="mf-explorer-grid" id="mfReportCaptureArea">
+        <!-- Left Column: Scheme Details, NAV, Chart & Trailing Returns -->
+        <div class="panel-card mf-main-card">
+          <div class="scheme-header">
+            <h3 id="mfSchemeTitle">Parag Parikh Flexi Cap Fund - Direct Plan - Growth</h3>
+            <div class="scheme-meta">
+              <span id="mfCategoryText">Equity: Flexi Cap</span>
+              <span class="meta-star">★ 5-Star Rated</span>
+              <span>AUM: ₹64,250 Cr</span>
+              <span>Min SIP: ₹1,000</span>
+            </div>
           </div>
-          <svg width="68" height="30" viewBox="0 0 68 30" fill="none">
-            <path d="M2 25 L16 18 L28 21 L42 10 L54 12 L66 3" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-      </div>
-    </section>
 
-    <!-- Bottom Analytics & Opportunities Grid -->
-    <section class="bottom-grid">
-      <!-- Model Asset Allocation -->
-      <div class="panel-card">
-        <div class="panel-header">
-          <h3 class="panel-title">Model Asset Allocation</h3>
-        </div>
-        <div class="donut-wrapper">
-          <canvas id="assetChart"></canvas>
-          <div class="donut-center">
-            <span>Balanced</span>
-            <small>₹</small>
-          </div>
-        </div>
-        <div class="legend-list">
-          <div class="legend-item">
-            <div class="legend-left"><span class="dot dot-equity"></span> Equity</div>
-            <span class="legend-pct">70%</span>
-          </div>
-          <div class="legend-item">
-            <div class="legend-left"><span class="dot dot-debt"></span> Debt</div>
-            <span class="legend-pct">20%</span>
-          </div>
-          <div class="legend-item">
-            <div class="legend-left"><span class="dot dot-gold"></span> Gold</div>
-            <span class="legend-pct">10%</span>
-          </div>
-        </div>
-      </div>
+          <!-- NAV Strip -->
+          <div class="nav-strip">
+            <div class="nav-strip-left">
+              <div class="nav-strip-label">Latest NAV:</div>
+              <div class="nav-strip-value-row">
+                <span class="nav-big" id="mfLatestNav">₹84.32</span>
+                <span class="badge-green" id="mfNavChange">+₹1.03 (+1.24%)</span>
+                <span class="nav-date" id="mfNavDate">• As of Live AMFI Feed</span>
+              </div>
+            </div>
 
-      <!-- Wealth Creation Index -->
-      <div class="panel-card">
-        <div class="panel-header">
-          <h3 class="panel-title">Wealth Creation Index</h3>
-        </div>
-        <div class="growth-chart-box">
-          <canvas id="growthChart"></canvas>
-        </div>
-        <div class="growth-legend">
-          <div class="legend-left"><span class="dot dot-gold"></span> Model Portfolio</div>
-          <div class="legend-left"><span class="dot dot-equity"></span> Nifty 50</div>
-        </div>
-      </div>
+            <div class="nav-strip-right">
+              <div>
+                <div class="nav-strip-label">52-Week High</div>
+                <div class="nav-52w" id="mfHigh52">₹86.10</div>
+              </div>
+              <div>
+                <div class="nav-strip-label">52-Week Low</div>
+                <div class="nav-52w" id="mfLow52">₹62.40</div>
+              </div>
+            </div>
+          </div>
 
-      <!-- Featured Investment Opportunities -->
-      <div class="panel-card holdings-panel">
-        <div class="panel-header">
-          <h3 class="panel-title">Featured Investment Opportunities</h3>
-          <div class="filter-tabs">
-            <button class="tab-btn active" data-filter="all">All (4)</button>
-            <button class="tab-btn" data-filter="equity">Equity (3)</button>
-            <button class="tab-btn" data-filter="debt">Debt/NCD (1)</button>
+          <!-- Chart Header & Period Selector -->
+          <div class="mf-chart-header">
+            <span class="panel-title">NAV Growth Chart</span>
+            <div class="period-tabs" id="mfPeriodTabs">
+              <button class="period-btn" data-period="1M">1M</button>
+              <button class="period-btn" data-period="3M">3M</button>
+              <button class="period-btn" data-period="6M">6M</button>
+              <button class="period-btn" data-period="1Y">1Y</button>
+              <button class="period-btn active" data-period="3Y">3Y</button>
+              <button class="period-btn" data-period="5Y">5Y</button>
+              <button class="period-btn" data-period="MAX">MAX</button>
+            </div>
+          </div>
+
+          <!-- NAV Line/Area Chart -->
+          <div class="mf-chart-container">
+            <canvas id="mfNavChart"></canvas>
+          </div>
+
+          <!-- Trailing Returns Footer -->
+          <div class="trailing-box">
+            <div class="trailing-title">Trailing Returns</div>
+            <div class="trailing-grid">
+              <div class="trailing-item">
+                <span>1-Year Return</span>
+                <strong class="return-pos" id="ret1Y">+24.5%</strong>
+              </div>
+              <div class="trailing-item">
+                <span>3-Year CAGR</span>
+                <strong class="return-pos" id="ret3Y">+19.8%</strong>
+              </div>
+              <div class="trailing-item">
+                <span>5-Year CAGR</span>
+                <strong class="return-pos" id="ret5Y">+22.1%</strong>
+              </div>
+              <div class="trailing-item">
+                <span>Since Inception</span>
+                <strong class="return-pos" id="retMax">+18.9%</strong>
+              </div>
+              <div class="trailing-bench">
+                <div><strong>vs Nifty 500 TRI: +16.2%</strong></div>
+                <small>(Outperformed by +3.6%)</small>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="table-responsive">
-          <table id="opportunitiesTable">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Category</th>
-                <th class="num">3Y Return</th>
-                <th class="num">Exp. Rating</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr data-category="equity">
-                <td class="fund-name">Parag Parikh Flexi Cap Fund - Direct (G)</td>
-                <td class="cat-cell">Flexi Cap</td>
-                <td class="num return-pos">+28.1%</td>
-                <td class="num stars">★★★★★</td>
-              </tr>
-              <tr data-category="equity">
-                <td class="fund-name">HDFC Flexi Cap Fund - Growth</td>
-                <td class="cat-cell">Flexi Cap</td>
-                <td class="num return-pos">+24.0%</td>
-                <td class="num stars">★★★★<span class="star-muted">★</span></td>
-              </tr>
-              <tr data-category="equity">
-                <td class="fund-name">SBI Small Cap Fund - Growth</td>
-                <td class="cat-cell">Small Cap</td>
-                <td class="num return-pos">+26.5%</td>
-                <td class="num stars">★★★★★</td>
-              </tr>
-              <tr data-category="debt">
-                <td class="fund-name">Muthoot Finance NCD 9.50% (Series V)</td>
-                <td class="cat-cell">NCD / Debt</td>
-                <td class="num return-pos">9.50% p.a.</td>
-                <td class="num rating-text">AAA Rated</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <!-- Right Column: Fund Overview + Top Holdings + Action Buttons -->
+        <div class="mf-side-col">
+          <div class="panel-card">
+            <h3 class="panel-title" style="margin-bottom: 14px;">Fund Overview</h3>
+            <div class="overview-list">
+              <div class="overview-row">
+                <span>Fund House</span>
+                <strong id="mfFundHouse">PPFAS Mutual Fund</strong>
+              </div>
+              <div class="overview-row">
+                <span>Scheme Type</span>
+                <strong id="mfSchemeType">Open Ended Schemes</strong>
+              </div>
+              <div class="overview-row">
+                <span>Exit Load</span>
+                <strong id="mfExitLoad">2.0% (within 365 days)</strong>
+              </div>
+              <div class="overview-row">
+                <span>Sharpe Ratio</span>
+                <strong>1.42 &nbsp;&nbsp;<span style="color:#6B7280;font-weight:500;">Beta:</span> 0.78</strong>
+              </div>
+            </div>
+          </div>
 
-        <div class="table-footer">
-          <button class="btn-download" id="compareBtn">Compare &amp; Invest</button>
-          <a href="#" class="tax-link" id="downloadReportBtn">Download Market Report</a>
+          <div class="panel-card">
+            <h3 class="panel-title" style="margin-bottom: 14px;">Top Portfolio Holdings</h3>
+            <div class="overview-list">
+              <div class="overview-row"><span>HDFC Bank Ltd.</span><strong>7.8%</strong></div>
+              <div class="overview-row"><span>ITC Ltd.</span><strong>6.2%</strong></div>
+              <div class="overview-row"><span>ICICI Bank Ltd.</span><strong>5.5%</strong></div>
+              <div class="overview-row"><span>Bajaj Holdings &amp; Inv.</span><strong>4.8%</strong></div>
+            </div>
+          </div>
+
+          <!-- Action Buttons Card -->
+          <div class="mf-actions-stack">
+            <button class="btn-gold full-btn" id="downloadMfJpgBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download Client Report (JPG)
+            </button>
+            <div class="mf-dual-btns">
+              <button class="btn-whatsapp" id="shareWhatsappBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                Share on WhatsApp
+              </button>
+              <button class="btn-gold">Invest in Scheme</button>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
-  </main>
+    </main>
+  </div>
 
 </body>
 </html>
