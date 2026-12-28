@@ -10,8 +10,6 @@ const FIRESTORE_BASE = ["https://firestore.", "googleapis.com", "/v1/projects/",
 const AUTH_BASE = ["https://identitytoolkit.", "googleapis.com", "/v1/accounts"].join("");
 const EMAILJS_URL = ["https://api.", "emailjs.com", "/api/v1.0/email/send"].join("");
 
-
-
 let generatedOTP = null;
 let verifiedEmailAddress = null;
 
@@ -19,17 +17,39 @@ function getSavedUser() {
   try { return JSON.parse(localStorage.getItem("vw_logged_user")); } catch { return null; }
 }
 
+// ==================== 2. UPDATE UI & CLIENT PROFILE CARD ====================
 function updateNavbarUI() {
   const user = getSavedUser();
   const btn = document.getElementById("clientAuthBtn");
   const welcomeHeading = document.querySelector("#view-dashboard .welcome-title h2");
+  const profileCard = document.getElementById("clientProfileCard");
 
   if (user && user.firstName) {
     if (btn) btn.textContent = "👤 " + user.firstName;
     if (welcomeHeading) welcomeHeading.textContent = "Welcome back, " + user.firstName;
+
+    if (profileCard) {
+      profileCard.style.display = "flex";
+      const initials = (user.fullName || user.firstName).split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase();
+      document.getElementById("profAvatar").textContent = initials || "VW";
+      document.getElementById("profFullName").textContent = user.fullName || user.firstName;
+      document.getElementById("profPanNumber").textContent = user.pan || "Verified";
+      document.getElementById("profMobile").textContent = user.mobile || "Registered";
+      document.getElementById("profEmail").textContent = user.email || "";
+    }
   } else {
     if (btn) btn.textContent = "🔒 Client Login";
     if (welcomeHeading) welcomeHeading.textContent = "Welcome back, Investor";
+    if (profileCard) profileCard.style.display = "none";
+  }
+}
+
+function logoutClient() {
+  if (confirm("Are you sure you want to logout from Vijora Wealth?")) {
+    localStorage.removeItem("vw_logged_user");
+    updateNavbarUI();
+    alert("You have been logged out safely.");
+    document.querySelector('[data-nav="dashboard"]')?.click();
   }
 }
 
@@ -42,11 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
     newBtn.addEventListener("click", (e) => {
       e.preventDefault();
       if (getSavedUser()) {
-        if (confirm("You are already logged in. Do you want to Logout?")) {
-          localStorage.removeItem("vw_logged_user");
-          updateNavbarUI();
-          alert("Logged out successfully.");
-        }
+        logoutClient();
       } else {
         document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
         document.getElementById("view-client-auth")?.classList.add("active");
@@ -68,7 +84,38 @@ function switchAuthTab(mode) {
   document.getElementById("tab-signup").classList.toggle("active", mode === "signup");
 }
 
-// ==================== 2. PAN CHECK + SEND EMAIL OTP ====================
+// ==================== 3. FORGOT PASSWORD (EMAIL RESET LINK) ====================
+async function handleForgotPassword(e) {
+  e.preventDefault();
+  const prefilledEmail = document.getElementById("login-id")?.value.trim() || "";
+  const email = prompt("Enter your registered Email ID to receive a Password Reset link:", prefilledEmail);
+
+  if (!email) return;
+  if (!email.includes("@")) {
+    alert("Please enter a valid Email Address.");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${AUTH_BASE}:sendOobCode?key=${FIREBASE_API_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        requestType: "PASSWORD_RESET",
+        email: email.trim().toLowerCase()
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error?.message || "Could not send password reset email.");
+    }
+    alert("✅ Password reset link has been sent to " + email + ". Please check your Inbox and Spam folder.");
+  } catch (err) {
+    alert("Reset Error: " + err.message);
+  }
+}
+
+// ==================== 4. PAN CHECK + SEND EMAIL OTP ====================
 async function sendEmailOTP() {
   if (getSavedUser()) return alert("You are already logged in!");
 
@@ -133,7 +180,7 @@ async function sendEmailOTP() {
   }
 }
 
-// ==================== 3. VERIFY EMAIL OTP ====================
+// ==================== 5. VERIFY EMAIL OTP ====================
 function verifyEmailOTP() {
   const enteredOTP = document.getElementById("signup-otp").value.trim();
   const currentEmail = document.getElementById("signup-email").value.trim().toLowerCase();
@@ -156,7 +203,7 @@ function verifyEmailOTP() {
   createBtn.textContent = "Complete Registration & Create Account →";
 }
 
-// ==================== 4. FINAL ACCOUNT CREATION & DATABASE SAVE ====================
+// ==================== 6. FINAL ACCOUNT CREATION & DATABASE SAVE ====================
 async function handleFinalRegistration(e) {
   e.preventDefault();
   if (getSavedUser()) return alert("You are already logged in.");
@@ -221,7 +268,7 @@ async function handleFinalRegistration(e) {
     });
 
     const firstName = name.split(" ")[0].charAt(0).toUpperCase() + name.split(" ")[0].slice(1).toLowerCase();
-    localStorage.setItem("vw_logged_user", JSON.stringify({ uid, email, firstName, fullName: name, pan }));
+    localStorage.setItem("vw_logged_user", JSON.stringify({ uid, email, firstName, fullName: name, pan, mobile: phone }));
     updateNavbarUI();
 
     alert("Registration Successful! Welcome to Vijora Wealth, " + firstName + ".");
@@ -233,7 +280,7 @@ async function handleFinalRegistration(e) {
   }
 }
 
-// ==================== 5. CLIENT LOGIN ====================
+// ==================== 7. CLIENT LOGIN (FETCHES FULL PROFILE FROM FIRESTORE) ====================
 async function handleClientLogin(e) {
   e.preventDefault();
   const email = document.getElementById("login-id").value.trim().toLowerCase();
@@ -252,14 +299,36 @@ async function handleClientLogin(e) {
     const loginData = await loginRes.json();
     if (!loginRes.ok) throw new Error(loginData.error?.message || "Invalid email or password.");
 
-    const rawName = loginData.displayName || email.split("@")[0];
-    const firstName = rawName.split(" ")[0].charAt(0).toUpperCase() + rawName.split(" ")[0].slice(1).toLowerCase();
+    const uid = loginData.localId;
+    const idToken = loginData.idToken;
+    let fullName = loginData.displayName || email.split("@")[0];
+    let pan = "Verified";
+    let mobile = "Registered";
+
+    // Firestore से क्लाइंट का असली PAN और मोबाइल नंबर लाएं
+    try {
+      const profileRes = await fetch(`${FIRESTORE_BASE}/clients/${uid}?key=${FIREBASE_API_KEY}`, {
+        headers: { "Authorization": `Bearer ${idToken}` }
+      });
+      if (profileRes.ok) {
+        const profileData = await profileRes.json();
+        if (profileData.fields) {
+          fullName = profileData.fields.fullName?.stringValue || fullName;
+          pan = profileData.fields.panNumber?.stringValue || pan;
+          mobile = profileData.fields.mobile?.stringValue || mobile;
+        }
+      }
+    } catch (_) {}
+
+    const firstName = fullName.split(" ")[0].charAt(0).toUpperCase() + fullName.split(" ")[0].slice(1).toLowerCase();
 
     localStorage.setItem("vw_logged_user", JSON.stringify({
-      uid: loginData.localId,
+      uid: uid,
       email: email,
       firstName: firstName,
-      fullName: rawName
+      fullName: fullName,
+      pan: pan,
+      mobile: mobile
     }));
     updateNavbarUI();
     document.querySelector('[data-nav="dashboard"]')?.click();
