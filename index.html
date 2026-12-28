@@ -693,22 +693,24 @@
   </main>
 
     <!-- ==================== VIEW 6: CLIENT LOGIN & SIGN UP ==================== -->
+
+  <!-- ==================== VIEW 6: CLIENT LOGIN & REGISTRATION ==================== -->
   <main id="view-client-auth" class="page-view">
     <div class="container">
       <div class="auth-card">
         <div class="auth-tabs">
           <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">🔒 Client Login</button>
-          <button type="button" id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">✨ New Client Sign Up</button>
+          <button type="button" id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">✨ New Client Registration</button>
         </div>
 
-        <!-- Login Form -->
+        <!-- LOGIN FORM -->
         <form id="login-form" class="auth-form" onsubmit="handleClientLogin(event)">
           <h2>Welcome Back, Investor</h2>
-          <p class="auth-subtitle">Access your Mutual Fund, SIF &amp; NCD portfolio • ARN-148293</p>
+          <p class="auth-subtitle">Login with your registered Email ID &amp; Password</p>
 
           <div class="form-group">
-            <label for="login-id">Email ID or PAN Number</label>
-            <input type="text" id="login-id" placeholder="e.g. rahul@example.com or ABCDE1234F" required />
+            <label for="login-id">Registered Email ID</label>
+            <input type="email" id="login-id" placeholder="e.g. vijay@example.com" required />
           </div>
 
           <div class="form-group">
@@ -716,18 +718,23 @@
             <input type="password" id="login-password" placeholder="Enter your password" required />
           </div>
 
-          <button type="submit" class="btn-gold full-btn">Login to Dashboard →</button>
-          <p class="auth-footer-note">256-Bit Encrypted Client Portal • AMFI ARN-148293</p>
+          <button type="submit" id="btn-login-submit" class="btn-gold full-btn">Login to Dashboard →</button>
+          <p class="auth-footer-note">256-Bit Encrypted Client Portal • Vijora Wealth</p>
         </form>
 
-        <!-- Sign Up Form -->
-        <form id="signup-form" class="auth-form" style="display: none;" onsubmit="handleClientSignup(event)">
-          <h2>Create Investor Account</h2>
-          <p class="auth-subtitle">Start your wealth journey with Vijora Wealth • ARN-148293</p>
+        <!-- REGISTRATION FORM (PAN CHECK + MANDATORY EMAIL OTP) -->
+        <form id="signup-form" class="auth-form" style="display: none;" onsubmit="handleFinalRegistration(event)">
+          <h2>New Investor Registration</h2>
+          <p class="auth-subtitle">PAN verification &amp; Email OTP required to create account</p>
 
           <div class="form-group">
             <label for="signup-name">Full Name (As per PAN)</label>
-            <input type="text" id="signup-name" placeholder="Enter your full name" required />
+            <input type="text" id="signup-name" placeholder="Enter full name" required />
+          </div>
+
+          <div class="form-group">
+            <label for="signup-pan">PAN Card Number (Unique ID)</label>
+            <input type="text" id="signup-pan" placeholder="ABCDE1234F" maxlength="10" style="text-transform:uppercase;" required />
           </div>
 
           <div class="form-group">
@@ -736,8 +743,21 @@
           </div>
 
           <div class="form-group">
-            <label for="signup-email">Email Address</label>
-            <input type="email" id="signup-email" placeholder="you@example.com" required />
+            <label for="signup-email">Email Address (For OTP Verification)</label>
+            <div style="display:flex; gap:8px;">
+              <input type="email" id="signup-email" placeholder="you@example.com" required />
+              <button type="button" id="btn-send-otp" class="btn-navy" onclick="sendEmailOTP()" style="white-space:nowrap;">Send OTP</button>
+            </div>
+          </div>
+
+          <!-- OTP Box (OTP भेजने के बाद दिखेगा) -->
+          <div class="form-group" id="otp-verify-box" style="display:none; background:#F9F5E8; padding:12px; border-radius:8px; border:1px solid #E5D399;">
+            <label for="signup-otp">Enter 6-Digit Email OTP</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="signup-otp" placeholder="6-digit OTP" maxlength="6" />
+              <button type="button" id="btn-verify-otp" class="btn-gold" onclick="verifyEmailOTP()" style="white-space:nowrap;">Verify OTP</button>
+            </div>
+            <small id="otp-status-msg" style="display:block; margin-top:6px; color:#8A6D1B; font-weight:600;"></small>
           </div>
 
           <div class="form-group">
@@ -745,13 +765,15 @@
             <input type="password" id="signup-password" placeholder="Minimum 6 characters" minlength="6" required />
           </div>
 
-          <button type="submit" class="btn-navy full-btn">Create Account &amp; Continue →</button>
-          <p class="auth-footer-note">Already registered? Click <strong>Client Login</strong> above.</p>
+          <button type="submit" id="btn-create-account" class="btn-navy full-btn" disabled style="opacity:0.55; cursor:not-allowed;">
+            Verify Email OTP to Enable Sign Up
+          </button>
         </form>
       </div>
     </div>
   </main>
 
+  
     <!-- ==================== PROFESSIONAL FOOTER ==================== -->
   <footer class="vw-footer">
     <div class="footer-container">
