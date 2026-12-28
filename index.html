@@ -72,10 +72,18 @@
         </button>
       </div>
 
-      <div class="market-ticker">
-        <span>NIFTY 50: 24,150.45 <span class="ticker-up">(+0.65%)</span></span>
+      <!-- EXACT FORMAT LIVE NIFTY 50 & SENSEX TICKER -->
+      <div class="market-ticker" id="liveMarketTicker">
+        <span class="live-dot" title="Live Market Feed"></span>
+        <span>
+          NIFTY 50: <strong id="niftyPrice">25,280.40</strong>
+          <span id="niftyChange" class="ticker-down">(-0.96%)</span>
+        </span>
         <span class="ticker-dot">•</span>
-        <span>SENSEX: 79,280.20 <span class="ticker-up">(+0.58%)</span></span>
+        <span>
+          SENSEX: <strong id="sensexPrice">82,179.20</strong>
+          <span id="sensexChange" class="ticker-down">(-0.95%)</span>
+        </span>
       </div>
     </div>
 
@@ -254,9 +262,8 @@
         <button class="chip" data-cat="Debt">Debt &amp; Liquid</button>
       </div>
 
-      <!-- Main Split Layout: Left Fund Card + Right Overview & Actions -->
+      <!-- Main Split Layout -->
       <div class="mf-explorer-grid" id="mfReportCaptureArea">
-        <!-- Left Column: Scheme Details, NAV, Chart & Trailing Returns -->
         <div class="panel-card mf-main-card">
           <div class="scheme-header">
             <h3 id="mfSchemeTitle">Parag Parikh Flexi Cap Fund - Direct Plan - Growth</h3>
@@ -268,7 +275,6 @@
             </div>
           </div>
 
-          <!-- NAV Strip -->
           <div class="nav-strip">
             <div class="nav-strip-left">
               <div class="nav-strip-label">Latest NAV:</div>
@@ -291,7 +297,6 @@
             </div>
           </div>
 
-          <!-- Chart Header & Period Selector -->
           <div class="mf-chart-header">
             <span class="panel-title">NAV Growth Chart</span>
             <div class="period-tabs" id="mfPeriodTabs">
@@ -305,12 +310,10 @@
             </div>
           </div>
 
-          <!-- NAV Line/Area Chart -->
           <div class="mf-chart-container">
             <canvas id="mfNavChart"></canvas>
           </div>
 
-          <!-- Trailing Returns Footer -->
           <div class="trailing-box">
             <div class="trailing-title">Trailing Returns</div>
             <div class="trailing-grid">
@@ -338,27 +341,14 @@
           </div>
         </div>
 
-        <!-- Right Column: Fund Overview + Top Holdings + Action Buttons -->
         <div class="mf-side-col">
           <div class="panel-card">
             <h3 class="panel-title" style="margin-bottom: 14px;">Fund Overview</h3>
             <div class="overview-list">
-              <div class="overview-row">
-                <span>Fund House</span>
-                <strong id="mfFundHouse">PPFAS Mutual Fund</strong>
-              </div>
-              <div class="overview-row">
-                <span>Scheme Type</span>
-                <strong id="mfSchemeType">Open Ended Schemes</strong>
-              </div>
-              <div class="overview-row">
-                <span>Exit Load</span>
-                <strong id="mfExitLoad">2.0% (within 365 days)</strong>
-              </div>
-              <div class="overview-row">
-                <span>Sharpe Ratio</span>
-                <strong>1.42 &nbsp;&nbsp;<span style="color:#6B7280;font-weight:500;">Beta:</span> 0.78</strong>
-              </div>
+              <div class="overview-row"><span>Fund House</span><strong id="mfFundHouse">PPFAS Mutual Fund</strong></div>
+              <div class="overview-row"><span>Scheme Type</span><strong id="mfSchemeType">Open Ended Schemes</strong></div>
+              <div class="overview-row"><span>Exit Load</span><strong id="mfExitLoad">2.0% (within 365 days)</strong></div>
+              <div class="overview-row"><span>Sharpe Ratio</span><strong>1.42 &nbsp;&nbsp;<span style="color:#6B7280;font-weight:500;">Beta:</span> 0.78</strong></div>
             </div>
           </div>
 
@@ -372,7 +362,6 @@
             </div>
           </div>
 
-          <!-- Action Buttons Card -->
           <div class="mf-actions-stack">
             <button class="btn-gold full-btn" id="downloadMfJpgBtn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
