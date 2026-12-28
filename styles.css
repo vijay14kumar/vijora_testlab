@@ -1,474 +1,384 @@
-:root {
-  --bg-page: #F6F7F9;
-  --bg-card: #FFFFFF;
-  --bg-subbar: #FAFAFB;
-  --text-primary: #111827;
-  --text-secondary: #6B7280;
-  --text-muted: #9CA3AF;
-  --gold-primary: #C5A038;
-  --gold-hover: #B08D2D;
-  --gold-light: #F9F5E8;
-  --green-primary: #0F766E;
-  --green-bg: #E6F4F1;
-  --navy-dark: #1B263B;
-  --border-color: #E5E7EB;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-}
+document.addEventListener('DOMContentLoaded', () => {
+  // ==================== 1. LIVE NIFTY 50 & SENSEX PRICE UPDATER ====================
+  async function fetchLiveIndices() {
+    const indices = [
+      { symbol: '%5ENSEI', priceId: 'niftyPrice', changeId: 'niftyChange' },
+      { symbol: '%5EBSESN', priceId: 'sensexPrice', changeId: 'sensexChange' }
+    ];
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-}
+    for (const idx of indices) {
+      try {
+        const targetUrl = `https://yahoo.com{idx.symbol}?interval=1d&range=1d`;
+        const proxyUrl = `https://allorigins.win{encodeURIComponent(targetUrl)}`;
+        const res = await fetch(proxyUrl);
+        const raw = await res.json();
+        const data = JSON.parse(raw.contents);
+        const meta = data.chart.result[0].meta;
 
-body {
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-  line-height: 1.5;
-}
+        const currentPrice = meta.regularMarketPrice;
+        const prevClose = meta.chartPreviousClose || meta.previousClose;
+        const pctChange = ((currentPrice - prevClose) / prevClose) * 100;
 
-.page-view { display: none; }
-.page-view.active { display: block; }
+        const priceEl = document.getElementById(idx.priceId);
+        const changeEl = document.getElementById(idx.changeId);
 
-/* Top Navbar */
-.navbar {
-  background-color: var(--bg-card);
-  border-bottom: 1px solid var(--border-color);
-  padding: 0 32px;
-  height: 68px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
+        if (priceEl && changeEl) {
+          priceEl.textContent = currentPrice.toLocaleString('en-IN', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-}
+          const sign = pctChange >= 0 ? '+' : '';
+          changeEl.textContent = `(${sign}${pctChange.toFixed(2)}%)`;
+          changeEl.className = pctChange >= 0 ? 'ticker-up' : 'ticker-down';
+        }
+      } catch (e) {
+        // Fallback keeps latest verified close price visible if offline
+      }
+    }
+  }
 
-.logo-pill {
-  background-color: var(--navy-dark);
-  padding: 5px 9px;
-  border-radius: 7px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 38px;
-}
+  // Fetch immediately on load and refresh every 15 seconds
+  fetchLiveIndices();
+  setInterval(fetchLiveIndices, 15000);
 
-.logo-pill img {
-  height: 26px;
-  width: auto;
-  object-fit: contain;
-}
+  // ==================== 2. VIEW NAVIGATION SWITCHING ====================
+  const navLinks = document.querySelectorAll('[data-nav]');
+  const views = document.querySelectorAll('.page-view');
 
-.brand-logo-fallback {
-  display: none;
-  width: 28px;
-  height: 24px;
-}
+  function switchView(targetId) {
+    views.forEach(v => v.classList.remove('active'));
+    const targetView = document.getElementById(`view-${targetId}`);
+    if (targetView) targetView.classList.add('active');
 
-.brand-text h1 {
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--gold-primary);
-  letter-spacing: 0.5px;
-  line-height: 1.1;
-}
+    document.querySelectorAll('#mainNav a').forEach(link => {
+      link.classList.toggle('active', link.dataset.nav === targetId);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
-.brand-text span {
-  font-size: 7.5px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  letter-spacing: 0.6px;
-  display: block;
-  margin-top: 2px;
-}
+  navLinks.forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      switchView(el.dataset.nav);
+    });
+  });
 
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-}
+  // ==================== 3. DASHBOARD CHARTS ====================
+  const assetCanvas = document.getElementById('assetChart');
+  if (assetCanvas) {
+    new Chart(assetCanvas.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Equity', 'Debt', 'Gold'],
+        datasets: [{
+          data: [70, 20, 10],
+          backgroundColor: ['#0F766E', '#1B263B', '#C5A038'],
+          borderWidth: 2,
+          borderColor: '#FFFFFF'
+        }]
+      },
+      options: {
+        cutout: '64%',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
 
-.nav-links a {
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 500;
-  color: #374151;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  transition: color 0.2s;
-}
+  const growthCanvas = document.getElementById('growthChart');
+  if (growthCanvas) {
+    const ctx = growthCanvas.getContext('2d');
+    const goldGrad = ctx.createLinearGradient(0, 0, 0, 240);
+    goldGrad.addColorStop(0, 'rgba(197, 160, 56, 0.32)');
+    goldGrad.addColorStop(1, 'rgba(197, 160, 56, 0.02)');
 
-.nav-links a:hover,
-.nav-links a.active {
-  color: var(--gold-primary);
-  font-weight: 600;
-}
+    const greenGrad = ctx.createLinearGradient(0, 0, 0, 240);
+    greenGrad.addColorStop(0, 'rgba(15, 118, 110, 0.25)');
+    greenGrad.addColorStop(1, 'rgba(15, 118, 110, 0.01)');
 
-.nav-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['2021', '2022', '2023', '2024', '2025', '2026'],
+        datasets: [
+          {
+            label: 'Model Portfolio',
+            data: [100, 128, 168, 224, 246, 312],
+            borderColor: '#C5A038',
+            backgroundColor: goldGrad,
+            borderWidth: 2.2,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 0
+          },
+          {
+            label: 'Nifty 50',
+            data: [100, 115, 142, 178, 192, 235],
+            borderColor: '#0F766E',
+            backgroundColor: greenGrad,
+            borderWidth: 2,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, border: { display: false } },
+          y: { ticks: { display: false }, border: { display: false }, grid: { color: '#F3F4F6' } }
+        }
+      }
+    });
+  }
 
-.btn-portal {
-  background-color: var(--gold-light);
-  color: #8A6D1B;
-  border: 1px solid #E5D399;
-  border-radius: 6px;
-  padding: 7px 13px;
-  font-size: 12px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
+  // Dashboard Table Filter & Click to Open in Explorer
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const cat = btn.dataset.filter;
+      document.querySelectorAll('#opportunitiesTable tbody tr').forEach(row => {
+        row.style.display = (cat === 'all' || row.dataset.category === cat) ? '' : 'none';
+      });
+    });
+  });
 
-.btn-outline-gold {
-  background-color: var(--bg-card);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  padding: 7px 14px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
+  document.querySelectorAll('.clickable-row').forEach(row => {
+    row.addEventListener('click', () => {
+      const code = row.dataset.scheme;
+      switchView('mutual-funds');
+      if (code) loadSchemeDetails(code);
+    });
+  });
 
-.btn-outline-gold:hover { border-color: var(--gold-primary); }
+  // ==================== 4. MUTUAL FUNDS LIVE EXPLORER (MFAPI.IN) ====================
+  let allSchemes = [];
+  let currentNavHistory = [];
+  let mfChartInstance = null;
 
-/* Sub Navbar & Live Market Ticker */
-.sub-navbar {
-  background-color: var(--bg-subbar);
-  border-bottom: 1px solid var(--border-color);
-  padding: 9px 32px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
+  const searchInput = document.getElementById('mfSearchInput');
+  const searchStatus = document.getElementById('mfSearchStatus');
+  const searchResults = document.getElementById('mfSearchResults');
 
-.quick-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
+  async function fetchAllSchemes() {
+    try {
+      const res = await fetch('https://mfapi.in');
+      allSchemes = await res.json();
+      searchStatus.textContent = `${allSchemes.length.toLocaleString()} Schemes Live`;
+    } catch (err) {
+      searchStatus.textContent = 'Live API Ready';
+    }
+  }
+  fetchAllSchemes();
 
-.quick-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  padding: 5px 12px;
-  font-size: 12px;
-  font-weight: 500;
-  color: #374151;
-  cursor: pointer;
-}
+  searchInput.addEventListener('input', () => {
+    const query = searchInput.value.trim().toLowerCase();
+    if (query.length < 2) {
+      searchResults.style.display = 'none';
+      return;
+    }
 
-.quick-btn svg {
-  color: var(--gold-primary);
-  width: 14px;
-  height: 14px;
-}
+    const tokens = query.split(/\s+/);
+    const matches = allSchemes
+      .filter(s => {
+        const name = s.schemeName.toLowerCase();
+        return tokens.every(t => name.includes(t));
+      })
+      .slice(0, 15);
 
-.market-ticker {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #374151;
-}
+    if (matches.length === 0) {
+      searchResults.innerHTML = `<div class="search-result-item">No matching schemes found</div>`;
+    } else {
+      searchResults.innerHTML = matches.map(m => `
+        <div class="search-result-item" data-code="${m.schemeCode}">
+          <span>${m.schemeName}</span>
+          <small style="color:#C5A038;font-weight:600;">View NAV →</small>
+        </div>
+      `).join('');
+    }
+    searchResults.style.display = 'block';
+  });
 
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #16A34A;
-  display: inline-block;
-  animation: liveBlink 1.5s infinite;
-}
+  searchResults.addEventListener('click', (e) => {
+    const item = e.target.closest('.search-result-item');
+    if (item && item.dataset.code) {
+      searchResults.style.display = 'none';
+      searchInput.value = '';
+      loadSchemeDetails(item.dataset.code);
+    }
+  });
 
-@keyframes liveBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.mf-search-wrapper')) {
+      searchResults.style.display = 'none';
+    }
+  });
 
-.ticker-up { color: #16A34A; font-weight: 600; }
-.ticker-down { color: #DC2626; font-weight: 600; }
-.ticker-dot { color: var(--text-muted); }
+  async function loadSchemeDetails(schemeCode, retries = 2) {
+    document.getElementById('mfSchemeTitle').textContent = 'Loading Scheme Data...';
+    try {
+      const res = await fetch(`https://mfapi.in{schemeCode}`);
+      const json = await res.json();
+      if (!json || !json.data || json.data.length === 0) throw new Error('Empty NAV data');
 
-/* Container & Headers */
-.container {
-  max-width: 1380px;
-  margin: 0 auto;
-  padding: 26px 32px 48px;
-}
+      const meta = json.meta;
+      currentNavHistory = json.data;
 
-.welcome-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 24px;
-}
+      document.getElementById('mfSchemeTitle').textContent = meta.scheme_name;
+      document.getElementById('mfCategoryText').textContent = meta.scheme_category || 'Mutual Fund';
+      document.getElementById('mfFundHouse').textContent = meta.fund_house || 'AMFI Registered AMC';
+      document.getElementById('mfSchemeType').textContent = meta.scheme_type || 'Open Ended';
 
-.welcome-title h2 {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--text-primary);
-  letter-spacing: -0.3px;
-}
+      const latest = parseFloat(currentNavHistory[0].nav);
+      const prev = currentNavHistory[1] ? parseFloat(currentNavHistory[1].nav) : latest;
+      const diff = latest - prev;
+      const pct = prev ? ((diff / prev) * 100).toFixed(2) : '0.00';
 
-.welcome-title p {
-  font-size: 13px;
-  color: var(--text-secondary);
-  margin-top: 2px;
-}
+      document.getElementById('mfLatestNav').textContent = `₹${latest.toFixed(2)}`;
+      document.getElementById('mfNavChange').textContent = `${diff >= 0 ? '+' : ''}₹${diff.toFixed(2)} (${diff >= 0 ? '+' : ''}${pct}%)`;
+      document.getElementById('mfNavDate').textContent = `• As of ${currentNavHistory[0].date}`;
 
-.header-controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+      const last250 = currentNavHistory.slice(0, 250).map(d => parseFloat(d.nav));
+      document.getElementById('mfHigh52').textContent = `₹${Math.max(...last250).toFixed(2)}`;
+      document.getElementById('mfLow52').textContent = `₹${Math.min(...last250).toFixed(2)}`;
 
-.date-select {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  padding: 8px 14px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #374151;
-}
+      updateTrailingReturns(currentNavHistory);
 
-.btn-gold {
-  background-color: var(--gold-primary);
-  color: #111827;
-  border: none;
-  border-radius: 6px;
-  padding: 9px 18px;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: background 0.2s;
-}
+      const activePeriodBtn = document.querySelector('.period-btn.active');
+      renderMfChart(activePeriodBtn ? activePeriodBtn.dataset.period : '3Y');
+    } catch (err) {
+      if (retries > 0) {
+        setTimeout(() => loadSchemeDetails(schemeCode, retries - 1), 800);
+      } else {
+        document.getElementById('mfSchemeTitle').textContent = 'Parag Parikh Flexi Cap Fund - Direct Plan - Growth';
+      }
+    }
+  }
 
-.btn-gold:hover { background-color: var(--gold-hover); }
+  function calcCagr(latestNav, oldNav, years) {
+    if (!oldNav || oldNav <= 0) return 'N/A';
+    const cagr = (Math.pow(latestNav / oldNav, 1 / years) - 1) * 100;
+    return `${cagr >= 0 ? '+' : ''}${cagr.toFixed(1)}%`;
+  }
 
-/* Dashboard KPI & Bottom Grid */
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  margin-bottom: 22px;
-}
+  function updateTrailingReturns(data) {
+    const latest = parseFloat(data[0].nav);
+    const nav1Y = data[245] ? parseFloat(data[245].nav) : null;
+    const nav3Y = data[735] ? parseFloat(data[735].nav) : null;
+    const nav5Y = data[1225] ? parseFloat(data[1225].nav) : null;
+    const navFirst = parseFloat(data[data.length - 1].nav);
 
-.kpi-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-top: 3px solid var(--gold-primary);
-  border-radius: 10px;
-  padding: 18px 20px;
-  box-shadow: var(--shadow-sm);
-}
+    document.getElementById('ret1Y').textContent = nav1Y ? `${(((latest - nav1Y) / nav1Y) * 100).toFixed(1)}%` : '--';
+    document.getElementById('ret3Y').textContent = calcCagr(latest, nav3Y, 3);
+    document.getElementById('ret5Y').textContent = calcCagr(latest, nav5Y, 5);
+    const totalYears = Math.max(1, data.length / 245);
+    document.getElementById('retMax').textContent = calcCagr(latest, navFirst, totalYears);
+  }
 
-.kpi-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
+  function renderMfChart(period) {
+    const canvas = document.getElementById('mfNavChart');
+    if (!canvas) return;
 
-.kpi-label { font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
-.kpi-icon { color: var(--gold-primary); }
-.kpi-value { font-size: 22px; font-weight: 700; color: var(--text-primary); }
-.kpi-value.green { color: var(--green-primary); }
-.kpi-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; }
-.xirr-flex { display: flex; align-items: flex-end; justify-content: space-between; }
+    const pointsMap = { '1M': 22, '3M': 65, '6M': 130, '1Y': 250, '3Y': 750, '5Y': 1250, 'MAX': currentNavHistory.length };
+    const count = Math.min(pointsMap[period] || 750, currentNavHistory.length);
+    const slice = currentNavHistory.slice(0, count).reverse();
 
-.bottom-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr 1.85fr;
-  gap: 18px;
-}
+    const labels = slice.length > 0 ? slice.map(d => d.date) : ['2023', '2024', '2025', '2026'];
+    const values = slice.length > 0 ? slice.map(d => parseFloat(d.nav)) : [54.2, 66.8, 76.4, 84.32];
 
-.panel-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-}
+    if (mfChartInstance) mfChartInstance.destroy();
 
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
+    const ctx = canvas.getContext('2d');
+    const goldGrad = ctx.createLinearGradient(0, 0, 0, 220);
+    goldGrad.addColorStop(0, 'rgba(197, 160, 56, 0.28)');
+    goldGrad.addColorStop(1, 'rgba(197, 160, 56, 0.01)');
 
-.panel-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+    mfChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'NAV (₹)',
+          data: values,
+          borderColor: '#C5A038',
+          backgroundColor: goldGrad,
+          borderWidth: 2,
+          fill: true,
+          tension: 0.25,
+          pointRadius: 0,
+          pointHoverRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            mode: 'index',
+            intersect: false,
+            callbacks: { label: (c) => ` NAV: ₹${c.parsed.y.toFixed(2)}` }
+          }
+        },
+        scales: {
+          x: { display: false },
+          y: {
+            position: 'right',
+            border: { display: false },
+            grid: { color: '#F3F4F6' },
+            ticks: { color: '#6B7280', font: { size: 11 } }
+          }
+        }
+      }
+    });
+  }
 
-.donut-wrapper { position: relative; width: 195px; height: 195px; margin: 8px auto 22px; }
-.donut-center {
-  position: absolute; inset: 0; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; font-size: 15px; font-weight: 700;
-}
-.legend-list { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
-.legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
-.legend-left { display: flex; align-items: center; gap: 8px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; }
-.dot-equity { background: #0F766E; }
-.dot-debt { background: #1B263B; }
-.dot-gold { background: #C5A038; }
-.legend-pct { font-weight: 600; }
+  document.querySelectorAll('.period-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMfChart(btn.dataset.period);
+    });
+  });
 
-.growth-chart-box { position: relative; height: 255px; width: 100%; margin-top: 8px; }
-.growth-legend { display: flex; justify-content: center; gap: 20px; margin-top: auto; padding-top: 12px; font-size: 12px; }
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const cat = chip.dataset.cat;
+      if (cat === 'All') {
+        loadSchemeDetails('122639');
+      } else {
+        searchInput.value = cat;
+        searchInput.dispatchEvent(new Event('input'));
+      }
+    });
+  });
 
-.filter-tabs { display: flex; gap: 6px; }
-.tab-btn {
-  background: none; border: none; padding: 4px 10px; border-radius: 6px;
-  font-size: 12px; font-weight: 500; color: var(--text-secondary); cursor: pointer;
-}
-.tab-btn.active { background-color: #F3F4F6; color: var(--text-primary); font-weight: 600; }
+  document.getElementById('downloadMfJpgBtn').addEventListener('click', async () => {
+    const area = document.getElementById('mfReportCaptureArea');
+    if (window.html2canvas && area) {
+      const canvas = await html2canvas(area, { scale: 2, backgroundColor: '#F6F7F9' });
+      const link = document.createElement('a');
+      link.download = 'Vijora-Wealth-Fund-Report.jpg';
+      link.href = canvas.toDataURL('image/jpeg', 0.92);
+      link.click();
+    }
+  });
 
-.table-responsive { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; text-align: left; }
-th { font-size: 11.5px; font-weight: 500; color: var(--text-secondary); padding: 10px 8px; border-bottom: 1px solid var(--border-color); }
-td { font-size: 12.5px; padding: 13px 8px; border-bottom: 1px solid #F3F4F6; }
-th.num, td.num { text-align: right; }
-.clickable-row { cursor: pointer; transition: background 0.15s; }
-.clickable-row:hover { background-color: #FAFAFB; }
-.fund-name { font-weight: 500; }
-.cat-cell { color: var(--text-secondary); font-size: 12px; }
-.return-pos { color: var(--green-primary); font-weight: 600; }
-.stars { color: var(--gold-primary); letter-spacing: 1px; }
-.star-muted { color: #D1D5DB; }
-.rating-text { font-size: 11.5px; font-weight: 600; color: #4B5563; }
-.table-footer { display: flex; align-items: center; gap: 20px; margin-top: auto; padding-top: 18px; }
-.btn-download {
-  background-color: var(--gold-primary); color: #111827; border: none; border-radius: 6px;
-  padding: 9px 18px; font-size: 12.5px; font-weight: 600; cursor: pointer;
-}
-.tax-link { font-size: 12.5px; font-weight: 600; color: var(--text-primary); text-decoration: none; }
+  document.getElementById('shareWhatsappBtn').addEventListener('click', () => {
+    const fund = document.getElementById('mfSchemeTitle').textContent;
+    const nav = document.getElementById('mfLatestNav').textContent;
+    const ret3y = document.getElementById('ret3Y').textContent;
+    const text = `*Vijora Wealth - Mutual Fund Report*\n\n*Scheme:* ${fund}\n*Latest NAV:* ${nav}\n*3-Year CAGR:* ${ret3y}\n\nExplore more at: https://vijorawealth.com`;
+    window.open(`https://wa.me{encodeURIComponent(text)}`, '_blank');
+  });
 
-/* ==================== MUTUAL FUNDS EXPLORER STYLES ==================== */
-.mf-search-wrapper { position: relative; margin-bottom: 14px; }
-.mf-search-box {
-  background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px;
-  padding: 12px 16px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-sm);
-}
-.mf-search-box input { flex: 1; border: none; outline: none; font-size: 13.5px; color: var(--text-primary); }
-.search-status { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
-
-.mf-search-results {
-  position: absolute; top: 100%; left: 0; right: 0; background: var(--bg-card);
-  border: 1px solid var(--border-color); border-radius: 8px; margin-top: 4px;
-  max-height: 280px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-  z-index: 50; display: none;
-}
-.search-result-item {
-  padding: 10px 16px; font-size: 13px; border-bottom: 1px solid #F3F4F6;
-  cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-}
-.search-result-item:hover { background-color: var(--gold-light); }
-
-.mf-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-.chip {
-  background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 999px;
-  padding: 6px 14px; font-size: 12px; font-weight: 500; color: #374151; cursor: pointer;
-}
-.chip.active { background-color: var(--gold-primary); border-color: var(--gold-primary); color: #111827; font-weight: 600; }
-
-.mf-explorer-grid { display: grid; grid-template-columns: 1.9fr 1fr; gap: 18px; align-items: start; }
-.scheme-header h3 { font-size: 17px; font-weight: 700; color: var(--text-primary); }
-.scheme-meta {
-  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-  font-size: 12px; color: var(--text-secondary); margin-top: 4px; margin-bottom: 16px;
-}
-.meta-star { color: var(--gold-primary); font-weight: 600; }
-
-.nav-strip {
-  background-color: #FAFAFB; border: 1px solid #F3F4F6; border-radius: 8px;
-  padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 16px; margin-bottom: 18px;
-}
-.nav-strip-label { font-size: 11.5px; color: var(--text-secondary); margin-bottom: 2px; }
-.nav-strip-value-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.nav-big { font-size: 22px; font-weight: 700; color: var(--text-primary); }
-.badge-green { background-color: var(--green-bg); color: var(--green-primary); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
-.nav-date { font-size: 11.5px; color: var(--text-secondary); }
-.nav-strip-right { display: flex; align-items: center; gap: 24px; text-align: right; }
-.nav-52w { font-size: 14px; font-weight: 700; color: var(--text-primary); }
-
-.mf-chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.period-tabs { display: flex; align-items: center; gap: 4px; }
-.period-btn {
-  background: none; border: none; padding: 4px 9px; border-radius: 6px;
-  font-size: 11.5px; font-weight: 500; color: var(--text-secondary); cursor: pointer;
-}
-.period-btn.active { background-color: #E5E7EB; color: var(--text-primary); font-weight: 600; }
-.mf-chart-container { position: relative; height: 225px; width: 100%; margin-bottom: 16px; }
-
-.trailing-box { background-color: #FAFAFB; border: 1px solid #F3F4F6; border-radius: 8px; padding: 14px 16px; }
-.trailing-title { font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 10px; }
-.trailing-grid { display: grid; grid-template-columns: repeat(4, 1fr) 1.5fr; gap: 12px; align-items: center; }
-.trailing-item span { display: block; font-size: 11px; color: var(--text-secondary); }
-.trailing-item strong { font-size: 14px; font-weight: 700; }
-.trailing-bench { text-align: right; font-size: 12px; color: var(--text-primary); }
-.trailing-bench small { color: var(--text-secondary); font-size: 11px; }
-
-.mf-side-col { display: flex; flex-direction: column; gap: 16px; }
-.overview-list { display: flex; flex-direction: column; gap: 11px; }
-.overview-row {
-  display: flex; align-items: center; justify-content: space-between;
-  font-size: 12.5px; padding-bottom: 8px; border-bottom: 1px solid #F3F4F6;
-}
-.overview-row:last-child { border-bottom: none; padding-bottom: 0; }
-.overview-row span { color: var(--text-secondary); }
-.overview-row strong { color: var(--text-primary); font-weight: 600; }
-
-.mf-actions-stack { display: flex; flex-direction: column; gap: 10px; }
-.full-btn { width: 100%; padding: 11px 16px; }
-.mf-dual-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.btn-whatsapp {
-  background-color: var(--bg-card); color: var(--green-primary); border: 1px solid #99F6E4;
-  border-radius: 6px; padding: 9px 12px; font-size: 12px; font-weight: 600;
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
-}
-.btn-whatsapp:hover { background-color: var(--green-bg); }
-
-@media (max-width: 1100px) {
-  .bottom-grid, .mf-explorer-grid { grid-template-columns: 1fr; }
-  .nav-links { display: none; }
-}
-
-@media (max-width: 768px) {
-  .navbar, .sub-navbar, .container { padding-left: 16px; padding-right: 16px; }
-  .kpi-grid { grid-template-columns: 1fr 1fr; }
-  .trailing-grid { grid-template-columns: 1fr 1fr; }
-}
+  loadSchemeDetails('122639');
+});
