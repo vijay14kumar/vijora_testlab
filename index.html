@@ -692,6 +692,66 @@
     </div>
   </main>
 
+    <!-- ==================== VIEW 6: CLIENT LOGIN & SIGN UP ==================== -->
+  <main id="view-client-auth" class="page-view">
+    <div class="container">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">🔒 Client Login</button>
+          <button type="button" id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">✨ New Client Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" onsubmit="handleClientLogin(event)">
+          <h2>Welcome Back, Investor</h2>
+          <p class="auth-subtitle">Access your Mutual Fund, SIF &amp; NCD portfolio • ARN-148293</p>
+
+          <div class="form-group">
+            <label for="login-id">Email ID or PAN Number</label>
+            <input type="text" id="login-id" placeholder="e.g. rahul@example.com or ABCDE1234F" required />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="Enter your password" required />
+          </div>
+
+          <button type="submit" class="btn-gold full-btn">Login to Dashboard →</button>
+          <p class="auth-footer-note">256-Bit Encrypted Client Portal • AMFI ARN-148293</p>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signup-form" class="auth-form" style="display: none;" onsubmit="handleClientSignup(event)">
+          <h2>Create Investor Account</h2>
+          <p class="auth-subtitle">Start your wealth journey with Vijora Wealth • ARN-148293</p>
+
+          <div class="form-group">
+            <label for="signup-name">Full Name (As per PAN)</label>
+            <input type="text" id="signup-name" placeholder="Enter your full name" required />
+          </div>
+
+          <div class="form-group">
+            <label for="signup-phone">Mobile Number (WhatsApp)</label>
+            <input type="tel" id="signup-phone" placeholder="+91 98765 43210" required />
+          </div>
+
+          <div class="form-group">
+            <label for="signup-email">Email Address</label>
+            <input type="email" id="signup-email" placeholder="you@example.com" required />
+          </div>
+
+          <div class="form-group">
+            <label for="signup-password">Create Password</label>
+            <input type="password" id="signup-password" placeholder="Minimum 6 characters" minlength="6" required />
+          </div>
+
+          <button type="submit" class="btn-navy full-btn">Create Account &amp; Continue →</button>
+          <p class="auth-footer-note">Already registered? Click <strong>Client Login</strong> above.</p>
+        </form>
+      </div>
+    </div>
+  </main>
+
   <script src="script.js"></script>
 </body>
 </html>
