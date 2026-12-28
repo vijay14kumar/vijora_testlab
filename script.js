@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Asset Allocation Donut Chart
+  // 1. Model Asset Allocation Donut Chart
   const assetCanvas = document.getElementById('assetChart');
   if (assetCanvas) {
     const assetCtx = assetCanvas.getContext('2d');
@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
       data: {
         labels: ['Equity', 'Debt', 'Gold'],
         datasets: [{
-          data: [72, 18, 10],
+          data: [70, 20, 10],
           backgroundColor: ['#0F766E', '#1B263B', '#C5A038'],
           borderWidth: 2,
           borderColor: '#FFFFFF',
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. Portfolio Growth Area Chart
+  // 2. Wealth Creation Index Area Chart
   const growthCanvas = document.getElementById('growthChart');
   if (growthCanvas) {
     const growthCtx = growthCanvas.getContext('2d');
@@ -50,8 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
         labels: ['2021', '2022', '2023', '2024', '2025', '2026'],
         datasets: [
           {
-            label: 'Your Portfolio',
-            data: [3.2, 4.4, 7.6, 11.8, 12.6, 16.85],
+            label: 'Model Portfolio',
+            data: [100, 128, 168, 224, 246, 312],
             borderColor: '#C5A038',
             backgroundColor: goldGradient,
             borderWidth: 2.2,
@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
           },
           {
             label: 'Nifty 50',
-            data: [3.0, 3.8, 6.2, 8.9, 9.6, 12.4],
+            data: [100, 115, 142, 178, 192, 235],
             borderColor: '#0F766E',
             backgroundColor: greenGradient,
             borderWidth: 2,
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mode: 'index',
             intersect: false,
             callbacks: {
-              label: (ctx) => ` ${ctx.dataset.label}: ₹${ctx.parsed.y} L`
+              label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y} pts`
             }
           }
         },
@@ -103,9 +103,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 3. Holdings Table Tab Filter
+  // 3. Featured Investment Opportunities Tab Filter
   const filterButtons = document.querySelectorAll('.tab-btn');
-  const tableRows = document.querySelectorAll('#holdingsTable tbody tr');
+  const tableRows = document.querySelectorAll('#opportunitiesTable tbody tr');
 
   filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -123,11 +123,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 4. Download Statement Button
-  const downloadBtn = document.getElementById('downloadBtn');
-  if (downloadBtn) {
-    downloadBtn.addEventListener('click', () => {
-      alert('Downloading Portfolio Statement...');
+  // 4. Button Actions
+  const portalBtn = document.getElementById('clientPortalBtn');
+  if (portalBtn) {
+    portalBtn.addEventListener('click', () => {
+      alert('Opening Vijora Wealth Client Portal (CAS Upload & Login)...');
+    });
+  }
+
+  const compareBtn = document.getElementById('compareBtn');
+  if (compareBtn) {
+    compareBtn.addEventListener('click', () => {
+      alert('Opening Mutual Fund & NCD Comparison Tool...');
     });
   }
 });
