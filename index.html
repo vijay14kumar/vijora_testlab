@@ -3,378 +3,259 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vijora Wealth | Client Portfolio, Live MF NAV, SIF, NFO & NCD</title>
+  <title>Vijora Wealth - Client Dashboard</title>
   <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
-  <script src="https://cloudflare.com"></script>
-  <script src="https://jsdelivr.net"></script>
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://jsdelivr.net" defer></script>
+  <script src="script.js" defer></script>
 </head>
 <body>
 
-  <!-- Top Navigation Header -->
+  <!-- Top Navigation -->
   <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#dashboard" class="brand" onclick="switchTab('dashboard')">
-        <img src="logo.png" alt="Vijora Wealth Logo" class="brand-logo" onerror="this.style.display='none'" />
-        <div class="brand-text">
-          <span class="brand-title">VIJORA WEALTH</span>
-          <span class="brand-tagline">YOUR WEALTH, OUR COMMITMENT</span>
+    <a href="#" class="brand">
+      <svg class="brand-logo" viewBox="0 0 48 42" fill="none" xmlns="http://w3.org">
+        <path d="M4 6L17 36L24 20L31 36L44 6" stroke="#C5A038" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M9 6L17 25L24 10L31 25L39 6" stroke="#D8B95A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">
+        <h1>VIJORA WEALTH</h1>
+        <span>YOUR WEALTH, OUR COMMITMENT</span>
+      </div>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#" class="active">Dashboard</a>
+      <a href="#">Mutual Funds</a>
+      <a href="#">SIF</a>
+      <a href="#">NFO &amp; NCD</a>
+      <a href="#">Calculators <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></a>
+      <a href="#">Goal Planner</a>
+      <a href="#">Tax &amp; Reports</a>
+      <a href="#">Services <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></a>
+    </nav>
+
+    <div class="nav-right">
+      <div class="user-profile">
+        <div class="avatar">RS</div>
+        <div class="user-info">
+          <div class="user-name">Rahul Sharma</div>
+          <div class="client-id">Client ID: VW-84920</div>
         </div>
-      </a>
-
-      <nav class="nav-links" id="navLinks">
-        <a href="#dashboard" class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">Portfolio Dashboard</a>
-        <a href="#mf-explorer" class="nav-item" data-tab="mf-explorer" onclick="switchTab('mf-explorer')">Mutual Funds</a>
-        <a href="#sif" class="nav-item" data-tab="sif" onclick="switchTab('sif')">SIF</a>
-        <a href="#nfo-ncd" class="nav-item" data-tab="nfo-ncd" onclick="switchTab('nfo-ncd')">NFO & NCD</a>
-        <a href="#calculators" class="nav-item" data-tab="calculators" onclick="switchTab('calculators')">Calculators</a>
-      </nav>
-
-      <div class="nav-actions">
-        <span id="clientBadge" class="client-badge hidden">
-          <span class="status-dot"></span> <span id="clientNameDisplay">Investor</span>
-        </span>
-        <button class="btn-gold" onclick="openCasModal()">
-          <span>📄 Upload MFCentral CAS</span>
-        </button>
+      </div>
+      <div class="nav-icons">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
       </div>
     </div>
   </header>
 
-  <!-- Sub-Header Trust & Quick Bar -->
-  <div class="sub-bar">
-    <div class="container sub-bar-inner">
-      <div class="quick-links">
-        <button class="link-btn" onclick="openCasModal()">+ Import CAS PDF</button>
-        <a href="https://mfcentral.com" target="_blank" rel="noopener" class="link-btn">Download CAS from MFCentral ↗</a>
-        <a href="https://wa.me." target="_blank" class="link-btn">Book Advisor Call</a>
-      </div>
-      <div class="arn-tag">
-        AMFI Registered Mutual Fund Distributor • <strong>ARN-12345</strong>
-      </div>
+  <!-- Secondary Quick Action & Ticker Bar -->
+  <div class="sub-navbar">
+    <div class="quick-actions">
+      <button class="quick-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Start SIP
+      </button>
+      <button class="quick-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+        Check KYC Status
+      </button>
+      <button class="quick-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+        Book Advisor Call
+      </button>
+      <button class="quick-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Statement
+      </button>
+    </div>
+
+    <div class="market-ticker">
+      <span>NIFTY 50: 24,150.45 <span class="ticker-up">(+0.65%)</span></span>
+      <span class="ticker-dot">•</span>
+      <span>SENSEX: 79,280.20 <span class="ticker-up">(+0.58%)</span></span>
     </div>
   </div>
 
-  <!-- MAIN CONTENT AREA -->
-  <main class="container main-content">
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Welcome Banner -->
+    <div class="welcome-header">
+      <div class="welcome-title">
+        <h2>Welcome back, Rahul Sharma</h2>
+        <p>Your portfolio performance overview as of December 2026 • ARN-148293</p>
+      </div>
+      <div class="header-controls">
+        <select class="date-select">
+          <option>Date Range: All Time</option>
+          <option>Last 1 Year</option>
+          <option>Last 3 Years</option>
+          <option>FY 2026-27</option>
+        </select>
+        <button class="btn-gold">Invest Now</button>
+      </div>
+    </div>
 
-    <!-- TAB 1: CLIENT PORTFOLIO DASHBOARD -->
-    <section id="tab-dashboard" class="tab-section active">
-      <div class="section-header-row">
-        <div>
-          <h1 id="welcomeTitle">Welcome to Vijora Wealth Portfolio</h1>
-          <p class="subtitle" id="welcomeSubtitle">Upload your MFCentral / CAMS / KFintech CAS statement PDF to view live valuation & returns.</p>
+    <!-- 4 KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Invested</span>
+          <span class="kpi-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9h4M10 12h4M12 9v6"/></svg>
+          </span>
         </div>
-        <div class="header-btns">
-          <button class="btn-outline" onclick="openCasModal()">Upload / Update CAS PDF</button>
-          <button id="sendToAdvisorBtn" class="btn-navy hidden" onclick="sharePortfolioWithAdvisor()">
-            Send Portfolio to Advisor (WhatsApp)
-          </button>
+        <div class="kpi-value">₹12,50,000</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Current Value</span>
+          <span class="kpi-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/><path d="M6 20v-3M10 20v-5M14 20v-3M18 20v-7"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value">₹16,85,400</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Overall Profit</span>
+          <span class="kpi-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value green">+₹4,35,400</span>
+          <span class="badge-green">+34.83%</span>
         </div>
       </div>
 
-      <!-- Empty State Prompt (Shown before CAS upload) -->
-      <div id="emptyPortfolioCard" class="upload-hero-card">
-        <div class="upload-icon">📊</div>
-        <h2>Track All Your Mutual Funds in One Place</h2>
-        <p>Download your Consolidated Account Statement (CAS) PDF from <strong>MFCentral</strong> and upload it here. Your file and password stay 100% private in your browser.</p>
-        <div class="upload-hero-actions">
-          <button class="btn-gold btn-lg" onclick="openCasModal()">Upload MFCentral CAS PDF</button>
-          <button class="btn-outline btn-lg" onclick="loadDemoPortfolio()">View Sample Portfolio Demo</button>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">XIRR (Annualized)</span>
         </div>
-      </div>
-
-      <!-- Active Portfolio View (Shown after CAS upload or Demo) -->
-      <div id="activePortfolioView" class="hidden">
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">Total Invested Value</span>
-            <h2 class="kpi-value" id="kpiInvested">₹0</h2>
-            <span class="kpi-meta" id="kpiSchemesCount">0 Active Schemes</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Current Portfolio Value</span>
-            <h2 class="kpi-value" id="kpiCurrent">₹0</h2>
-            <span class="kpi-meta">Live AMFI NAV Valuation</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Overall Profit / Loss</span>
-            <h2 class="kpi-value profit" id="kpiProfit">+₹0</h2>
-            <span class="badge-green" id="kpiReturnPct">+0.00%</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Statement As Of</span>
-            <h2 class="kpi-value" id="kpiAsOfDate">Latest CAS</h2>
-            <span class="kpi-meta" id="kpiPanInfo">Verified CAS Import</span>
-          </div>
-        </div>
-
-        <div class="dashboard-grid">
-          <div class="card chart-card">
-            <h3>Asset / Scheme Allocation</h3>
-            <div class="chart-wrapper">
-              <canvas id="allocationChart"></canvas>
-            </div>
-          </div>
-
-          <div class="card holdings-card">
-            <div class="card-top-row">
-              <h3>Holdings Breakdown</h3>
-              <button class="btn-sm btn-outline" onclick="clearSavedPortfolio()">Clear Data</button>
-            </div>
-            <div class="table-responsive">
-              <table class="holdings-table">
-                <thead>
-                  <tr>
-                    <th>Scheme Name & Folio</th>
-                    <th>Units</th>
-                    <th>Invested</th>
-                    <th>Live NAV</th>
-                    <th>Current Value</th>
-                    <th>Gain / Loss</th>
-                  </tr>
-                </thead>
-                <tbody id="holdingsTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: LIVE MUTUAL FUND NAV EXPLORER -->
-    <section id="tab-mf-explorer" class="tab-section hidden">
-      <div class="section-header-row">
-        <div>
-          <h1>Mutual Funds Live Explorer</h1>
-          <p class="subtitle">Search 8,000+ AMFI schemes with live NAV and historical growth charts.</p>
-        </div>
-      </div>
-
-      <div class="card search-card">
-        <div class="search-box">
-          <input type="text" id="mfSearchInput" placeholder="Type fund name (e.g., Parag Parikh Flexi Cap, HDFC Mid Cap, SBI Small Cap)..." oninput="searchMutualFunds(this.value)" />
-          <div id="mfSearchResults" class="search-dropdown hidden"></div>
-        </div>
-        <div class="quick-chips">
-          <button class="chip" onclick="loadSchemeDetails(122639)">Parag Parikh Flexi Cap</button>
-          <button class="chip" onclick="loadSchemeDetails(118989)">HDFC Mid-Cap Opportunities</button>
-          <button class="chip" onclick="loadSchemeDetails(125497)">SBI Small Cap Fund</button>
-          <button class="chip" onclick="loadSchemeDetails(120503)">Axis ELSS Tax Saver</button>
-        </div>
-      </div>
-
-      <div class="card scheme-detail-card" id="schemeDetailCard">
-        <div class="scheme-header">
+        <div class="xirr-flex">
           <div>
-            <span class="badge-gold" id="schemeCategory">Equity Scheme</span>
-            <h2 id="schemeName">Parag Parikh Flexi Cap Fund - Direct Plan - Growth</h2>
-            <p class="subtitle" id="schemeHouse">PPFAS Mutual Fund • Scheme Code: 122639</p>
+            <div class="kpi-value">18.42%</div>
+            <div class="kpi-sub">vs Nifty 50 benchmark</div>
           </div>
-          <div class="nav-box">
-            <span class="kpi-label">Latest AMFI NAV</span>
-            <h2 id="schemeNav">₹—</h2>
-            <span class="kpi-meta" id="schemeNavDate">As of —</span>
-          </div>
-        </div>
-        <div class="nav-chart-box">
-          <canvas id="mfNavChart"></canvas>
+          <svg width="68" height="30" viewBox="0 0 68 30" fill="none">
+            <path d="M2 25 L16 18 L28 21 L42 10 L54 12 L66 3" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: SPECIALIZED INVESTMENT FUNDS (SIF) -->
-    <section id="tab-sif" class="tab-section hidden">
-      <div class="section-header-row">
-        <div>
-          <h1>Specialized Investment Funds (SIF)</h1>
-          <p class="subtitle">SEBI-regulated sophisticated investment strategies for HNI investors (Min. ₹10 Lakhs).</p>
+    <!-- Bottom Analytics & Holdings Section -->
+    <section class="bottom-grid">
+      <!-- Asset Allocation -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3 class="panel-title">Asset Allocation</h3>
         </div>
-        <span class="badge-gold">Minimum Ticket: ₹10,00,000</span>
+        <div class="donut-wrapper">
+          <canvas id="assetChart"></canvas>
+          <div class="donut-center">₹16.85 L</div>
+        </div>
+        <div class="legend-list">
+          <div class="legend-item">
+            <div class="legend-left"><span class="dot dot-equity"></span> Equity</div>
+            <span class="legend-pct">72%</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-left"><span class="dot dot-debt"></span> Debt</div>
+            <span class="legend-pct">18%</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-left"><span class="dot dot-gold"></span> Gold</div>
+            <span class="legend-pct">10%</span>
+          </div>
+        </div>
       </div>
 
-      <div class="cards-3-grid">
-        <div class="card strategy-card">
-          <span class="badge-gold">EQUITY LONG-SHORT</span>
-          <h3>Long-Short Equity Alpha SIF</h3>
-          <p class="subtitle">Combines core equity growth with derivatives hedging to protect capital during market downturns.</p>
-          <ul class="feature-list">
-            <li>✓ Target Horizon: 3–5+ Years</li>
-            <li>✓ Hedged Downside Risk Management</li>
-            <li>✓ Managed by Experienced Fund Managers</li>
-          </ul>
-          <a href="https://wa.me." target="_blank" class="btn-navy full-width">Request SIF Factsheet</a>
+      <!-- Portfolio Growth -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3 class="panel-title">Portfolio Growth</h3>
+        </div>
+        <div class="growth-chart-box">
+          <canvas id="growthChart"></canvas>
+        </div>
+        <div class="growth-legend">
+          <div class="legend-left"><span class="dot dot-gold"></span> Your Portfolio</div>
+          <div class="legend-left"><span class="dot dot-equity"></span> Nifty 50</div>
+        </div>
+      </div>
+
+      <!-- Holdings Breakdown -->
+      <div class="panel-card holdings-panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Holdings Breakdown</h3>
+          <div class="filter-tabs">
+            <button class="tab-btn active" data-filter="all">All (4)</button>
+            <button class="tab-btn" data-filter="equity">Equity (3)</button>
+            <button class="tab-btn" data-filter="debt">Debt/NCD (1)</button>
+          </div>
         </div>
 
-        <div class="card strategy-card">
-          <span class="badge-gold">SECTOR ROTATION</span>
-          <h3>Tactical Sector Rotation SIF</h3>
-          <p class="subtitle">High-conviction concentrated portfolio dynamically shifting across top-performing Indian sectors.</p>
-          <ul class="feature-list">
-            <li>✓ Active Macro & Sector Allocation</li>
-            <li>✓ High Alpha Potential over Nifty 500</li>
-            <li>✓ Quarterly Portfolio Rebalancing</li>
-          </ul>
-          <a href="https://wa.me." target="_blank" class="btn-navy full-width">Request SIF Factsheet</a>
+        <div class="table-responsive">
+          <table id="holdingsTable">
+            <thead>
+              <tr>
+                <th>Holding Name</th>
+                <th class="num">Invested</th>
+                <th class="num">NAV</th>
+                <th class="num">Current Value</th>
+                <th class="num">Returns</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-category="equity">
+                <td class="fund-name">Parag Parikh Flexi Cap Fund - Direct (G)</td>
+                <td class="num">₹4,00,000</td>
+                <td class="num">₹84.32</td>
+                <td class="num">₹5,92,400</td>
+                <td class="num return-pos">+48.1%</td>
+              </tr>
+              <tr data-category="equity">
+                <td class="fund-name">HDFC Flexi Cap Fund - Growth</td>
+                <td class="num">₹3,50,000</td>
+                <td class="num">₹1,642.10</td>
+                <td class="num">₹4,65,500</td>
+                <td class="num return-pos">+33.0%</td>
+              </tr>
+              <tr data-category="equity">
+                <td class="fund-name">SBI Small Cap Fund - Growth</td>
+                <td class="num">₹2,50,000</td>
+                <td class="num">₹156.45</td>
+                <td class="num">₹3,42,500</td>
+                <td class="num return-pos">+37.0%</td>
+              </tr>
+              <tr data-category="debt">
+                <td class="fund-name">Muthoot Finance NCD 9.50% (Series V)</td>
+                <td class="num">₹2,50,000</td>
+                <td class="num">₹1,000</td>
+                <td class="num">₹2,85,000</td>
+                <td class="num return-pos">+14.0%</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
-        <div class="card strategy-card">
-          <span class="badge-gold">HYBRID ARBITRAGE</span>
-          <h3>Multi-Asset Absolute Return SIF</h3>
-          <p class="subtitle">Low-volatility wealth preservation blending equity arbitrage, fixed income, and gold.</p>
-          <ul class="feature-list">
-            <li>✓ Low Correlation with Equity Volatility</li>
-            <li>✓ Tax-Efficient Hybrid Structure</li>
-            <li>✓ Ideal for Treasury & HNI Surplus</li>
-          </ul>
-          <a href="https://wa.me." target="_blank" class="btn-navy full-width">Request SIF Factsheet</a>
+        <div class="table-footer">
+          <button class="btn-download" id="downloadBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Statement (JPG)
+          </button>
+          <a href="#" class="tax-link">Detailed Tax Report</a>
         </div>
       </div>
     </section>
-
-    <!-- TAB 4: LIVE NFO & HIGH-YIELD NCD -->
-    <section id="tab-nfo-ncd" class="tab-section hidden">
-      <div class="section-header-row">
-        <div>
-          <h1>Latest New Fund Offers (NFO)</h1>
-          <p class="subtitle">Invest in newly launched mutual funds at initial ₹10 NAV • Auto-synced from AMFI.</p>
-        </div>
-      </div>
-      <div id="liveNfoGrid" class="cards-3-grid" style="margin-bottom: 36px;">
-        <div class="card"><p class="subtitle">Loading active NFOs...</p></div>
-      </div>
-
-      <div class="section-header-row">
-        <div>
-          <h1>High-Yield Corporate NCDs</h1>
-          <p class="subtitle">Secured corporate bonds with fixed coupon rates and predictable interest payouts.</p>
-        </div>
-      </div>
-      <div id="liveNcdGrid" class="cards-3-grid">
-        <div class="card"><p class="subtitle">Loading active NCDs...</p></div>
-      </div>
-    </section>
-
-    <!-- TAB 5: SIP & LUMPSUM CALCULATOR -->
-    <section id="tab-calculators" class="tab-section hidden">
-      <div class="section-header-row">
-        <div>
-          <h1>SIP Wealth Projection Calculator</h1>
-          <p class="subtitle">Plan your long-term financial goals with compounding estimates.</p>
-        </div>
-      </div>
-      <div class="dashboard-grid">
-        <div class="card">
-          <div class="form-group">
-            <label>Monthly SIP Amount: <strong id="sipAmtLabel">₹10,000</strong></label>
-            <input type="range" id="sipAmount" min="1000" max="100000" step="1000" value="10000" oninput="calculateSIP()" />
-          </div>
-          <div class="form-group">
-            <label>Expected Annual Return: <strong id="sipRateLabel">12%</strong></label>
-            <input type="range" id="sipRate" min="6" max="20" step="0.5" value="12" oninput="calculateSIP()" />
-          </div>
-          <div class="form-group">
-            <label>Duration (Years): <strong id="sipYearsLabel">15 Years</strong></label>
-            <input type="range" id="sipYears" min="1" max="30" step="1" value="15" oninput="calculateSIP()" />
-          </div>
-        </div>
-        <div class="card">
-          <h3>Projected Wealth Summary</h3>
-          <div class="kpi-grid" style="grid-template-columns: 1fr 1fr; margin-top: 16px;">
-            <div class="kpi-card">
-              <span class="kpi-label">Total Invested</span>
-              <h3 id="calcInvested">₹18,00,000</h3>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Est. Wealth Gain</span>
-              <h3 class="profit" id="calcGain">₹32,45,760</h3>
-            </div>
-          </div>
-          <div class="kpi-card" style="margin-top: 12px; background: #FFFDF7; border-color: #C59B27;">
-            <span class="kpi-label">Total Future Value</span>
-            <h2 id="calcTotal" style="color: #0F172A;">₹50,45,760</h2>
-          </div>
-        </div>
-      </div>
-    </section>
-
   </main>
 
-  <!-- CAS PDF UPLOAD MODAL -->
-  <div id="casModal" class="modal-overlay hidden">
-    <div class="modal-box" style="max-width: 500px;">
-      <div class="modal-header">
-        <div>
-          <h3 style="font-size: 1.15rem; color: #0F172A;">📄 Import MFCentral / CAMS CAS PDF</h3>
-          <span style="font-size: 0.78rem; color: #64748B;">Consolidated Account Statement (CAS) • Supports MFCentral, CAMS & KFintech</span>
-        </div>
-        <button class="close-btn" onclick="closeCasModal()">✕</button>
-      </div>
-
-      <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 10px 12px; font-size: 0.8rem; color: #78350F; margin: 12px 0 16px;">
-        💡 Don't have your CAS? Download the <strong>"Detailed CAS"</strong> from <a href="https://mfcentral.com" target="_blank" style="color: #B45309; font-weight: 700;">mfcentral.com</a> using PAN & OTP.
-      </div>
-
-      <div class="form-group">
-        <label>Your Full Name</label>
-        <input type="text" id="investorNameInput" placeholder="e.g., Rahul Sharma" />
-      </div>
-
-      <div class="form-group">
-        <label>Your Mobile Number</label>
-        <div style="display: flex; gap: 8px;">
-          <input type="text" value="🇮🇳 +91" readonly style="width: 82px; text-align: center; background: #F8FAFC; font-weight: 600;" />
-          <input type="tel" id="investorPhoneInput" placeholder="9876543210" style="flex: 1;" />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Select CAS PDF File (.pdf)</label>
-        <input type="file" id="casPdfFile" accept="application/pdf" onchange="handleFileSelect(this)" />
-        <div id="selectedFileBadge" class="hidden" style="margin-top: 8px; padding: 8px 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem;">
-          <span id="selectedFileName" style="font-weight: 600; color: #0F172A;">📄 statement.pdf</span>
-          <span id="selectedFileSize" class="badge-green">✓ Selected</span>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>PDF Password (Leave blank if PDF has no password)</label>
-        <div style="position: relative;">
-          <input type="password" id="casPdfPassword" placeholder="Enter password or leave blank" style="padding-right: 40px;" />
-          <button type="button" onclick="togglePasswordVisibility()" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1rem;" title="Show/Hide Password">👁</button>
-        </div>
-        <span style="font-size: 0.74rem; color: #64748B; display: block; margin-top: 4px;">(Usually PAN + DOB, e.g., ABCDE1234F15081990)</span>
-      </div>
-
-      <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 8px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; margin-bottom: 12px;">
-        🔒 100% Private: Processed locally in your browser. No files uploaded to servers.
-      </div>
-
-      <div id="casStatusMsg" class="status-msg hidden"></div>
-
-      <div class="modal-footer">
-        <button class="btn-outline" onclick="closeCasModal()">Cancel</button>
-        <button class="btn-gold" id="parseCasBtn" onclick="processCasPdf()">Unlock & Load Portfolio →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>VIJORA WEALTH</strong> — Your Wealth, Our Commitment | AMFI Registered Mutual Fund Distributor (<strong>ARN-12345</strong>)
-      </div>
-      <div>
-        📞 +91 96088 88804 | ✉ support@vijorawealth.com | 🌐 vijorawealth.com
-      </div>
-      <p class="disclaimer">
-        © 2026 Vijora Wealth. Mutual Fund and NCD investments are subject to market and credit risks. Read all scheme-related documents carefully before investing.
-      </p>
-    </div>
-  </footer>
-
-  <script src="script.js"></script>
 </body>
 </html>
