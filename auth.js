@@ -13,10 +13,14 @@ const EMAILJS_PUBLIC_KEY = "Kpzlz2RVXgQE3A501";
 const EMAILJS_SERVICE_ID = "service_5auhfs4";
 const EMAILJS_TEMPLATE_ID = "template_a6keq89";
 
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-emailjs.init(EMAILJS_PUBLIC_KEY);
+if (typeof firebase !== "undefined" && !firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+const auth = typeof firebase !== "undefined" ? firebase.auth() : null;
+const db = typeof firebase !== "undefined" ? firebase.firestore() : null;
+if (typeof emailjs !== "undefined") {
+  emailjs.init(EMAILJS_PUBLIC_KEY);
+}
 
 let generatedOTP = null;
 let verifiedEmailAddress = null;
@@ -29,7 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
     oldBtn.parentNode.replaceChild(newBtn, oldBtn);
     newBtn.addEventListener("click", (e) => {
       e.preventDefault();
-      if (auth.currentUser) {
+      if (auth && auth.currentUser) {
         if (confirm("You are already logged in. Do you want to Logout?")) {
           auth.signOut();
         }
@@ -42,28 +46,30 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-auth.onAuthStateChanged((user) => {
-  const btn = document.getElementById("clientAuthBtn");
-  const welcomeHeading = document.querySelector("#view-dashboard .welcome-title h2");
+if (auth) {
+  auth.onAuthStateChanged((user) => {
+    const btn = document.getElementById("clientAuthBtn");
+    const welcomeHeading = document.querySelector("#view-dashboard .welcome-title h2");
 
-  if (user) {
-    let firstName = user.displayName ? user.displayName.trim().split(" ")[0] : user.email.split("@")[0];
-    firstName = firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
+    if (user) {
+      let firstName = user.displayName ? user.displayName.trim().split(" ")[0] : user.email.split("@")[0];
+      firstName = firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
 
-    if (btn) btn.textContent = "👤 " + firstName;
-    if (welcomeHeading) welcomeHeading.textContent = "Welcome back, " + firstName;
+      if (btn) btn.textContent = "👤 " + firstName;
+      if (welcomeHeading) welcomeHeading.textContent = "Welcome back, " + firstName;
 
-    if (document.getElementById("view-client-auth")?.classList.contains("active")) {
-      document.querySelector('[data-nav="dashboard"]')?.click();
+      if (document.getElementById("view-client-auth")?.classList.contains("active")) {
+        document.querySelector('[data-nav="dashboard"]')?.click();
+      }
+    } else {
+      if (btn) btn.textContent = "🔒 Client Login";
+      if (welcomeHeading) welcomeHeading.textContent = "Welcome back, Investor";
     }
-  } else {
-    if (btn) btn.textContent = "🔒 Client Login";
-    if (welcomeHeading) welcomeHeading.textContent = "Welcome back, Investor";
-  }
-});
+  });
+}
 
 function switchAuthTab(mode) {
-  if (auth.currentUser && mode === "signup") {
+  if (auth && auth.currentUser && mode === "signup") {
     alert("You are already logged in. New registration is not allowed while logged in.");
     document.querySelector('[data-nav="dashboard"]')?.click();
     return;
@@ -76,7 +82,11 @@ function switchAuthTab(mode) {
 
 // ==================== 3. PAN DUPLICATE CHECK + SEND EMAIL OTP ====================
 async function sendEmailOTP() {
-  if (auth.currentUser) {
+  if (!db || typeof emailjs === "undefined") {
+    alert("Please wait 2 seconds for secure services to finish loading, then try again.");
+    return;
+  }
+  if (auth && auth.currentUser) {
     alert("You are already logged in!");
     return;
   }
@@ -95,7 +105,6 @@ async function sendEmailOTP() {
   sendBtn.textContent = "Checking PAN...";
 
   try {
-    // Firestore में जांचें कि क्या इस PAN से पहले से अकाउंट बना है
     const panDoc = await db.collection("pan_registry").doc(pan).get();
     if (panDoc.exists) {
       alert("This PAN Card (" + pan + ") is already registered! Please login using your existing account.");
@@ -105,7 +114,6 @@ async function sendEmailOTP() {
       return;
     }
 
-    // 6-अंकों का OTP बनाएं और EmailJS से भेजें
     generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
     verifiedEmailAddress = null;
 
@@ -116,6 +124,7 @@ async function sendEmailOTP() {
     });
 
     document.getElementById("otp-verify-box").style.display = "block";
+    document.getElementById("otp-status-msg").style.color = "#8A6D1B";
     document.getElementById("otp-status-msg").textContent = "OTP sent to " + email + ". Please check Inbox/Spam.";
     sendBtn.textContent = "Resend OTP";
     sendBtn.disabled = false;
@@ -153,6 +162,10 @@ function verifyEmailOTP() {
 async function handleFinalRegistration(e) {
   e.preventDefault();
 
+  if (!auth || !db) {
+    alert("Database service not loaded yet. Please refresh the page.");
+    return;
+  }
   if (auth.currentUser) {
     alert("You are already logged in.");
     return;
@@ -212,6 +225,11 @@ async function handleFinalRegistration(e) {
 // ==================== 6. CLIENT LOGIN ====================
 async function handleClientLogin(e) {
   e.preventDefault();
+  if (!auth) {
+    alert("Authentication service is loading. Please try again in a second.");
+    return;
+  }
+
   const email = document.getElementById("login-id").value.trim().toLowerCase();
   const password = document.getElementById("login-password").value;
   const loginBtn = document.getElementById("btn-login-submit");
