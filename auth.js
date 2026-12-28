@@ -1,41 +1,51 @@
-// ==================== 1. LIVE CONFIGURATION (VIJORA WEALTH) ====================
-const firebaseConfig = {
-  apiKey: "AIzaSyAHH9NQBYcX2LfKvvakiAIymnm4lCQ_cLo",
-  authDomain: "firebaseapp.com",
-  projectId: "vijora-wealth",
-  storageBucket: "vijora-wealth.firebasestorage.app",
-  messagingSenderId: "629158204422",
-  appId: "1:629158204422:web:f740b645eefd8538641f87",
-  measurementId: "G-K3HLEDZMP5"
-};
+// ==================== 1. ULTRA-FAST REST API CONFIG (ZERO EXTERNAL SCRIPTS) ====================
+const FIREBASE_API_KEY = "AIzaSyAHH9NQBYcX2LfKvvakiAIymnm4lCQ_cLo";
+const FIREBASE_PROJECT_ID = "vijora-wealth";
 
 const EMAILJS_PUBLIC_KEY = "Kpzlz2RVXgQE3A501";
 const EMAILJS_SERVICE_ID = "service_5auhfs4";
 const EMAILJS_TEMPLATE_ID = "template_a6keq89";
 
-if (typeof firebase !== "undefined" && !firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
-const auth = typeof firebase !== "undefined" ? firebase.auth() : null;
-const db = typeof firebase !== "undefined" ? firebase.firestore() : null;
-if (typeof emailjs !== "undefined") {
-  emailjs.init(EMAILJS_PUBLIC_KEY);
-}
-
 let generatedOTP = null;
 let verifiedEmailAddress = null;
 
 // ==================== 2. SESSION & DUPLICATE LOGIN GUARD ====================
+function getSavedUser() {
+  try {
+    return JSON.parse(localStorage.getItem("vw_logged_user"));
+  } catch {
+    return null;
+  }
+}
+
+function updateNavbarUI() {
+  const user = getSavedUser();
+  const btn = document.getElementById("clientAuthBtn");
+  const welcomeHeading = document.querySelector("#view-dashboard .welcome-title h2");
+
+  if (user && user.firstName) {
+    if (btn) btn.textContent = "👤 " + user.firstName;
+    if (welcomeHeading) welcomeHeading.textContent = "Welcome back, " + user.firstName;
+  } else {
+    if (btn) btn.textContent = "🔒 Client Login";
+    if (welcomeHeading) welcomeHeading.textContent = "Welcome back, Investor";
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  updateNavbarUI();
+
   const oldBtn = document.getElementById("clientAuthBtn");
   if (oldBtn) {
     const newBtn = oldBtn.cloneNode(true);
     oldBtn.parentNode.replaceChild(newBtn, oldBtn);
     newBtn.addEventListener("click", (e) => {
       e.preventDefault();
-      if (auth && auth.currentUser) {
+      if (getSavedUser()) {
         if (confirm("You are already logged in. Do you want to Logout?")) {
-          auth.signOut();
+          localStorage.removeItem("vw_logged_user");
+          updateNavbarUI();
+          alert("Logged out successfully.");
         }
       } else {
         document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
@@ -46,30 +56,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-if (auth) {
-  auth.onAuthStateChanged((user) => {
-    const btn = document.getElementById("clientAuthBtn");
-    const welcomeHeading = document.querySelector("#view-dashboard .welcome-title h2");
-
-    if (user) {
-      let firstName = user.displayName ? user.displayName.trim().split(" ")[0] : user.email.split("@")[0];
-      firstName = firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
-
-      if (btn) btn.textContent = "👤 " + firstName;
-      if (welcomeHeading) welcomeHeading.textContent = "Welcome back, " + firstName;
-
-      if (document.getElementById("view-client-auth")?.classList.contains("active")) {
-        document.querySelector('[data-nav="dashboard"]')?.click();
-      }
-    } else {
-      if (btn) btn.textContent = "🔒 Client Login";
-      if (welcomeHeading) welcomeHeading.textContent = "Welcome back, Investor";
-    }
-  });
-}
-
 function switchAuthTab(mode) {
-  if (auth && auth.currentUser && mode === "signup") {
+  if (getSavedUser() && mode === "signup") {
     alert("You are already logged in. New registration is not allowed while logged in.");
     document.querySelector('[data-nav="dashboard"]')?.click();
     return;
@@ -82,11 +70,7 @@ function switchAuthTab(mode) {
 
 // ==================== 3. PAN DUPLICATE CHECK + SEND EMAIL OTP ====================
 async function sendEmailOTP() {
-  if (!db || typeof emailjs === "undefined") {
-    alert("Please wait 2 seconds for secure services to finish loading, then try again.");
-    return;
-  }
-  if (auth && auth.currentUser) {
+  if (getSavedUser()) {
     alert("You are already logged in!");
     return;
   }
@@ -105,8 +89,11 @@ async function sendEmailOTP() {
   sendBtn.textContent = "Checking PAN...";
 
   try {
-    const panDoc = await db.collection("pan_registry").doc(pan).get();
-    if (panDoc.exists) {
+    // 1. Firestore REST API से जांचें कि PAN पहले से रजिस्टर तो नहीं है
+    const panCheckUrl = `https://googleapis.com{FIREBASE_PROJECT_ID}/databases/(default)/documents/pan_registry/${pan}?key=${FIREBASE_API_KEY}`;
+    const panRes = await fetch(panCheckUrl);
+
+    if (panRes.ok) {
       alert("This PAN Card (" + pan + ") is already registered! Please login using your existing account.");
       sendBtn.disabled = false;
       sendBtn.textContent = "Send OTP";
@@ -114,14 +101,30 @@ async function sendEmailOTP() {
       return;
     }
 
+    // 2. 6-अंकों का OTP बनाएं और EmailJS REST API से तुरंत भेजें
     generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
     verifiedEmailAddress = null;
+    sendBtn.textContent = "Sending OTP...";
 
-    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-      to_name: name,
-      to_email: email,
-      otp_code: generatedOTP
+    const emailRes = await fetch("https://emailjs.com", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        service_id: EMAILJS_SERVICE_ID,
+        template_id: EMAILJS_TEMPLATE_ID,
+        user_id: EMAILJS_PUBLIC_KEY,
+        template_params: {
+          to_name: name,
+          to_email: email,
+          otp_code: generatedOTP
+        }
+      })
     });
+
+    if (!emailRes.ok) {
+      const errText = await emailRes.text();
+      throw new Error("EmailJS Error: " + errText);
+    }
 
     document.getElementById("otp-verify-box").style.display = "block";
     document.getElementById("otp-status-msg").style.color = "#8A6D1B";
@@ -129,7 +132,7 @@ async function sendEmailOTP() {
     sendBtn.textContent = "Resend OTP";
     sendBtn.disabled = false;
   } catch (err) {
-    alert("Error: " + (err.text || err.message));
+    alert("Error: " + err.message);
     sendBtn.disabled = false;
     sendBtn.textContent = "Send OTP";
   }
@@ -162,11 +165,7 @@ function verifyEmailOTP() {
 async function handleFinalRegistration(e) {
   e.preventDefault();
 
-  if (!auth || !db) {
-    alert("Database service not loaded yet. Please refresh the page.");
-    return;
-  }
-  if (auth.currentUser) {
+  if (getSavedUser()) {
     alert("You are already logged in.");
     return;
   }
@@ -184,36 +183,63 @@ async function handleFinalRegistration(e) {
 
   const createBtn = document.getElementById("btn-create-account");
   createBtn.disabled = true;
-  createBtn.textContent = "Saving Profile...";
+  createBtn.textContent = "Creating Account...";
 
   try {
-    const panRef = db.collection("pan_registry").doc(pan);
-    const panCheck = await panRef.get();
-    if (panCheck.exists) {
-      throw new Error("This PAN Card is already registered.");
+    // 1. Firebase Auth REST API से यूज़र बनाएं
+    const signUpRes = await fetch(`https://googleapis.com{FIREBASE_API_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, returnSecureToken: true })
+    });
+    const signUpData = await signUpRes.json();
+    if (!signUpRes.ok) {
+      throw new Error(signUpData.error?.message || "Registration failed.");
     }
 
-    const userCred = await auth.createUserWithEmailAndPassword(email, password);
-    const uid = userCred.user.uid;
-    await userCred.user.updateProfile({ displayName: name });
+    const uid = signUpData.localId;
+    const idToken = signUpData.idToken;
 
-    await db.collection("clients").doc(uid).set({
-      uid: uid,
-      fullName: name,
-      panNumber: pan,
-      mobile: phone,
-      email: email,
-      emailVerified: true,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    // 2. Display Name अपडेट करें
+    await fetch(`https://googleapis.com{FIREBASE_API_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken, displayName: name, returnSecureToken: true })
     });
 
-    await panRef.set({
-      uid: uid,
-      email: email,
-      registeredAt: firebase.firestore.FieldValue.serverTimestamp()
+    // 3. Firestore में पूरा क्लाइंट प्रोफाइल सेव करें
+    await fetch(`https://googleapis.com{FIREBASE_PROJECT_ID}/databases/(default)/documents/clients?documentId=${uid}&key=${FIREBASE_API_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${idToken}` },
+      body: JSON.stringify({
+        fields: {
+          uid: { stringValue: uid },
+          fullName: { stringValue: name },
+          panNumber: { stringValue: pan },
+          mobile: { stringValue: phone },
+          email: { stringValue: email },
+          emailVerified: { booleanValue: true }
+        }
+      })
     });
 
-    alert("Registration Successful! Welcome to Vijora Wealth, " + name + ".");
+    // 4. PAN Registry में PAN लॉक करें ताकि दोबारा रजिस्ट्रेशन न हो सके
+    await fetch(`https://googleapis.com{FIREBASE_PROJECT_ID}/databases/(default)/documents/pan_registry?documentId=${pan}&key=${FIREBASE_API_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${idToken}` },
+      body: JSON.stringify({
+        fields: {
+          uid: { stringValue: uid },
+          email: { stringValue: email }
+        }
+      })
+    });
+
+    const firstName = name.split(" ")[0].charAt(0).toUpperCase() + name.split(" ")[0].slice(1).toLowerCase();
+    localStorage.setItem("vw_logged_user", JSON.stringify({ uid, email, firstName, fullName: name, pan }));
+    updateNavbarUI();
+
+    alert("Registration Successful! Welcome to Vijora Wealth, " + firstName + ".");
     document.querySelector('[data-nav="dashboard"]')?.click();
   } catch (err) {
     alert("Registration Failed: " + err.message);
@@ -225,11 +251,6 @@ async function handleFinalRegistration(e) {
 // ==================== 6. CLIENT LOGIN ====================
 async function handleClientLogin(e) {
   e.preventDefault();
-  if (!auth) {
-    alert("Authentication service is loading. Please try again in a second.");
-    return;
-  }
-
   const email = document.getElementById("login-id").value.trim().toLowerCase();
   const password = document.getElementById("login-password").value;
   const loginBtn = document.getElementById("btn-login-submit");
@@ -238,7 +259,26 @@ async function handleClientLogin(e) {
   loginBtn.textContent = "Logging in...";
 
   try {
-    await auth.signInWithEmailAndPassword(email, password);
+    const loginRes = await fetch(`https://googleapis.com{FIREBASE_API_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, returnSecureToken: true })
+    });
+    const loginData = await loginRes.json();
+    if (!loginRes.ok) {
+      throw new Error(loginData.error?.message || "Invalid email or password.");
+    }
+
+    const rawName = loginData.displayName || email.split("@")[0];
+    const firstName = rawName.split(" ")[0].charAt(0).toUpperCase() + rawName.split(" ")[0].slice(1).toLowerCase();
+
+    localStorage.setItem("vw_logged_user", JSON.stringify({
+      uid: loginData.localId,
+      email: email,
+      firstName: firstName,
+      fullName: rawName
+    }));
+    updateNavbarUI();
     document.querySelector('[data-nav="dashboard"]')?.click();
   } catch (err) {
     alert("Login Error: " + err.message);
