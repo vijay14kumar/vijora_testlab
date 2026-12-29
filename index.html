@@ -243,9 +243,10 @@
                 <div class="header-right-actions">
           <!-- Client Login Button + Dropdown Menu -->
           <div class="client-menu-wrapper">
-            <button type="button" class="btn-client-login-dark" id="vwLoginTrigger" onclick="handleHeaderAuthClick(event)">
-              🔒 Client Login
-            </button>
+           <button type="button" class="btn-client-login-dark" id="vwLoginTrigger" onclick="if(!localStorage.getItem('vw_logged_user')){ var m=document.getElementById('view-client-auth'); m.style.display='flex'; m.classList.add('active'); } else { handleHeaderAuthClick(event); }">
+  🔒 Client Login
+</button>
+
 
             <div id="clientDropdownMenu" class="client-dropdown-menu hidden-form">
               <button type="button" class="dropdown-item" onclick="openProfileModal(); closeClientDropdown();">
