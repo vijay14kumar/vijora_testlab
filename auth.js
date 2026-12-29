@@ -539,3 +539,144 @@ async function handleClientLogin(e) {
     loginBtn.textContent = "Login to Dashboard →";
   }
 }
+// ==================== ADVISOR ADMIN PANEL LOGIC ====================
+document.addEventListener("DOMContentLoaded", () => {
+  const adminLink = document.getElementById("adminNavMenuLink");
+  if (adminLink) {
+    adminLink.addEventListener("click", () => {
+      loadAllClientsForAdmin();
+    });
+  }
+});
+
+async function loadAllClientsForAdmin() {
+  const user = getSavedUser();
+  const tbody = document.getElementById("adminClientsTbody");
+  if (!user || (user.email || "").toLowerCase() !== ADVISOR_ADMIN_EMAIL.toLowerCase()) {
+    return;
+  }
+
+  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px;">Fetching registered clients from database...</td></tr>';
+
+  try {
+    const headers = user.idToken ? { "Authorization": `Bearer ${user.idToken}` } : {};
+    const res = await fetch(`${FIRESTORE_BASE}/clients?pageSize=200&key=${FIREBASE_API_KEY}`, { headers });
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error?.message || "Permission denied. Please re-login as Admin.");
+    }
+
+    const docs = data.documents || [];
+    allAdminClientsCache = docs.map(doc => {
+      const f = doc.fields || {};
+      const docId = doc.name.split("/").pop();
+      return {
+        uid: docId,
+        fullName: f.fullName?.stringValue || "Investor",
+        pan: f.panNumber?.stringValue || "—",
+        mobile: f.mobile?.stringValue || "—",
+        email: f.email?.stringValue || "—",
+        dob: f.dob?.stringValue || "",
+        anniversary: f.anniversary?.stringValue || "",
+        photoUrl: f.photoUrl?.stringValue || ""
+      };
+    });
+
+    // Update KPI Counts
+    document.getElementById("adminTotalClients").textContent = allAdminClientsCache.length;
+    document.getElementById("adminVerifiedPan").textContent = allAdminClientsCache.filter(c => c.pan.length === 10).length;
+    document.getElementById("adminSpecialDates").textContent = allAdminClientsCache.filter(c => c.dob || c.anniversary).length;
+
+    renderAdminClientsTable(allAdminClientsCache);
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:#B91C1C;">Error: ${err.message}</td></tr>`;
+  }
+}
+
+function renderAdminClientsTable(list) {
+  const tbody = document.getElementById("adminClientsTbody");
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:#6B7280;">No registered clients found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(c => {
+    const initials = c.fullName.split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase();
+    const avatarHtml = c.photoUrl
+      ? `<img src="${c.photoUrl}" alt="${c.fullName}" />`
+      : initials;
+
+    const cleanPhone = (c.mobile || "").replace(/\D/g, "");
+    const waPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+
+    return `
+      <tr>
+        <td>
+          <div class="admin-client-cell">
+            <div class="admin-mini-avatar">${avatarHtml}</div>
+            <strong>${c.fullName}</strong>
+          </div>
+        </td>
+        <td><span class="about-pill">${c.pan}</span></td>
+        <td>
+          <div><strong>${c.mobile}</strong></div>
+          <small style="color:#6B7280;">${c.email}</small>
+        </td>
+        <td>${c.dob ? "🎂 " + c.dob : "<span style='color:#9CA3AF;'>Not set</span>"}</td>
+        <td>${c.anniversary ? "💍 " + c.anniversary : "<span style='color:#9CA3AF;'>Not set</span>"}</td>
+        <td>
+          <div class="admin-action-btns">
+            ${waPhone ? `<button type="button" class="btn-wish-wa" onclick="window.open('https://wa.me{waPhone}?text=' + encodeURIComponent('Warm greetings from Vijora Wealth, ${c.fullName}!'), '_blank')">💬 WhatsApp</button>` : ""}
+            <button type="button" class="btn-del-client" onclick="deleteClientRecord('${c.uid}', '${c.pan}', '${c.fullName.replace(/'/g, "")}')">🗑 Delete</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function filterAdminClientsTable() {
+  const q = document.getElementById("adminClientSearch").value.trim().toLowerCase();
+  if (!q) {
+    renderAdminClientsTable(allAdminClientsCache);
+    return;
+  }
+  const filtered = allAdminClientsCache.filter(c =>
+    c.fullName.toLowerCase().includes(q) ||
+    c.pan.toLowerCase().includes(q) ||
+    c.mobile.toLowerCase().includes(q) ||
+    c.email.toLowerCase().includes(q)
+  );
+  renderAdminClientsTable(filtered);
+}
+
+async function deleteClientRecord(uid, pan, name) {
+  if (!confirm(`Are you sure you want to delete ${name} (${pan})? This will also free their PAN for fresh registration.`)) {
+    return;
+  }
+
+  const user = getSavedUser();
+  const headers = user?.idToken ? { "Authorization": `Bearer ${user.idToken}` } : {};
+
+  try {
+    // 1. Delete from clients collection
+    await fetch(`${FIRESTORE_BASE}/clients/${uid}?key=${FIREBASE_API_KEY}`, {
+      method: "DELETE",
+      headers
+    });
+
+    // 2. Delete from pan_registry so PAN is not blocked
+    if (pan && pan.length === 10) {
+      await fetch(`${FIRESTORE_BASE}/pan_registry/${pan}?key=${FIREBASE_API_KEY}`, {
+        method: "DELETE",
+        headers
+      });
+    }
+
+    alert(`✅ ${name} has been deleted successfully.`);
+    loadAllClientsForAdmin();
+  } catch (err) {
+    alert("Delete Error: " + err.message);
+  }
+}
