@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VIJORA WEALTH — Wealth & Market Intelligence | ARN-148293</title>
+  <!-- Premium Fonts to match the exact image typography -->
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -12,11 +16,14 @@
   <div id="view-client-auth" class="auth-modal-overlay">
     <div class="auth-card">
       <div class="auth-modal-top">
-        <div class="logo-pill">
-          <img src="logo.png" alt="Vijora Wealth" onerror="this.style.display='none'" />
-          <span style="color:#C5A038; font-weight:700; font-size:13px; margin-left:6px;">VIJORA WEALTH</span>
+        <div class="modal-brand">
+          <span class="monogram-w">W</span>
+          <div>
+            <strong>VIJORA WEALTH</strong>
+            <small>YOUR WEALTH, OUR COMMITMENT</small>
+          </div>
         </div>
-        <button type="button" class="modal-close-btn" onclick="closeAuthModal()">✕</button>
+        <button type="button" class="modal-close-btn" onclick="document.getElementById('view-client-auth').classList.remove('active')">✕</button>
       </div>
 
       <div class="auth-tabs">
@@ -41,7 +48,7 @@
           </div>
           <div class="password-input-wrap">
             <input type="password" id="login-password" placeholder="Enter password" required />
-            <button type="button" class="toggle-pass-btn" onclick="togglePassField('login-password', this)">Show</button>
+            <button type="button" class="toggle-pass-btn" onclick="const i=document.getElementById('login-password'); i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide';">Show</button>
           </div>
         </div>
 
@@ -49,7 +56,7 @@
         <p class="auth-footer-note">256-Bit Encrypted Client Portal • Vijora Wealth</p>
       </form>
 
-      <!-- 2. SIGN UP FORM (PAN Duplicate Check + EmailJS OTP + Show Password) -->
+      <!-- 2. SIGN UP FORM -->
       <form id="signup-form" class="auth-form" style="display:none;" onsubmit="handleFinalRegistration(event)">
         <h2>New Investor Registration</h2>
         <p class="auth-subtitle">PAN verification & Email OTP required to create account</p>
@@ -91,7 +98,7 @@
           <label>Create Password</label>
           <div class="password-input-wrap">
             <input type="password" id="signup-password" placeholder="Min 6 characters" minlength="6" required />
-            <button type="button" class="toggle-pass-btn" onclick="togglePassField('signup-password', this)">Show</button>
+            <button type="button" class="toggle-pass-btn" onclick="const i=document.getElementById('signup-password'); i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide';">Show</button>
           </div>
         </div>
 
@@ -102,82 +109,77 @@
     </div>
   </div>
 
-  <!-- MAIN APP LAYOUT (LEFT SIDEBAR + RIGHT WORKSPACE) -->
+  <!-- MAIN APP LAYOUT (Matches Image Structure) -->
   <div class="portal-layout">
     
-    <!-- LEFT SIDEBAR NAVIGATION (Clean: No Client Login clutter) -->
+    <!-- LEFT ROYAL NAVY SIDEBAR -->
     <aside class="left-sidebar" id="leftSidebar">
       <div class="sidebar-top">
-        <a href="#" class="brand" data-nav="dashboard">
-          <div class="logo-pill">
-            <img src="logo.png" alt="Vijora Wealth" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <svg class="brand-logo-fallback" viewBox="0 0 40 32" fill="#C5A038">
-              <path d="M2 4 L12 28 L20 12 L28 28 L38 4 L31 4 L27 17 L20 4 L13 17 L9 4 Z"/>
-            </svg>
-          </div>
-          <div class="brand-text">
-            <h1>VIJORA WEALTH</h1>
-            <span>YOUR WEALTH, OUR COMMITMENT</span>
-          </div>
+        <!-- Brand Header (Exact Monogram W + VIJORA WEALTH) -->
+        <a href="#" class="brand-centered" data-nav="dashboard">
+          <img src="logo.png" alt="Vijora Wealth" class="sidebar-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <div class="w-monogram-fallback" style="display:none;">W</div>
+          <h1>VIJORA WEALTH</h1>
+          <span>YOUR WEALTH, OUR COMMITMENT</span>
         </a>
 
+        <!-- Navigation Menu (Exact 6 items from image) -->
         <nav class="sidebar-nav" id="mainNav">
-          <a href="#" class="active" data-nav="dashboard">🏛️ Dashboard</a>
-          <a href="#" data-nav="mutual-funds">📈 Live MF NAV</a>
-          <a href="#" data-nav="sif">🛡️ SIF</a>
-          <a href="#" data-nav="nfo-ncd">🚀 Latest NFO & NCD</a>
-          <a href="#" data-nav="calculators">🧮 Calculators & Goals</a>
+          <a href="#" class="active" data-nav="dashboard">
+            <span class="nav-ico">⊞</span> Dashboard
+          </a>
+          <a href="#" data-nav="mutual-funds">
+            <span class="nav-ico">∿</span> Live MF NAV
+          </a>
+          <a href="#" data-nav="sif">
+            <span class="nav-ico">⬡</span> SIF
+          </a>
+          <a href="#" data-nav="nfo-ncd" data-offer-jump="nfo">
+            <span class="nav-ico">📄</span> Latest NFO
+          </a>
+          <a href="#" data-nav="nfo-ncd" data-offer-jump="ncd">
+            <span class="nav-ico">📈</span> High-Yield NCD
+          </a>
+          <a href="#" data-nav="calculators">
+            <span class="nav-ico">🧮</span> Calculators
+          </a>
         </nav>
       </div>
 
-      <div class="sidebar-bottom">
-        <div class="sidebar-arn-card">
-          <strong>AMFI Registered MFD</strong>
-          <span>ARN-148293 • EUIN: E412890</span>
-        </div>
-        <button type="button" class="btn-whatsapp full-btn" onclick="openWhatsApp('Hello Vijora Wealth, I need investment guidance.')">
-          💬 WhatsApp Advisor
-        </button>
+      <!-- Bottom ARN Badge in Sidebar (Matches Image) -->
+      <div class="sidebar-bottom-arn">
+        ARN-148293 | AMFI Registered<br />Mutual Fund Distributor
       </div>
     </aside>
 
-    <!-- RIGHT WORKSPACE -->
+    <!-- RIGHT WORKSPACE AREA -->
     <div class="workspace-main">
       
-      <!-- TOP HEADER BAR -->
-      <header class="navbar">
-        <div class="nav-left-group">
-          <button type="button" class="mobile-menu-btn" onclick="document.getElementById('leftSidebar').classList.toggle('open')">☰</button>
-          <span class="arn-badge">ARN-148293</span>
+      <!-- TOP BAR (Breadcrumb + Search Box on Left, Client Login + Icons on Right) -->
+      <header class="top-header">
+        <div class="header-left-stack">
+          <div class="breadcrumb-row">
+            <button type="button" class="mobile-menu-btn" onclick="document.getElementById('leftSidebar').classList.toggle('open')">☰</button>
+            <span class="crumb-muted">Dashboard</span> <span class="crumb-sep">/</span> <strong id="topPageCrumb">Overview</strong>
+          </div>
+          <div class="top-search-box">
+            <span class="search-ico">🔍</span>
+            <input type="text" id="globalHeaderSearch" placeholder="Search mutual fund schemes, NAV..." onkeydown="if(event.key==='Enter'){ document.querySelector('[data-nav=\'mutual-funds\']').click(); const inp=document.getElementById('mfSearchInput'); if(inp){ inp.value=this.value; inp.dispatchEvent(new Event('input')); } }" />
+          </div>
         </div>
 
-        <div class="nav-right">
-          <button type="button" class="btn-portal" id="clientAuthBtn">🔒 Client Login</button>
-          <button type="button" class="btn-gold" onclick="openWhatsApp('Hello Vijora Wealth, I want to start a new SIP / Lumpsum investment.')">Invest Now</button>
+        <div class="header-right-actions">
+          <button type="button" class="btn-client-login-dark" id="clientAuthBtn">Client Login</button>
+          <button type="button" class="icon-circle-btn" title="Notifications" onclick="openWhatsApp('Hello Vijora Wealth, please share latest NFO & market updates.')">🔔</button>
+          <button type="button" class="icon-circle-btn" title="Investor Profile" onclick="document.getElementById('clientAuthBtn').click()">👤</button>
         </div>
       </header>
 
-      <!-- SUB-NAVBAR (QUICK ACTIONS & LIVE TICKER) -->
-      <div class="sub-navbar">
-        <div class="quick-actions">
-          <button type="button" class="quick-btn" data-nav="calculators" data-calc-jump="sip">📅 Start SIP</button>
-          <button type="button" class="quick-btn" onclick="openWhatsApp('Hello Vijora Wealth, please check my KYC status.')">✅ Check KYC Status</button>
-          <button type="button" class="quick-btn" onclick="openWhatsApp('Hello Vijora Wealth, I would like to book an advisor call.')">📞 Book Advisor Call</button>
-          <button type="button" class="quick-btn" onclick="downloadSummaryPoster('Vijora Wealth Portfolio Summary')">⬇ Download Statement</button>
-        </div>
-        <div class="market-ticker">
-          <span class="live-dot"></span>
-          <span>NIFTY 50: <strong>24,150.45</strong> <span class="ticker-up">(+0.65%)</span></span>
-          <span class="ticker-dot">•</span>
-          <span>SENSEX: <strong>79,280.20</strong> <span class="ticker-up">(+0.58%)</span></span>
-        </div>
-      </div>
-
-      <!-- ==================== 1. CLEAN DASHBOARD VIEW ==================== -->
+      <!-- ==================== 1. DASHBOARD VIEW (EXACT IMAGE MATCH) ==================== -->
       <main id="view-dashboard" class="page-view active">
-        <div class="container">
-          
-          <!-- Logged-In Client Profile Banner (Hidden until client logs in) -->
+        <div class="content-wrap">
+
+          <!-- Logged-In Client Profile Card (Shows only after login) -->
           <div id="clientProfileCard" class="client-profile-banner" style="display:none;">
             <div class="profile-info-left">
               <div class="profile-avatar" id="profAvatar">VW</div>
@@ -198,85 +200,80 @@
             <button type="button" class="btn-logout" onclick="logoutClient()">🚪 Logout</button>
           </div>
 
-          <!-- Clean Company Hero Banner (About Vijora Wealth) -->
-          <div class="company-hero-banner">
-            <span class="pill-tag gold">ABOUT VIJORA WEALTH • ARN-148293</span>
-            <div class="welcome-title">
-              <h2>Welcome back, Investor</h2>
-            </div>
-            <h3 class="hero-headline">Disciplined Wealth Creation & Transparent Mutual Fund Advisory</h3>
-            <p class="hero-desc">
-              <strong>Vijora Wealth</strong> में हम आपके वित्तीय लक्ष्यों को सही दिशा देने के लिए पारदर्शी, रिसर्च-आधारित और अनुशासित निवेश समाधान प्रदान करते हैं। बच्चों की उच्च शिक्षा, रिटायरमेंट प्लानिंग, या दीर्घकालिक वेल्थ क्रिएशन—हम आपकी जोखिम क्षमता के अनुसार सही <strong>SIP, Mutual Funds, SIF, NFO और High-Yield NCD</strong> चुनने में आपकी मदद करते हैं।
+          <!-- ABOUT VIJORA WEALTH HERO CARD (Exact Cream-Gold Gradient & Serif Heading) -->
+          <div class="about-hero-card">
+            <span class="about-pill">About Vijora Wealth</span>
+            <div class="welcome-title" style="display:none;"><h2>Welcome back, Investor</h2></div>
+            <h1 class="serif-hero-title">Disciplined Wealth Creation &amp; Transparent Mutual Fund Advisory</h1>
+            <p class="hero-subtext">
+              Empowering your financial journey with disciplined, goal-based mutual fund investing and transparent wealth guidance.
             </p>
-            <div class="hero-btn-row">
-              <button type="button" class="btn-navy" data-nav="mutual-funds">Explore Live MF NAV →</button>
-              <button type="button" class="btn-outline-gold" data-nav="calculators">Calculate Your SIP Goal</button>
+            <div class="hero-cta-group">
+              <button type="button" class="btn-navy-solid" data-nav="calculators">Explore Advisory Services</button>
+              <button type="button" class="btn-white-outline" data-nav="mutual-funds">View Live NAV</button>
             </div>
           </div>
 
-          <!-- 3 Core Advisory Pillars -->
-          <div class="pillars-grid">
-            <div class="pillar-card">
-              <div class="pillar-icon">🎯</div>
-              <h4>Goal-Based SIP Investing</h4>
-              <p>Plan your retirement, children's education, or wealth creation milestones with disciplined monthly SIPs.</p>
+          <!-- THREE FEATURE CARDS (Exact match to middle row in image) -->
+          <div class="three-cards-grid">
+            <div class="service-box-card" data-nav="calculators" data-calc-jump="sip">
+              <div class="gold-line-icon">🎯</div>
+              <h3>Goal-Based SIPs</h3>
+              <p>Plan your retirement, children's education, or wealth goals with systematic, disciplined investing.</p>
             </div>
-            <div class="pillar-card">
-              <div class="pillar-icon">📊</div>
-              <h4>Live AMFI Intelligence</h4>
-              <p>Track real-time Mutual Fund NAVs, trailing CAGR returns, and download branded client reports instantly.</p>
+
+            <div class="service-box-card" onclick="document.getElementById('clientAuthBtn').click()">
+              <div class="gold-line-icon">💼</div>
+              <h3>Portfolio Tracking</h3>
+              <p>Consolidated, transparent view of your mutual fund investments and historical performance.</p>
             </div>
-            <div class="pillar-card">
-              <div class="pillar-icon">🏛️</div>
-              <h4>SIF, NFO & Corporate NCDs</h4>
-              <p>Curated access to SEBI-regulated Specialized Investment Funds, open NFOs, and high-yield AAA/AA+ NCDs.</p>
+
+            <div class="service-box-card" data-nav="nfo-ncd">
+              <div class="gold-line-icon">🏛️</div>
+              <h3>NFO &amp; NCD Access</h3>
+              <p>Stay updated on upcoming New Fund Offers and high-yield secured corporate NCDs.</p>
             </div>
           </div>
 
-          <!-- How It Works (3 Simple Steps) -->
-          <div class="panel-card" style="margin-bottom:22px;">
-            <div class="panel-header" style="margin-bottom:10px;">
-              <span class="panel-title">How It Works — 3 Simple Steps to Start Investing</span>
-              <span class="pill-tag gold">100% Paperless Onboarding</span>
-            </div>
-            <div class="steps-row-3">
-              <div class="step-box">
+          <!-- HOW IT WORKS — 3 STEPS CARD (Exact match to image) -->
+          <div class="process-container-card">
+            <div class="process-label">How It Works — The Wealth Advisory Process</div>
+            <div class="process-three-cols">
+              <div class="process-step-box">
                 <strong>01. Financial Profiling</strong>
-                <p>Assess your financial goals, investment horizon, and risk appetite with our advisor.</p>
+                <span>Assess goals, risk tolerance &amp; investment horizon</span>
               </div>
-              <div class="step-box">
-                <strong>02. Paperless KYC & UCC Setup</strong>
-                <p>Quick digital registration via BSE StAR MF / NSE MF Invest with seamless e-Mandate.</p>
+              <div class="process-step-box">
+                <strong>02. Paperless Execution</strong>
+                <span>Instant digital onboarding and automated SIP setup</span>
               </div>
-              <div class="step-box">
-                <strong>03. Live Tracking & Rebalancing</strong>
-                <p>Monitor your portfolio growth and periodic review reports with zero hidden charges.</p>
+              <div class="process-step-box">
+                <strong>03. Live Portfolio Review</strong>
+                <span>Real-time tracking, periodic rebalancing &amp; transparent reports</span>
               </div>
             </div>
           </div>
 
-          <!-- Consultation CTA Ribbon -->
-          <div class="navy-cta-ribbon">
+          <!-- DARK NAVY CTA BANNER WITH GOLD BUTTON (Exact match to image) -->
+          <div class="bottom-navy-cta">
             <div>
               <h3>Start Your Wealth Journey with ₹500/month SIP</h3>
-              <p>AMFI Registered Mutual Fund Distributor (ARN-148293) • Personalized Goal Guidance</p>
+              <p>100% Digital &amp; Paperless KYC Setup</p>
             </div>
-            <button type="button" class="btn-gold" onclick="openWhatsApp('Hello Vijora Wealth, I want to book a free consultation to start my SIP.')">
-              Book Free Consultation →
+            <button type="button" class="btn-gold-cta" onclick="openWhatsApp('Hello Vijora Wealth, I would like to book a free consultation to start my SIP.')">
+              Book a Free Consultation
             </button>
           </div>
 
         </div>
       </main>
 
-      <!-- ==================== 2. MUTUAL FUNDS LIVE EXPLORER ==================== -->
+      <!-- ==================== 2. LIVE MF NAV EXPLORER ==================== -->
       <section id="view-mutual-funds" class="page-view">
-        <div class="container">
-          <div class="welcome-header">
-            <div class="welcome-title">
-              <h2>Mutual Funds Live Explorer</h2>
-              <p>Track live AMFI NAV, performance history, and download client-ready reports • ARN-148293</p>
-            </div>
+        <div class="content-wrap">
+          <div class="section-head-row">
+            <h2>Mutual Funds Live Explorer</h2>
+            <p>Track live AMFI NAV, performance history, and download client-ready reports • ARN-148293</p>
           </div>
 
           <div class="mf-search-wrapper">
@@ -372,10 +369,10 @@
               </div>
 
               <div class="mf-actions-stack">
-                <button type="button" class="btn-gold full-btn" onclick="downloadMfReport()">⬇ Download Client Report (JPG)</button>
+                <button type="button" class="btn-gold-cta full-btn" onclick="downloadMfReport()">⬇ Download Client Report (JPG)</button>
                 <div class="mf-dual-btns">
                   <button type="button" class="btn-whatsapp" onclick="shareCurrentSchemeWhatsApp()">💬 Share on WhatsApp</button>
-                  <button type="button" class="btn-navy" onclick="investCurrentSchemeWhatsApp()">Invest in Scheme</button>
+                  <button type="button" class="btn-navy-solid" onclick="investCurrentSchemeWhatsApp()">Invest in Scheme</button>
                 </div>
               </div>
             </div>
@@ -383,24 +380,20 @@
         </div>
       </section>
 
-      <!-- ==================== 3. SPECIALIZED INVESTMENT FUNDS (SIF) ==================== -->
+      <!-- ==================== 3. SIF VIEW ==================== -->
       <section id="view-sif" class="page-view">
-        <div class="container">
-          <div class="breadcrumb">Home / Specialized Investment Funds (SIF)</div>
-          <div class="welcome-header">
-            <div class="welcome-title">
-              <h2>Specialized Investment Funds (SIF) <span class="pill-tag">Min. Investment: ₹10 Lakhs</span> <span class="pill-tag gold">Exclusive Strategies</span></h2>
+        <div class="content-wrap">
+          <div class="section-head-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h2>Specialized Investment Funds (SIF) <span class="about-pill">Min. ₹10 Lakhs</span></h2>
               <p>SEBI Regulated Sophisticated Strategies • Tailored for High Net Worth Investors • ARN-148293</p>
             </div>
-            <div class="header-controls">
-              <select class="date-select" id="sifFilter">
-                <option value="all">Filter: All SIFs</option>
-                <option value="hedged">Equity Hedged</option>
-                <option value="tactical">Tactical Growth</option>
-                <option value="arbitrage">Absolute Return</option>
-              </select>
-              <button type="button" class="btn-gold" onclick="openWhatsApp('Hello Vijora Wealth, I want to schedule a consultation for Specialized Investment Funds (SIF).')">Schedule Consultation</button>
-            </div>
+            <select class="date-select" id="sifFilter">
+              <option value="all">Filter: All SIFs</option>
+              <option value="hedged">Equity Hedged</option>
+              <option value="tactical">Tactical Growth</option>
+              <option value="arbitrage">Absolute Return</option>
+            </select>
           </div>
 
           <div class="sif-grid" id="sifCardsGrid">
@@ -419,12 +412,12 @@
                 <li>Protects capital during steep market drawdowns</li>
                 <li>Active management by seasoned fund managers</li>
               </ul>
-              <button type="button" class="btn-navy full-btn" onclick="openWhatsApp('Please share the SIF Factsheet for Long-Short Equity Strategy.')">Request SIF Factsheet & Callback</button>
+              <button type="button" class="btn-navy-solid full-btn" onclick="openWhatsApp('Please share the SIF Factsheet for Long-Short Equity Strategy.')">Request SIF Factsheet &amp; Callback</button>
             </div>
 
             <div class="sif-card" data-sif-type="tactical">
               <span class="sif-badge">TACTICAL GROWTH • SERIES II</span>
-              <h3>Sector Rotation & Alpha SIF</h3>
+              <h3>Sector Rotation &amp; Alpha SIF</h3>
               <p class="sif-sub">Active Multi-Sector Tactical Allocation</p>
               <div class="sif-metrics">
                 <div><span>Target Return</span><strong class="green">16-20% p.a.</strong></div>
@@ -434,10 +427,10 @@
               </div>
               <ul class="sif-bullets">
                 <li>Dynamic rotation into high-momentum sectors</li>
-                <li>Capitalizing on regulatory & macroeconomic trends</li>
+                <li>Capitalizing on regulatory &amp; macroeconomic trends</li>
                 <li>Quarterly rebalancing for optimal alpha generation</li>
               </ul>
-              <button type="button" class="btn-navy full-btn" onclick="openWhatsApp('Please share the SIF Factsheet for Sector Rotation & Alpha SIF.')">Request SIF Factsheet & Callback</button>
+              <button type="button" class="btn-navy-solid full-btn" onclick="openWhatsApp('Please share the SIF Factsheet for Sector Rotation & Alpha SIF.')">Request SIF Factsheet &amp; Callback</button>
             </div>
 
             <div class="sif-card" data-sif-type="arbitrage">
@@ -455,23 +448,19 @@
                 <li>Stable compounding via multi-asset arbitrage spreads</li>
                 <li>Tax-efficient structure for HNI portfolios</li>
               </ul>
-              <button type="button" class="btn-navy full-btn" onclick="openWhatsApp('Please share the SIF Factsheet for Hybrid Multi-Asset Arbitrage SIF.')">Request SIF Factsheet & Callback</button>
+              <button type="button" class="btn-navy-solid full-btn" onclick="openWhatsApp('Please share the SIF Factsheet for Hybrid Multi-Asset Arbitrage SIF.')">Request SIF Factsheet &amp; Callback</button>
             </div>
-          </div>
-
-          <div class="disclaimer-box">
-            Vijora Wealth is an AMFI-Registered Mutual Fund Distributor (ARN-148293). Specialized Investment Funds are subject to market risks, minimum lock-ins, and specific regulatory criteria. For HNIs and sophisticated investors only.
           </div>
         </div>
       </section>
 
-      <!-- ==================== 4. NEW FUND OFFERS (NFO) & CORPORATE NCDs ==================== -->
+      <!-- ==================== 4. NFO & NCD VIEW ==================== -->
       <section id="view-nfo-ncd" class="page-view">
-        <div class="container">
-          <div class="welcome-header">
-            <div class="welcome-title">
-              <h2>New Fund Offers (NFO) & Corporate NCDs</h2>
-              <p>Explore active wealth building opportunities • AMFI Registered Mutual Fund Distributor • ARN-148293</p>
+        <div class="content-wrap">
+          <div class="section-head-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h2>New Fund Offers (NFO) &amp; High-Yield NCDs</h2>
+              <p>Explore active wealth building opportunities • ARN-148293</p>
             </div>
             <div class="filter-tabs" id="nfoNcdFilterTabs">
               <button type="button" class="tab-btn active" data-offer="all">All Opportunities</button>
@@ -482,113 +471,101 @@
 
           <div id="nfoSectionBlock">
             <div class="section-bar">
-              <div>
-                <h3>Active New Fund Offers (NFO)</h3>
-                <small>Active NFOs (3) • Live Subscription Window</small>
-              </div>
-              <button type="button" class="btn-outline-gold" onclick="downloadSummaryPoster('Active Mutual Fund NFOs - Vijora Wealth')">⬇ Download All NFOs Poster (JPG)</button>
+              <div><h3>Active New Fund Offers (NFO)</h3></div>
+              <button type="button" class="btn-white-outline" onclick="downloadSummaryPoster('Active Mutual Fund NFOs - Vijora Wealth')">⬇ Download NFO Poster (JPG)</button>
             </div>
-
             <div class="offer-grid">
               <div class="offer-card">
                 <h4>HDFC Innovation Fund</h4>
                 <span class="offer-sub">Equity - Sectoral/Thematic</span>
                 <div class="offer-meta">
                   <div><span>Offer Price:</span><strong class="green">₹10 NAV</strong></div>
-                  <div><span>Category:</span><strong>Equity Innovation</strong></div>
                   <div><span>Closing Date:</span><strong>15 Jan 2027</strong></div>
+                  <div><span>Category:</span><strong>Equity Innovation</strong></div>
                   <div><span>Min Investment:</span><strong>₹5,000</strong></div>
                 </div>
                 <div class="offer-btns">
-                  <button type="button" class="btn-gold" onclick="openWhatsApp('I want to invest in HDFC Innovation Fund NFO.')">Invest Now</button>
-                  <button type="button" class="btn-outline-gold" onclick="generateBrandPoster('HDFC Innovation Fund (NFO)', 'Offer Price: ₹10 NAV • Min Investment: ₹5,000', [{label:'Category', value:'Equity - Sectoral/Thematic'}, {label:'Closing Date', value:'15 Jan 2027'}, {label:'Distributor', value:'Vijora Wealth (ARN-148293)'}], 'HDFC-Innovation-NFO.jpg')">Download Poster</button>
+                  <button type="button" class="btn-gold-cta" onclick="openWhatsApp('I want to invest in HDFC Innovation Fund NFO.')">Invest Now</button>
+                  <button type="button" class="btn-white-outline" onclick="generateBrandPoster('HDFC Innovation Fund (NFO)', 'Offer Price: ₹10 NAV', [{label:'Closing Date', value:'15 Jan 2027'}, {label:'Distributor', value:'Vijora Wealth (ARN-148293)'}], 'HDFC-NFO.jpg')">Poster</button>
                 </div>
               </div>
-
               <div class="offer-card">
                 <h4>SBI Quant Fund</h4>
                 <span class="offer-sub">Equity - Quant Model</span>
                 <div class="offer-meta">
                   <div><span>Offer Price:</span><strong class="green">₹10 NAV</strong></div>
-                  <div><span>Category:</span><strong>Rules-Based Equity</strong></div>
                   <div><span>Closing Date:</span><strong>22 Jan 2027</strong></div>
+                  <div><span>Category:</span><strong>Rules-Based Equity</strong></div>
                   <div><span>Min Investment:</span><strong>₹5,000</strong></div>
                 </div>
                 <div class="offer-btns">
-                  <button type="button" class="btn-gold" onclick="openWhatsApp('I want to invest in SBI Quant Fund NFO.')">Invest Now</button>
-                  <button type="button" class="btn-outline-gold" onclick="generateBrandPoster('SBI Quant Fund (NFO)', 'Offer Price: ₹10 NAV • Min Investment: ₹5,000', [{label:'Category', value:'Equity - Quant Model'}, {label:'Closing Date', value:'22 Jan 2027'}, {label:'Distributor', value:'Vijora Wealth (ARN-148293)'}], 'SBI-Quant-NFO.jpg')">Download Poster</button>
+                  <button type="button" class="btn-gold-cta" onclick="openWhatsApp('I want to invest in SBI Quant Fund NFO.')">Invest Now</button>
+                  <button type="button" class="btn-white-outline" onclick="generateBrandPoster('SBI Quant Fund (NFO)', 'Offer Price: ₹10 NAV', [{label:'Closing Date', value:'22 Jan 2027'}, {label:'Distributor', value:'Vijora Wealth (ARN-148293)'}], 'SBI-Quant-NFO.jpg')">Poster</button>
                 </div>
               </div>
-
               <div class="offer-card">
                 <h4>Mirae Asset Multi Asset Fund</h4>
                 <span class="offer-sub">Hybrid - Multi Asset</span>
                 <div class="offer-meta">
                   <div><span>Offer Price:</span><strong class="green">₹10 NAV</strong></div>
-                  <div><span>Category:</span><strong>Equity, Debt & Gold</strong></div>
                   <div><span>Closing Date:</span><strong>29 Jan 2027</strong></div>
+                  <div><span>Category:</span><strong>Equity, Debt &amp; Gold</strong></div>
                   <div><span>Min Investment:</span><strong>₹5,000</strong></div>
                 </div>
                 <div class="offer-btns">
-                  <button type="button" class="btn-gold" onclick="openWhatsApp('I want to invest in Mirae Asset Multi Asset Fund NFO.')">Invest Now</button>
-                  <button type="button" class="btn-outline-gold" onclick="generateBrandPoster('Mirae Asset Multi Asset Fund (NFO)', 'Offer Price: ₹10 NAV • Min Investment: ₹5,000', [{label:'Category', value:'Hybrid - Multi Asset'}, {label:'Closing Date', value:'29 Jan 2027'}, {label:'Distributor', value:'Vijora Wealth (ARN-148293)'}], 'Mirae-Multi-Asset-NFO.jpg')">Download Poster</button>
+                  <button type="button" class="btn-gold-cta" onclick="openWhatsApp('I want to invest in Mirae Asset Multi Asset Fund NFO.')">Invest Now</button>
+                  <button type="button" class="btn-white-outline" onclick="generateBrandPoster('Mirae Asset Multi Asset Fund (NFO)', 'Offer Price: ₹10 NAV', [{label:'Closing Date', value:'29 Jan 2027'}, {label:'Distributor', value:'Vijora Wealth (ARN-148293)'}], 'Mirae-NFO.jpg')">Poster</button>
                 </div>
               </div>
             </div>
           </div>
 
-          <div id="ncdSectionBlock" style="margin-top:28px;">
+          <div id="ncdSectionBlock" style="margin-top:26px;">
             <div class="section-bar">
-              <div>
-                <h3>High-Yield Corporate Non-Convertible Debentures (NCD)</h3>
-                <small>Corporate NCDs • Fixed Regular Income Bonds</small>
-              </div>
-              <button type="button" class="btn-outline-gold" onclick="downloadSummaryPoster('High-Yield Corporate NCDs - Vijora Wealth')">⬇ Download NCD Summary (JPG)</button>
+              <div><h3>High-Yield Corporate Non-Convertible Debentures (NCD)</h3></div>
+              <button type="button" class="btn-white-outline" onclick="downloadSummaryPoster('High-Yield Corporate NCDs - Vijora Wealth')">⬇ Download NCD Summary (JPG)</button>
             </div>
-
             <div class="offer-grid">
               <div class="offer-card">
                 <h4>Muthoot Finance Limited NCD</h4>
                 <span class="offer-sub green"><strong>9.50% p.a. Fixed Coupon</strong></span>
                 <div class="offer-meta">
-                  <div><span>Rating:</span><strong>CRISIL AA+ / Stable</strong></div>
-                  <div><span>Tenure:</span><strong>24, 36 & 60 Months</strong></div>
+                  <div><span>Rating:</span><strong>CRISIL AA+</strong></div>
+                  <div><span>Tenure:</span><strong>24, 36 &amp; 60 Months</strong></div>
                   <div><span>Frequency:</span><strong>Monthly / Annual</strong></div>
                   <div><span>Min Investment:</span><strong>₹10,000</strong></div>
                 </div>
                 <div class="offer-btns">
-                  <button type="button" class="btn-navy" onclick="openWhatsApp('I want to apply for Muthoot Finance NCD (9.50% p.a.).')">Apply Online</button>
-                  <button type="button" class="btn-outline-gold" onclick="generateBrandPoster('Muthoot Finance Limited NCD', '9.50% p.a. Fixed Coupon • CRISIL AA+', [{label:'Tenure Options', value:'24, 36 & 60 Months'}, {label:'Interest Payout', value:'Monthly / Annual'}, {label:'Min Investment', value:'₹10,000'}], 'Muthoot-NCD.jpg')">Download Poster</button>
+                  <button type="button" class="btn-navy-solid" onclick="openWhatsApp('I want to apply for Muthoot Finance NCD (9.50% p.a.).')">Apply Online</button>
+                  <button type="button" class="btn-white-outline" onclick="generateBrandPoster('Muthoot Finance NCD', '9.50% p.a. • CRISIL AA+', [{label:'Tenure', value:'24-60 Months'}, {label:'Min Investment', value:'₹10,000'}], 'Muthoot-NCD.jpg')">Poster</button>
                 </div>
               </div>
-
               <div class="offer-card">
                 <h4>Shriram Finance Limited NCD</h4>
                 <span class="offer-sub green"><strong>9.65% p.a. Fixed Coupon</strong></span>
                 <div class="offer-meta">
-                  <div><span>Rating:</span><strong>CRISIL AA+ / Stable</strong></div>
-                  <div><span>Tenure:</span><strong>36 & 60 Months</strong></div>
+                  <div><span>Rating:</span><strong>CRISIL AA+</strong></div>
+                  <div><span>Tenure:</span><strong>36 &amp; 60 Months</strong></div>
                   <div><span>Frequency:</span><strong>Cumulative / Annual</strong></div>
                   <div><span>Min Investment:</span><strong>₹10,000</strong></div>
                 </div>
                 <div class="offer-btns">
-                  <button type="button" class="btn-navy" onclick="openWhatsApp('I want to apply for Shriram Finance NCD (9.65% p.a.).')">Apply Online</button>
-                  <button type="button" class="btn-outline-gold" onclick="generateBrandPoster('Shriram Finance Limited NCD', '9.65% p.a. Fixed Coupon • CRISIL AA+', [{label:'Tenure Options', value:'36 & 60 Months'}, {label:'Interest Payout', value:'Cumulative / Annual'}, {label:'Min Investment', value:'₹10,000'}], 'Shriram-NCD.jpg')">Download Poster</button>
+                  <button type="button" class="btn-navy-solid" onclick="openWhatsApp('I want to apply for Shriram Finance NCD (9.65% p.a.).')">Apply Online</button>
+                  <button type="button" class="btn-white-outline" onclick="generateBrandPoster('Shriram Finance NCD', '9.65% p.a. • CRISIL AA+', [{label:'Tenure', value:'36 & 60 Months'}, {label:'Min Investment', value:'₹10,000'}], 'Shriram-NCD.jpg')">Poster</button>
                 </div>
               </div>
-
               <div class="offer-card">
                 <h4>Tata Capital Housing Finance Bond</h4>
                 <span class="offer-sub green"><strong>8.85% p.a. Fixed Coupon</strong></span>
                 <div class="offer-meta">
-                  <div><span>Rating:</span><strong>CRISIL AAA / Stable</strong></div>
-                  <div><span>Tenure:</span><strong>24, 36 & 60 Months</strong></div>
+                  <div><span>Rating:</span><strong>CRISIL AAA</strong></div>
+                  <div><span>Tenure:</span><strong>24, 36 &amp; 60 Months</strong></div>
                   <div><span>Frequency:</span><strong>Annual Payment</strong></div>
                   <div><span>Min Investment:</span><strong>₹10,000</strong></div>
                 </div>
                 <div class="offer-btns">
-                  <button type="button" class="btn-navy" onclick="openWhatsApp('I want to apply for Tata Capital Housing Finance Bond (8.85% p.a.).')">Apply Online</button>
-                  <button type="button" class="btn-outline-gold" onclick="generateBrandPoster('Tata Capital Housing Finance Bond', '8.85% p.a. Fixed Coupon • CRISIL AAA', [{label:'Tenure Options', value:'24, 36 & 60 Months'}, {label:'Interest Payout', value:'Annual Payment'}, {label:'Min Investment', value:'₹10,000'}], 'Tata-Capital-Bond.jpg')">Download Poster</button>
+                  <button type="button" class="btn-navy-solid" onclick="openWhatsApp('I want to apply for Tata Capital Housing Finance Bond (8.85% p.a.).')">Apply Online</button>
+                  <button type="button" class="btn-white-outline" onclick="generateBrandPoster('Tata Capital Bond', '8.85% p.a. • CRISIL AAA', [{label:'Tenure', value:'24-60 Months'}, {label:'Min Investment', value:'₹10,000'}], 'Tata-Bond.jpg')">Poster</button>
                 </div>
               </div>
             </div>
@@ -596,14 +573,12 @@
         </div>
       </section>
 
-      <!-- ==================== 5. SMART FINANCIAL CALCULATORS ==================== -->
+      <!-- ==================== 5. CALCULATORS VIEW ==================== -->
       <section id="view-calculators" class="page-view">
-        <div class="container">
-          <div class="welcome-header">
-            <div class="welcome-title">
-              <h2>Smart Financial Calculators & Goal Planner</h2>
-              <p>Estimate future returns, plan milestones, and download personalized reports for your wealth journey</p>
-            </div>
+        <div class="content-wrap">
+          <div class="section-head-row">
+            <h2>Smart Financial Calculators &amp; Goal Planner</h2>
+            <p>Estimate future returns, plan milestones, and download personalized reports for your wealth journey</p>
           </div>
 
           <div class="calc-tabs" id="calcModeTabs">
@@ -642,7 +617,7 @@
                 <div class="slider-limits"><span>0%</span><span>25%</span></div>
               </div>
 
-              <button type="button" class="btn-gold full-btn" onclick="recalculate()">Calculate Future Value</button>
+              <button type="button" class="btn-gold-cta full-btn" onclick="recalculate()">Calculate Future Value</button>
             </div>
 
             <div class="panel-card">
@@ -672,7 +647,7 @@
               </div>
 
               <div class="offer-btns" style="margin-top:auto;">
-                <button type="button" class="btn-navy" onclick="downloadCalcPlanPoster()">⬇ Download Financial Plan (JPG)</button>
+                <button type="button" class="btn-navy-solid" onclick="downloadCalcPlanPoster()">⬇ Download Financial Plan (JPG)</button>
                 <button type="button" class="btn-whatsapp" onclick="shareCalcPlanWhatsApp()">💬 Share Plan on WhatsApp</button>
               </div>
             </div>
@@ -680,53 +655,9 @@
         </div>
       </section>
 
-      <!-- ==================== COMPANY DETAILS FOOTER ==================== -->
-      <footer class="vw-footer">
-        <div class="footer-container">
-          <div class="footer-grid">
-            <div class="footer-brand">
-              <h3>VIJORA WEALTH</h3>
-              <span>YOUR WEALTH, OUR COMMITMENT</span>
-              <p class="footer-desc">
-                Trusted wealth management and financial distribution partner helping families and HNIs build long-term wealth through Mutual Funds, SIFs, and Corporate NCDs.
-              </p>
-              <div class="footer-arn-box">
-                <strong>AMFI Registered Mutual Fund Distributor</strong><br />
-                ARN-148293 • EUIN: E412890 (Valid & Active)
-              </div>
-            </div>
-
-            <div class="footer-col">
-              <h4>Investment Solutions</h4>
-              <ul class="footer-links">
-                <li><a href="#" data-nav="dashboard">Company Overview</a></li>
-                <li><a href="#" data-nav="mutual-funds">Live Mutual Fund Explorer</a></li>
-                <li><a href="#" data-nav="sif">Specialized Investment Funds (SIF)</a></li>
-                <li><a href="#" data-nav="nfo-ncd">Active NFOs & High-Yield NCDs</a></li>
-                <li><a href="#" data-nav="calculators">SIP & Goal Planners</a></li>
-              </ul>
-            </div>
-
-            <div class="footer-col">
-              <h4>Investor Support & Office</h4>
-              <ul class="footer-contact">
-                <li>📍 Bank More, Dhanbad, Jharkhand – 826001, India</li>
-                <li>📞 +91 98765 43210 (Mon–Sat, 9:30 AM – 6:30 PM)</li>
-                <li>✉ support@vijorawealth.info</li>
-                <li><a href="#" onclick="openWhatsApp('Hello Vijora Wealth, I need assistance.'); return false;">💬 Connect on WhatsApp</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="footer-disclaimer">
-            <strong>Statutory Disclaimer:</strong> Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Past performance is not an indicator of future returns. Vijora Wealth is an AMFI-Registered Mutual Fund Distributor (ARN-148293) and acts solely as a distributor of financial products, not as a SEBI-registered Investment Adviser.
-          </div>
-
-          <div class="footer-bottom">
-            <span>© 2026 VIJORA WEALTH. All Rights Reserved.</span>
-            <span>Privacy Policy • Terms of Service • Investor Charter</span>
-          </div>
-        </div>
+      <!-- SINGLE-LINE CLEAN COMPANY DETAILS FOOTER (Matches Image Bottom Bar) -->
+      <footer class="single-line-footer">
+        Vijora Wealth | AMFI Registered Mutual Fund Distributor (ARN-148293) | <a href="https://vijorawealth.com" target="_blank">www.vijorawealth.com</a> | Mutual Fund investments are subject to market risks, read all scheme related documents carefully.
       </footer>
 
     </div>
