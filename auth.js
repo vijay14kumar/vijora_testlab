@@ -17,11 +17,10 @@ function getSavedUser() {
   try { return JSON.parse(localStorage.getItem("vw_logged_user")); } catch { return null; }
 }
 
-// ==================== 2. UPDATE UI & CLIENT PROFILE CARD ====================
+// ==================== 2. UPDATE UI (SIDEBAR & CENTER DASHBOARD NAME) ====================
 function updateNavbarUI() {
-  function updateNavbarUI() {
   const user = getSavedUser();
-  const btn = document.getElementById("clientAuthBtn");
+  const btn = document.getElementById("vwLoginTrigger") || document.getElementById("clientAuthBtn");
   const sidebarNameEl = document.getElementById("sidebarClientName");
   const centerBoxEl = document.getElementById("centerClientWelcome");
   const centerTextEl = document.getElementById("centerClientNameText");
@@ -59,18 +58,13 @@ function logoutClient() {
 
 document.addEventListener("DOMContentLoaded", () => {
   updateNavbarUI();
-  const oldBtn = document.getElementById("clientAuthBtn");
-  if (oldBtn) {
-    const newBtn = oldBtn.cloneNode(true);
-    oldBtn.parentNode.replaceChild(newBtn, oldBtn);
-    newBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      if (getSavedUser()) {
-        logoutClient();
-      } else {
-        document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
-        document.getElementById("view-client-auth")?.classList.add("active");
-        document.querySelectorAll("#mainNav a").forEach(a => a.classList.remove("active"));
+
+  // Close popup when clicking outside modal box
+  const overlay = document.getElementById("view-client-auth");
+  if (overlay) {
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) {
+        overlay.classList.remove("active");
       }
     });
   }
@@ -79,7 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
 function switchAuthTab(mode) {
   if (getSavedUser() && mode === "signup") {
     alert("You are already logged in. New registration is not allowed while logged in.");
-    document.querySelector('[data-nav="dashboard"]')?.click();
+    document.getElementById("view-client-auth")?.classList.remove("active");
     return;
   }
   document.getElementById("login-form").style.display = mode === "login" ? "block" : "none";
@@ -274,6 +268,7 @@ async function handleFinalRegistration(e) {
     const firstName = name.split(" ")[0].charAt(0).toUpperCase() + name.split(" ")[0].slice(1).toLowerCase();
     localStorage.setItem("vw_logged_user", JSON.stringify({ uid, email, firstName, fullName: name, pan, mobile: phone }));
     updateNavbarUI();
+    document.getElementById("view-client-auth")?.classList.remove("active");
 
     alert("Registration Successful! Welcome to Vijora Wealth, " + firstName + ".");
     document.querySelector('[data-nav="dashboard"]')?.click();
@@ -309,7 +304,6 @@ async function handleClientLogin(e) {
     let pan = "Verified";
     let mobile = "Registered";
 
-    // Firestore से क्लाइंट का असली PAN और मोबाइल नंबर लाएं
     try {
       const profileRes = await fetch(`${FIRESTORE_BASE}/clients/${uid}?key=${FIREBASE_API_KEY}`, {
         headers: { "Authorization": `Bearer ${idToken}` }
@@ -335,6 +329,7 @@ async function handleClientLogin(e) {
       mobile: mobile
     }));
     updateNavbarUI();
+    document.getElementById("view-client-auth")?.classList.remove("active");
     document.querySelector('[data-nav="dashboard"]')?.click();
   } catch (err) {
     alert("Login Error: " + err.message);
