@@ -69,22 +69,33 @@ function updateNavbarUI() {
     }
   }
 }
-
 function handleHeaderAuthClick(e) {
   if (e) e.stopPropagation();
   const user = getSavedUser();
   if (!user) {
-    if (typeof openVwAuthModal === "function") openVwAuthModal();
+    const modal = document.getElementById("view-client-auth");
+    if (modal) {
+      modal.style.display = "flex";
+      modal.classList.add("active");
+    }
+    if (typeof switchAuthTab === "function") switchAuthTab("login");
     return;
   }
   const menu = document.getElementById("clientDropdownMenu");
-  if (menu) menu.classList.toggle("hidden-form");
+  if (menu) {
+    menu.classList.toggle("hidden-form");
+    menu.style.display = menu.classList.contains("hidden-form") ? "none" : "block";
+  }
 }
 
 function closeClientDropdown() {
   const menu = document.getElementById("clientDropdownMenu");
-  if (menu) menu.classList.add("hidden-form");
+  if (menu) {
+    menu.classList.add("hidden-form");
+    menu.style.display = "none";
+  }
 }
+
 
 function logoutClient() {
   if (confirm("Are you sure you want to logout from Vijora Wealth?")) {
