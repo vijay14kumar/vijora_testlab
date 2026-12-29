@@ -23,15 +23,12 @@ function generateBrandPoster(title, subtitle, rows, filename) {
   canvas.height = 1350;
   const ctx = canvas.getContext("2d");
 
-  // White Background
   ctx.fillStyle = "#FFFFFF";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Royal Navy Header Banner
   ctx.fillStyle = "#1B263B";
   ctx.fillRect(0, 0, canvas.width, 210);
 
-  // Gold Crest Mark
   ctx.fillStyle = "#C5A038";
   ctx.beginPath();
   ctx.moveTo(70, 65);
@@ -47,7 +44,6 @@ function generateBrandPoster(title, subtitle, rows, filename) {
   ctx.closePath();
   ctx.fill();
 
-  // Brand Title & Tagline
   ctx.fillStyle = "#C5A038";
   ctx.font = "bold 40px Arial";
   ctx.fillText("VIJORA WEALTH", 190, 102);
@@ -56,7 +52,6 @@ function generateBrandPoster(title, subtitle, rows, filename) {
   ctx.font = "600 18px Arial";
   ctx.fillText("YOUR WEALTH, OUR COMMITMENT  |  AMFI ARN-148293", 190, 138);
 
-  // Report Heading
   ctx.fillStyle = "#111827";
   ctx.font = "bold 36px Arial";
   ctx.fillText(title, 70, 290);
@@ -65,11 +60,9 @@ function generateBrandPoster(title, subtitle, rows, filename) {
   ctx.font = "22px Arial";
   ctx.fillText(subtitle, 70, 332);
 
-  // Gold Accent Divider
   ctx.fillStyle = "#C5A038";
   ctx.fillRect(70, 360, 940, 4);
 
-  // Data Rows
   let y = 430;
   rows.forEach((row, idx) => {
     ctx.fillStyle = idx % 2 === 0 ? "#FAFAFB" : "#FFFFFF";
@@ -87,7 +80,6 @@ function generateBrandPoster(title, subtitle, rows, filename) {
     y += 82;
   });
 
-  // Footer
   ctx.fillStyle = "#F9F5E8";
   ctx.fillRect(0, 1210, canvas.width, 140);
   ctx.fillStyle = "#8A6D1B";
@@ -108,12 +100,10 @@ function downloadSummaryPoster(reportTitle) {
     reportTitle,
     "Generated on " + new Date().toLocaleDateString("en-IN"),
     [
-      { label: "Total Invested Capital", value: "₹12,50,000" },
-      { label: "Current Portfolio Value", value: "₹16,85,400", highlight: true },
-      { label: "Overall Wealth Gain", value: "+₹4,35,400 (+34.83%)", highlight: true },
-      { label: "Annualized XIRR", value: "18.42% p.a.", highlight: true },
-      { label: "Asset Allocation", value: "70% Equity • 20% Debt • 10% Gold" },
-      { label: "Benchmark Comparison", value: "Outperformed Nifty 500 TRI" }
+      { label: "Advisor", value: "Vijora Wealth (ARN-148293)" },
+      { label: "Investment Options", value: "Mutual Funds, SIF, NFO & NCD", highlight: true },
+      { label: "Execution Platform", value: "BSE StAR MF / NSE MF Invest", highlight: true },
+      { label: "Support", value: "support@vijorawealth.info" }
     ],
     "Vijora-Wealth-Summary.jpg"
   );
@@ -121,7 +111,6 @@ function downloadSummaryPoster(reportTitle) {
 
 // ==================== MAIN APP LOGIC ====================
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. INSTANT VIEW NAVIGATION
   const views = document.querySelectorAll(".page-view");
 
   function switchView(id) {
@@ -132,6 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("#mainNav a").forEach((a) => {
       a.classList.toggle("active", a.dataset.nav === id);
     });
+    document.getElementById("leftSidebar")?.classList.remove("open");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -146,8 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
- // 2. DASHBOARD FILTER & ROW CLICK
-  
+  // 2. DASHBOARD FILTER & ROW CLICK
   document.querySelectorAll(".tab-btn[data-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn[data-filter]").forEach((b) => b.classList.remove("active"));
@@ -243,7 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Period Tabs (1M, 3M, 6M, 1Y, 3Y, 5Y, MAX)
+  // Period Tabs
   document.querySelectorAll("#navPeriodTabs .period-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#navPeriodTabs .period-btn").forEach((b) => b.classList.remove("active"));
@@ -374,7 +363,6 @@ document.addEventListener("DOMContentLoaded", () => {
     openWhatsApp(`Hello Vijora Wealth, I would like to start a SIP / Lumpsum investment in *${name}*.`);
   };
 
-  // Load initial live scheme chart
   loadSchemeDetails("122639");
 
   // 4. SIF & NFO/NCD FILTERS
@@ -480,7 +468,6 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("resSub1Label").textContent = "Initial Corpus";
       document.getElementById("resSub2Label").textContent = "Total Withdrawn";
     } else {
-      // SIP, Retirement & Child Future with Step-Up
       let currentSip = amt;
       for (let y = 1; y <= years; y++) {
         for (let m = 1; m <= 12; m++) {
@@ -538,6 +525,5 @@ document.addEventListener("DOMContentLoaded", () => {
     openWhatsApp(`*VIJORA WEALTH — Financial Plan*\n${title}\nInvested: ${invested}\nProjected Corpus: ${future}\nARN-148293`);
   };
 
-  // Initial Calculation Run
   recalculate();
 });
