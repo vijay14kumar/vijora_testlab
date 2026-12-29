@@ -146,24 +146,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Client Login Demo Toggle
+ // 2. DASHBOARD FILTER & ROW CLICK
   
-  const authBtn = document.getElementById("clientAuthBtn");
-  if (authBtn) {
-    authBtn.addEventListener("click", () => {
-      const loggedIn = authBtn.dataset.logged === "1";
-      if (!loggedIn) {
-        authBtn.textContent = "👤 Rahul Sharma (VW-84920)";
-        authBtn.dataset.logged = "1";
-      } else {
-        authBtn.textContent = "🔒 Client Login";
-        authBtn.dataset.logged = "0";
-      }
-    });
-  }
-
-
-  // 2. DASHBOARD FILTER & ROW CLICK
   document.querySelectorAll(".tab-btn[data-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn[data-filter]").forEach((b) => b.classList.remove("active"));
