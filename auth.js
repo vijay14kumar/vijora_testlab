@@ -561,6 +561,7 @@ async function handleClientLogin(e) {
 
     localStorage.setItem("vw_logged_user", JSON.stringify({
       uid: uid,
+      idToken: idToken,
       email: email,
       firstName: firstName,
       fullName: fullName,
