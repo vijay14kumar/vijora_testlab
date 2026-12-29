@@ -631,3 +631,80 @@ body {
   font-weight: 600;
   cursor: pointer;
 }
+/* ==================== DROPDOWN MENU & PROFILE AVATAR FIX ==================== */
+.hidden-form {
+  display: none !important;
+}
+
+.client-menu-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.client-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 195px;
+  background-color: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-top: 3px solid #C89B3C;
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(11, 31, 58, 0.18);
+  padding: 6px 0;
+  z-index: 1000;
+}
+
+.dropdown-item {
+  width: 100%;
+  background: transparent !important;
+  border: none !important;
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background-color: #FBF8F1 !important;
+  color: #0B1F3A;
+}
+
+.dropdown-item.logout-item {
+  color: #B91C1C;
+}
+
+.dropdown-item.logout-item:hover {
+  background-color: #FEF2F2 !important;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background-color: #F1F5F9;
+  margin: 4px 0;
+}
+
+.profile-avatar-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid #C89B3C;
+  background: #FBF8F1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+}
+
+.profile-avatar-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
