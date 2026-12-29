@@ -147,6 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Client Login Demo Toggle
+  
   const authBtn = document.getElementById("clientAuthBtn");
   if (authBtn) {
     authBtn.addEventListener("click", () => {
@@ -160,6 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
 
   // 2. DASHBOARD FILTER & ROW CLICK
   document.querySelectorAll(".tab-btn[data-filter]").forEach((btn) => {
