@@ -19,28 +19,31 @@ function getSavedUser() {
 
 // ==================== 2. UPDATE UI & CLIENT PROFILE CARD ====================
 function updateNavbarUI() {
+  function updateNavbarUI() {
   const user = getSavedUser();
   const btn = document.getElementById("clientAuthBtn");
-  const welcomeHeading = document.querySelector("#view-dashboard .welcome-title h2");
-  const profileCard = document.getElementById("clientProfileCard");
+  const sidebarNameEl = document.getElementById("sidebarClientName");
+  const centerBoxEl = document.getElementById("centerClientWelcome");
+  const centerTextEl = document.getElementById("centerClientNameText");
 
-  if (user && user.firstName) {
-    if (btn) btn.textContent = "👤 " + user.firstName;
-    if (welcomeHeading) welcomeHeading.textContent = "Welcome back, " + user.firstName;
+  if (user && (user.fullName || user.firstName)) {
+    const displayName = (user.fullName || user.firstName).toUpperCase();
 
-    if (profileCard) {
-      profileCard.style.display = "flex";
-      const initials = (user.fullName || user.firstName).split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase();
-      document.getElementById("profAvatar").textContent = initials || "VW";
-      document.getElementById("profFullName").textContent = user.fullName || user.firstName;
-      document.getElementById("profPanNumber").textContent = user.pan || "Verified";
-      document.getElementById("profMobile").textContent = user.mobile || "Registered";
-      document.getElementById("profEmail").textContent = user.email || "";
+    if (btn) btn.textContent = "🚪 Logout";
+
+    if (sidebarNameEl) {
+      sidebarNameEl.textContent = "👤 " + displayName;
+      sidebarNameEl.style.display = "inline-block";
+    }
+
+    if (centerBoxEl && centerTextEl) {
+      centerTextEl.textContent = displayName;
+      centerBoxEl.style.display = "block";
     }
   } else {
     if (btn) btn.textContent = "🔒 Client Login";
-    if (welcomeHeading) welcomeHeading.textContent = "Welcome back, Investor";
-    if (profileCard) profileCard.style.display = "none";
+    if (sidebarNameEl) sidebarNameEl.style.display = "none";
+    if (centerBoxEl) centerBoxEl.style.display = "none";
   }
 }
 
