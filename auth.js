@@ -234,10 +234,6 @@ function fillProfileFields(user) {
   }
 }
 
-function closeProfileModal() {
-  document.getElementById("view-client-profile")?.classList.remove("active");
-}
-
 function previewClientPhoto(e) {
   const file = e.target.files[0];
   if (!file) return;
