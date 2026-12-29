@@ -234,11 +234,7 @@
             <button type="button" class="mobile-menu-btn" onclick="document.getElementById('leftSidebar').classList.toggle('open')">☰</button>
             <span class="crumb-muted">Dashboard</span> <span class="crumb-sep">/</span> <strong id="topPageCrumb">Overview</strong>
           </div>
-          <div class="top-search-box">
-            <span class="search-ico">🔍</span>
-            <input type="text" id="globalHeaderSearch" placeholder="Search mutual fund schemes, NAV..." onkeydown="if(event.key==='Enter'){ document.querySelector('[data-nav=\'mutual-funds\']').click(); const inp=document.getElementById('mfSearchInput'); if(inp){ inp.value=this.value; inp.dispatchEvent(new Event('input')); } }" />
-          </div>
-        </div>
+      </div>
 
                 <div class="header-right-actions">
           <!-- Client Login Button + Dropdown Menu -->
