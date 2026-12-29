@@ -728,6 +728,73 @@
         </div>
       </section>
 
+<!-- ==================== ADVISOR ADMIN PANEL VIEW ==================== -->
+<section id="view-advisor-admin" class="page-view">
+  <div class="section-head-row flex-between">
+    <div>
+      <h2>👑 Advisor Admin — Client Directory</h2>
+      <p>Manage registered investors, view PAN/KYC details & send birthday/anniversary wishes</p>
+    </div>
+    <button type="button" class="btn-navy-solid" onclick="loadAllClientsForAdmin()">🔄 Refresh List</button>
+  </div>
+
+  <!-- KPI SUMMARY CARDS -->
+  <div class="three-cards-grid">
+    <div class="service-box-card">
+      <div class="gold-line-icon">👥</div>
+      <h3 id="adminTotalClients">0</h3>
+      <p>Total Registered Clients</p>
+    </div>
+    <div class="service-box-card">
+      <div class="gold-line-icon">🪪</div>
+      <h3 id="adminVerifiedPan">0</h3>
+      <p>PAN Verified Accounts</p>
+    </div>
+    <div class="service-box-card">
+      <div class="gold-line-icon">🎂</div>
+      <h3 id="adminSpecialDates">0</h3>
+      <p>Clients with DOB / Anniversary</p>
+    </div>
+  </div>
+
+  <!-- SEARCH & CLIENTS TABLE -->
+  <div class="panel-card">
+    <div class="panel-header flex-between">
+      <span class="panel-title">Registered Investors List</span>
+      <input
+        type="text"
+        id="adminClientSearch"
+        placeholder="Search by Name, PAN, Mobile or Email..."
+        oninput="filterAdminClientsTable()"
+        style="padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 12.5px; width: 260px;"
+      />
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-clients-table">
+        <thead>
+          <tr>
+            <th>Client Name</th>
+            <th>PAN Number</th>
+            <th>Contact & Email</th>
+            <th>Date of Birth</th>
+            <th>Anniversary</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adminClientsTbody">
+          <tr>
+            <td colspan="6" style="text-align:center; padding:24px; color:#6B7280;">
+              Click "Advisor Admin" or "Refresh List" to load clients.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+       
       <!-- SINGLE-LINE CLEAN COMPANY DETAILS FOOTER -->
       <footer class="single-line-footer">
         Vijora Wealth | AMFI Registered Mutual Fund Distributor (ARN-148293) | <a href="https://vijorawealth.com" target="_blank">www.vijorawealth.com</a> | Mutual Fund investments are subject to market risks, read all scheme related documents carefully.
