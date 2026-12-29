@@ -25,8 +25,7 @@ function getSavedUser() {
 function updateNavbarUI() {
   const user = getSavedUser();
   const btn = document.getElementById("vwLoginTrigger") || document.getElementById("clientAuthBtn");
-  const sidebarNameEl = document.getElementById("sidebarClientName");
-  const centerBoxEl = document.getElementById("centerClientWelcome");
+    const centerBoxEl = document.getElementById("centerClientWelcome");
   const centerTextEl = document.getElementById("centerClientNameText");
   const headerImg = document.getElementById("headerProfileImg");
   const headerFallback = document.getElementById("headerProfileFallback");
@@ -37,11 +36,7 @@ function updateNavbarUI() {
 
     if (btn) btn.textContent = "👤 " + displayName + " ▾";
 
-    if (sidebarNameEl) {
-      sidebarNameEl.textContent = "👤 " + displayName;
-      sidebarNameEl.style.display = "inline-block";
-    }
-
+   
     if (centerBoxEl && centerTextEl) {
       centerTextEl.textContent = displayName;
       centerBoxEl.style.display = "block";
@@ -68,7 +63,6 @@ function updateNavbarUI() {
     }
   } else {
     if (btn) btn.textContent = "🔒 Client Login";
-    if (sidebarNameEl) sidebarNameEl.style.display = "none";
     if (centerBoxEl) centerBoxEl.style.display = "none";
     if (adminLink) {
       adminLink.classList.add("hidden-form");
