@@ -154,20 +154,34 @@ function switchAuthTab(mode) {
 }
 
 // ==================== 3. MY PROFILE MODAL (LOADS EXISTING DATA OR ASKS TO FILL) ====================
-async function openProfileModal() {
+// ==================== 3. MY PROFILE MODAL (FIXED) ====================
+async function openProfileModal(e) {
+  if (e) e.stopPropagation();
+  closeClientDropdown(); // पहले ड्रॉपडाउन मेनू बंद करें
+
   const user = getSavedUser();
   if (!user) {
-    if (typeof openVwAuthModal === "function") openVwAuthModal();
+    const authModal = document.getElementById("view-client-auth");
+    if (authModal) {
+      authModal.style.display = "flex";
+      authModal.classList.add("active");
+    }
     return;
   }
 
-  // मोडल खोलें और पहले से मौजूद डेटा दिखाएं
+  // प्रोफ़ाइल पॉपअप को ज़बरदस्ती खोलें
   const modal = document.getElementById("view-client-profile");
-  if (modal) modal.classList.add("active");
+  if (modal) {
+    modal.style.display = "flex";
+    modal.classList.add("active");
+  } else {
+    alert("Profile modal HTML (view-client-profile) index.html में नहीं मिला!");
+    return;
+  }
 
   fillProfileFields(user);
 
-  // यदि uid मौजूद है, तो Firestore से ताज़ा डेटा भी चेक करके भर दें
+  // डेटाबेस (Firestore) से ताज़ा जानकारी लाएं
   if (user.uid) {
     try {
       const res = await fetch(`${FIRESTORE_BASE}/clients/${user.uid}?key=${FIREBASE_API_KEY}`);
@@ -188,6 +202,15 @@ async function openProfileModal() {
     } catch (_) {}
   }
 }
+
+function closeProfileModal() {
+  const modal = document.getElementById("view-client-profile");
+  if (modal) {
+    modal.classList.remove("active");
+    modal.style.display = "none";
+  }
+}
+
 
 function fillProfileFields(user) {
   pendingProfilePhotoBase64 = user.photoUrl || null;
