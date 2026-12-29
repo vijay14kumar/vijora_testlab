@@ -234,7 +234,7 @@
         </div>
 
         <div class="header-right-actions">
-          <button type="button" class="btn-client-login-dark" id="clientAuthBtn">🔒 Client Login</button>
+          <button type="button" class="btn-client-login-dark" id="clientAuthBtn" onclick="if(localStorage.getItem('vw_logged_user')){ logoutClient(); } else { switchAuthTab('login'); document.getElementById('view-client-auth').classList.add('active'); }">🔒 Client Login</button>
           <button type="button" class="icon-circle-btn" title="Notifications" onclick="openWhatsApp('Hello Vijora Wealth, please share latest NFO & market updates.')">🔔</button>
           <button type="button" class="icon-circle-btn" title="Investor Profile" onclick="document.getElementById('clientAuthBtn').click()">👤</button>
         </div>
