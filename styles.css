@@ -102,7 +102,7 @@ body {
 }
 
 .sidebar-client-pill {
-  display: none;
+  display: none !important;
   margin-top: 10px;
   background: rgba(200, 155, 60, 0.16);
   border: 1px solid #C89B3C;
