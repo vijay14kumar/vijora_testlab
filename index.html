@@ -736,6 +736,73 @@
     </div>
   </div>
 
+<!-- ==================== CLIENT MY PROFILE MODAL ==================== -->
+<div id="view-client-profile" class="auth-modal-overlay">
+  <div class="auth-card">
+    <div class="auth-modal-top">
+      <div class="modal-brand">
+        <span class="monogram-w">W</span>
+        <div>
+          <strong>VIJORA WEALTH</strong>
+          <small>CLIENT PROFILE & KYC DETAILS</small>
+        </div>
+      </div>
+      <button type="button" class="modal-close-btn" onclick="closeProfileModal()">✕</button>
+    </div>
+
+    <div class="auth-form">
+      <h2>My Profile</h2>
+      <p class="auth-subtitle">Update your profile photo, Date of Birth & Marriage Anniversary</p>
+
+      <form onsubmit="saveClientProfile(event)">
+        <div class="profile-photo-section">
+          <div class="photo-preview-circle">
+            <img id="modalPhotoPreview" class="hidden-form" src="" alt="Profile Photo" />
+            <span id="modalPhotoInitials">VW</span>
+          </div>
+          <div>
+            <label for="profPhotoInput" class="btn-gold" style="display:inline-block; cursor:pointer;">📷 Upload Photo</label>
+            <input type="file" id="profPhotoInput" accept="image/*" class="hidden-form" onchange="previewClientPhoto(event)" />
+            <span class="photo-hint">JPG or PNG (Square photo works best)</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Full Name (As per PAN)</label>
+          <input type="text" id="profEditName" class="readonly-field" readonly />
+        </div>
+
+        <div class="form-row-dual">
+          <div class="form-group">
+            <label>PAN Number</label>
+            <input type="text" id="profEditPan" class="readonly-field upper-input" readonly />
+          </div>
+          <div class="form-group">
+            <label>Mobile Number</label>
+            <input type="tel" id="profEditMobile" placeholder="10-digit mobile" />
+          </div>
+        </div>
+
+        <div class="form-row-dual">
+          <div class="form-group">
+            <label>Date of Birth (DOB)</label>
+            <input type="date" id="profEditDob" />
+          </div>
+          <div class="form-group">
+            <label>Marriage Anniversary</label>
+            <input type="date" id="profEditAnniversary" />
+          </div>
+        </div>
+
+        <button type="submit" id="btn-save-profile" class="btn-navy full-btn" style="margin-top:6px;">
+          Save Profile Details ✓
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+   
   <script src="script.js"></script>
   <script src="auth.js"></script>
 </body>
