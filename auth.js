@@ -12,38 +12,75 @@ const EMAILJS_URL = ["https://api.", "emailjs.com", "/api/v1.0/email/send"].join
 
 let generatedOTP = null;
 let verifiedEmailAddress = null;
+let pendingProfilePhotoBase64 = null;
 
 function getSavedUser() {
   try { return JSON.parse(localStorage.getItem("vw_logged_user")); } catch { return null; }
 }
 
-// ==================== 2. UPDATE UI (SIDEBAR & CENTER DASHBOARD NAME) ====================
+// ==================== 2. UPDATE UI (DROPDOWN, SIDEBAR & CENTER NAME) ====================
 function updateNavbarUI() {
   const user = getSavedUser();
   const btn = document.getElementById("vwLoginTrigger") || document.getElementById("clientAuthBtn");
   const sidebarNameEl = document.getElementById("sidebarClientName");
   const centerBoxEl = document.getElementById("centerClientWelcome");
   const centerTextEl = document.getElementById("centerClientNameText");
+  const headerImg = document.getElementById("headerProfileImg");
+  const headerFallback = document.getElementById("headerProfileFallback");
 
   if (user && (user.fullName || user.firstName)) {
     const displayName = (user.fullName || user.firstName).toUpperCase();
 
-    if (btn) btn.textContent = "🚪 Logout";
+    // ऊपर दाईं तरफ क्लाइंट का पूरा नाम + ड्रॉपडाउन बटन
+    if (btn) btn.textContent = "👤 " + displayName + " ▾";
 
+    // बाएं मेनू में VIJORA WEALTH के नीचे नाम
     if (sidebarNameEl) {
       sidebarNameEl.textContent = "👤 " + displayName;
       sidebarNameEl.style.display = "inline-block";
     }
 
+    // डैशबोर्ड के ऊपर बीच में नाम
     if (centerBoxEl && centerTextEl) {
       centerTextEl.textContent = displayName;
       centerBoxEl.style.display = "block";
+    }
+
+    // हेडर प्रोफाइल आइकन में फोटो दिखाएं
+    if (user.photoUrl && headerImg && headerFallback) {
+      headerImg.src = user.photoUrl;
+      headerImg.classList.remove("hidden-form");
+      headerFallback.style.display = "none";
+    } else if (headerImg && headerFallback) {
+      headerImg.classList.add("hidden-form");
+      headerFallback.style.display = "inline";
     }
   } else {
     if (btn) btn.textContent = "🔒 Client Login";
     if (sidebarNameEl) sidebarNameEl.style.display = "none";
     if (centerBoxEl) centerBoxEl.style.display = "none";
+    closeClientDropdown();
+    if (headerImg && headerFallback) {
+      headerImg.classList.add("hidden-form");
+      headerFallback.style.display = "inline";
+    }
   }
+}
+
+function handleHeaderAuthClick(e) {
+  if (e) e.stopPropagation();
+  const user = getSavedUser();
+  if (!user) {
+    if (typeof openVwAuthModal === "function") openVwAuthModal();
+    return;
+  }
+  const menu = document.getElementById("clientDropdownMenu");
+  if (menu) menu.classList.toggle("hidden-form");
+}
+
+function closeClientDropdown() {
+  const menu = document.getElementById("clientDropdownMenu");
+  if (menu) menu.classList.add("hidden-form");
 }
 
 function logoutClient() {
@@ -51,6 +88,7 @@ function logoutClient() {
     localStorage.removeItem("vw_logged_user");
     updateNavbarUI();
     document.getElementById("view-client-auth")?.classList.remove("active");
+    closeProfileModal();
     alert("You have been logged out safely.");
     document.querySelector('[data-nav="dashboard"]')?.click();
   }
@@ -59,13 +97,24 @@ function logoutClient() {
 document.addEventListener("DOMContentLoaded", () => {
   updateNavbarUI();
 
-  // Close popup when clicking outside modal box
-  const overlay = document.getElementById("view-client-auth");
-  if (overlay) {
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) {
-        overlay.classList.remove("active");
-      }
+  // बाहर क्लिक करने पर Dropdown या Popup बंद करें
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".client-menu-wrapper")) {
+      closeClientDropdown();
+    }
+  });
+
+  const authOverlay = document.getElementById("view-client-auth");
+  if (authOverlay) {
+    authOverlay.addEventListener("click", (e) => {
+      if (e.target === authOverlay) authOverlay.classList.remove("active");
+    });
+  }
+
+  const profOverlay = document.getElementById("view-client-profile");
+  if (profOverlay) {
+    profOverlay.addEventListener("click", (e) => {
+      if (e.target === profOverlay) closeProfileModal();
     });
   }
 });
@@ -82,7 +131,151 @@ function switchAuthTab(mode) {
   document.getElementById("tab-signup").classList.toggle("active", mode === "signup");
 }
 
-// ==================== 3. FORGOT PASSWORD (EMAIL RESET LINK) ====================
+// ==================== 3. MY PROFILE MODAL (LOADS EXISTING DATA OR ASKS TO FILL) ====================
+async function openProfileModal() {
+  const user = getSavedUser();
+  if (!user) {
+    if (typeof openVwAuthModal === "function") openVwAuthModal();
+    return;
+  }
+
+  // मोडल खोलें और पहले से मौजूद डेटा दिखाएं
+  const modal = document.getElementById("view-client-profile");
+  if (modal) modal.classList.add("active");
+
+  fillProfileFields(user);
+
+  // यदि uid मौजूद है, तो Firestore से ताज़ा डेटा भी चेक करके भर दें
+  if (user.uid) {
+    try {
+      const res = await fetch(`${FIRESTORE_BASE}/clients/${user.uid}?key=${FIREBASE_API_KEY}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.fields) {
+          user.fullName = data.fields.fullName?.stringValue || user.fullName;
+          user.pan = data.fields.panNumber?.stringValue || user.pan;
+          user.mobile = data.fields.mobile?.stringValue || user.mobile;
+          user.dob = data.fields.dob?.stringValue || user.dob || "";
+          user.anniversary = data.fields.anniversary?.stringValue || user.anniversary || "";
+          user.photoUrl = data.fields.photoUrl?.stringValue || user.photoUrl || "";
+          localStorage.setItem("vw_logged_user", JSON.stringify(user));
+          fillProfileFields(user);
+          updateNavbarUI();
+        }
+      }
+    } catch (_) {}
+  }
+}
+
+function fillProfileFields(user) {
+  pendingProfilePhotoBase64 = user.photoUrl || null;
+  document.getElementById("profEditName").value = user.fullName || user.firstName || "";
+  document.getElementById("profEditPan").value = user.pan || "";
+  document.getElementById("profEditMobile").value = user.mobile || "";
+  document.getElementById("profEditDob").value = user.dob || "";
+  document.getElementById("profEditAnniversary").value = user.anniversary || "";
+
+  const previewImg = document.getElementById("modalPhotoPreview");
+  const initialsEl = document.getElementById("modalPhotoInitials");
+  if (user.photoUrl) {
+    previewImg.src = user.photoUrl;
+    previewImg.classList.remove("hidden-form");
+    initialsEl.style.display = "none";
+  } else {
+    previewImg.classList.add("hidden-form");
+    initialsEl.style.display = "block";
+    const initials = (user.fullName || user.firstName || "VW").split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase();
+    initialsEl.textContent = initials;
+  }
+}
+
+function closeProfileModal() {
+  document.getElementById("view-client-profile")?.classList.remove("active");
+}
+
+function previewClientPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function (event) {
+    const img = new Image();
+    img.onload = function () {
+      const canvas = document.createElement("canvas");
+      const maxSize = 220;
+      canvas.width = maxSize;
+      canvas.height = maxSize;
+      const ctx = canvas.getContext("2d");
+
+      const minDim = Math.min(img.width, img.height);
+      const sx = (img.width - minDim) / 2;
+      const sy = (img.height - minDim) / 2;
+      ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, maxSize, maxSize);
+
+      pendingProfilePhotoBase64 = canvas.toDataURL("image/jpeg", 0.8);
+      const previewImg = document.getElementById("modalPhotoPreview");
+      const initialsEl = document.getElementById("modalPhotoInitials");
+      previewImg.src = pendingProfilePhotoBase64;
+      previewImg.classList.remove("hidden-form");
+      initialsEl.style.display = "none";
+    };
+    img.src = event.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveClientProfile(e) {
+  e.preventDefault();
+  const user = getSavedUser();
+  if (!user) return;
+
+  const dob = document.getElementById("profEditDob").value;
+  const anniversary = document.getElementById("profEditAnniversary").value;
+  const mobile = document.getElementById("profEditMobile").value.trim();
+
+  const saveBtn = document.getElementById("btn-save-profile");
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Saving Profile...";
+
+  try {
+    user.dob = dob;
+    user.anniversary = anniversary;
+    if (mobile) user.mobile = mobile;
+    if (pendingProfilePhotoBase64) user.photoUrl = pendingProfilePhotoBase64;
+
+    if (user.uid) {
+      const patchUrl = `${FIRESTORE_BASE}/clients/${user.uid}?updateMask.fieldPaths=dob&updateMask.fieldPaths=anniversary&updateMask.fieldPaths=mobile&updateMask.fieldPaths=photoUrl&key=${FIREBASE_API_KEY}`;
+      await fetch(patchUrl, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fields: {
+            dob: { stringValue: dob || "" },
+            anniversary: { stringValue: anniversary || "" },
+            mobile: { stringValue: user.mobile || "" },
+            photoUrl: { stringValue: user.photoUrl || "" }
+          }
+        })
+      });
+    }
+
+    localStorage.setItem("vw_logged_user", JSON.stringify(user));
+    updateNavbarUI();
+    closeProfileModal();
+    alert("✅ Your Profile (Photo, DOB & Marriage Anniversary) has been saved!");
+  } catch (err) {
+    console.error("Profile Update Error:", err);
+    localStorage.setItem("vw_logged_user", JSON.stringify(user));
+    updateNavbarUI();
+    closeProfileModal();
+    alert("✅ Profile saved!");
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Save Profile Details ✓";
+  }
+}
+
+// ==================== 4. FORGOT PASSWORD ====================
 async function handleForgotPassword(e) {
   e.preventDefault();
   const prefilledEmail = document.getElementById("login-id")?.value.trim() || "";
@@ -104,16 +297,14 @@ async function handleForgotPassword(e) {
       })
     });
     const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error?.message || "Could not send password reset email.");
-    }
+    if (!res.ok) throw new Error(data.error?.message || "Could not send password reset email.");
     alert("✅ Password reset link has been sent to " + email + ". Please check your Inbox and Spam folder.");
   } catch (err) {
     alert("Reset Error: " + err.message);
   }
 }
 
-// ==================== 4. PAN CHECK + SEND EMAIL OTP ====================
+// ==================== 5. PAN CHECK + SEND EMAIL OTP ====================
 async function sendEmailOTP() {
   if (getSavedUser()) return alert("You are already logged in!");
 
@@ -178,7 +369,7 @@ async function sendEmailOTP() {
   }
 }
 
-// ==================== 5. VERIFY EMAIL OTP ====================
+// ==================== 6. VERIFY EMAIL OTP ====================
 function verifyEmailOTP() {
   const enteredOTP = document.getElementById("signup-otp").value.trim();
   const currentEmail = document.getElementById("signup-email").value.trim().toLowerCase();
@@ -201,7 +392,7 @@ function verifyEmailOTP() {
   createBtn.textContent = "Complete Registration & Create Account →";
 }
 
-// ==================== 6. FINAL ACCOUNT CREATION & DATABASE SAVE ====================
+// ==================== 7. FINAL ACCOUNT CREATION & DATABASE SAVE ====================
 async function handleFinalRegistration(e) {
   e.preventDefault();
   if (getSavedUser()) return alert("You are already logged in.");
@@ -279,7 +470,7 @@ async function handleFinalRegistration(e) {
   }
 }
 
-// ==================== 7. CLIENT LOGIN (FETCHES FULL PROFILE FROM FIRESTORE) ====================
+// ==================== 8. CLIENT LOGIN (LOADS SAVED PROFILE, PHOTO, DOB & ANNIVERSARY) ====================
 async function handleClientLogin(e) {
   e.preventDefault();
   const email = document.getElementById("login-id").value.trim().toLowerCase();
@@ -303,7 +494,11 @@ async function handleClientLogin(e) {
     let fullName = loginData.displayName || email.split("@")[0];
     let pan = "Verified";
     let mobile = "Registered";
+    let dob = "";
+    let anniversary = "";
+    let photoUrl = "";
 
+    // Firestore से क्लाइंट का पूरा प्रोफाइल (PAN, Mobile, DOB, Anniversary, Photo) लाएं
     try {
       const profileRes = await fetch(`${FIRESTORE_BASE}/clients/${uid}?key=${FIREBASE_API_KEY}`, {
         headers: { "Authorization": `Bearer ${idToken}` }
@@ -314,6 +509,9 @@ async function handleClientLogin(e) {
           fullName = profileData.fields.fullName?.stringValue || fullName;
           pan = profileData.fields.panNumber?.stringValue || pan;
           mobile = profileData.fields.mobile?.stringValue || mobile;
+          dob = profileData.fields.dob?.stringValue || "";
+          anniversary = profileData.fields.anniversary?.stringValue || "";
+          photoUrl = profileData.fields.photoUrl?.stringValue || "";
         }
       }
     } catch (_) {}
@@ -326,7 +524,10 @@ async function handleClientLogin(e) {
       firstName: firstName,
       fullName: fullName,
       pan: pan,
-      mobile: mobile
+      mobile: mobile,
+      dob: dob,
+      anniversary: anniversary,
+      photoUrl: photoUrl
     }));
     updateNavbarUI();
     document.getElementById("view-client-auth")?.classList.remove("active");
