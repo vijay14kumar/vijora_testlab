@@ -708,3 +708,83 @@ body {
   height: 100%;
   object-fit: cover;
 }
+
+/* ==================== POPUP MODALS, DROPDOWN & PROFILE FIX ==================== */
+.hidden-form { display: none !important; }
+.w-monogram-fallback { display: none; }
+.upper-input { text-transform: uppercase; }
+.otp-status-text { display: block; margin-top: 5px; font-weight: 600; }
+.disabled-btn { opacity: 0.55; cursor: not-allowed; }
+.forgot-row { display: flex; justify-content: space-between; align-items: center; }
+.forgot-link { font-size: 11.5px; color: #8A6D1B; text-decoration: none; font-weight: 600; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.mt-26 { margin-top: 26px; }
+.auto-top { margin-top: auto; }
+
+/* Client Name Banners */
+.sidebar-client-pill {
+  display: none; margin-top: 10px; background: rgba(200, 155, 60, 0.16);
+  border: 1px solid #C89B3C; color: #C89B3C; padding: 4px 12px;
+  border-radius: 999px; font-size: 11.5px; font-weight: 700;
+}
+.center-client-banner {
+  display: none; text-align: center; background: #FBF8F1;
+  border: 1px solid #EADDC4; padding: 10px 18px; border-radius: 8px; margin-bottom: 16px;
+}
+
+/* Client Name Dropdown Menu */
+.client-menu-wrapper { position: relative; display: inline-block; }
+.client-dropdown-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; width: 195px;
+  background: #FFFFFF; border: 1px solid #E5E7EB; border-top: 3px solid #C89B3C;
+  border-radius: 8px; box-shadow: 0 12px 28px rgba(11, 31, 58, 0.18); padding: 6px 0; z-index: 1000;
+}
+.dropdown-item {
+  width: 100%; background: transparent !important; border: none !important; padding: 10px 16px;
+  text-align: left; font-size: 13px; font-weight: 600; color: #111827;
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+}
+.dropdown-item:hover { background-color: #FBF8F1 !important; }
+.dropdown-item.logout-item { color: #B91C1C; }
+.dropdown-divider { height: 1px; background-color: #F1F5F9; margin: 4px 0; }
+
+/* Profile Avatar Button */
+.profile-avatar-btn {
+  width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid #C89B3C;
+  background: #FBF8F1; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; padding: 0; cursor: pointer;
+}
+.profile-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Popup Login & Profile Modals */
+.auth-modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(11, 31, 58, 0.65);
+  backdrop-filter: blur(3px); z-index: 9999; align-items: center; justify-content: center; padding: 16px;
+}
+.auth-modal-overlay.active { display: flex; }
+#view-client-auth .auth-card, #view-client-profile .auth-card {
+  width: 100%; max-width: 440px; background: #FFFFFF; border: 1px solid #E5E7EB;
+  border-top: 4px solid #C89B3C; border-radius: 12px; padding: 24px 26px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28); max-height: 92vh; overflow-y: auto;
+}
+.auth-modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.modal-brand { display: flex; align-items: center; gap: 10px; background: #0B1F3A; padding: 6px 12px; border-radius: 6px; color: #FFF; }
+.monogram-w { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #C89B3C; }
+.modal-brand strong { display: block; font-size: 12px; color: #C89B3C; }
+.modal-brand small { display: block; font-size: 7px; color: #CBD5E1; }
+.modal-close-btn { background: #F3F4F6; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+.auth-tabs { display: flex; border-bottom: 1px solid #E5E7EB; margin-bottom: 18px; gap: 8px; }
+.auth-tab { flex: 1; background: transparent; border: none; border-bottom: 2.5px solid transparent; padding: 9px 6px; font-size: 13px; font-weight: 600; color: #6B7280; cursor: pointer; }
+.auth-tab.active { color: #111827; border-bottom-color: #C89B3C; }
+.auth-form h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.auth-subtitle { font-size: 12px; color: #6B7280; margin-bottom: 16px; }
+.form-group { margin-bottom: 13px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+.form-group input { width: 100%; padding: 9px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 13px; }
+.form-row-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.inline-action-row { display: flex; gap: 8px; }
+.password-input-wrap { position: relative; display: flex; align-items: center; }
+.toggle-pass-btn { position: absolute; right: 8px; background: #F3F4F6; border: 1px solid #D1D5DB; border-radius: 4px; padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.btn-navy { background: #0B1F3A; color: #FFF; border: none; border-radius: 6px; padding: 10px 16px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.btn-gold { background: #C89B3C; color: #111827; border: none; border-radius: 6px; padding: 9px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.auth-footer-note { text-align: center; font-size: 11px; color: #6B7280; margin-top: 14px; }
