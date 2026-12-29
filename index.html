@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VIJORA WEALTH — Wealth & Market Intelligence | ARN-148293</title>
-  <!-- Premium Fonts to match the exact image typography -->
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
@@ -12,8 +11,7 @@
 </head>
 <body>
 
-  <!-- CLIENT LOGIN & OTP SIGN UP POPUP MODAL (Opens only on click) -->
-    <!-- POPUP MODAL FIX (Paste right above id="view-client-auth") -->
+  <!-- POPUP MODAL STYLING -->
   <style>
     #view-client-auth.auth-modal-overlay {
       display: none !important;
@@ -77,6 +75,7 @@
     #view-client-auth .auth-footer-note { text-align: center; font-size: 11px; color: #6B7280; margin-top: 14px; }
   </style>
 
+  <!-- CLIENT LOGIN & OTP SIGN UP POPUP MODAL (Opens only on click) -->
   <div id="view-client-auth" class="auth-modal-overlay">
     <div class="auth-card">
       <div class="auth-modal-top">
@@ -173,22 +172,23 @@
     </div>
   </div>
 
-  <!-- MAIN APP LAYOUT (Matches Image Structure) -->
+  <!-- MAIN APP LAYOUT -->
   <div class="portal-layout">
     
     <!-- LEFT ROYAL NAVY SIDEBAR -->
     <aside class="left-sidebar" id="leftSidebar">
       <div class="sidebar-top">
-        <!-- Brand Header (Exact Monogram W + VIJORA WEALTH) -->
+        <!-- Brand Header + Client Name Directly Below -->
         <a href="#" class="brand-centered" data-nav="dashboard">
           <img src="logo.png" alt="Vijora Wealth" class="sidebar-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
           <div class="w-monogram-fallback" style="display:none;">W</div>
           <h1>VIJORA WEALTH</h1>
           <span>YOUR WEALTH, OUR COMMITMENT</span>
-          <div id="sidebarClientName" style="display:none; margin-top:10px; background:rgba(200, 155, 60, 0.15); border:1px solid #C89B3C; color:#C89B3C; padding:4px 12px; border-radius:999px; font-size:11.5px; font-weight:700; letter-spacing:0.5px;"></div>
+          <!-- CLIENT NAME APPEARS HERE AFTER LOGIN -->
+          <div id="sidebarClientName" style="display:none; margin-top:10px; background:rgba(200, 155, 60, 0.16); border:1px solid #C89B3C; color:#C89B3C; padding:4px 12px; border-radius:999px; font-size:11.5px; font-weight:700; letter-spacing:0.5px;"></div>
         </a>
 
-        <!-- Navigation Menu (Exact 6 items from image) -->
+        <!-- Navigation Menu -->
         <nav class="sidebar-nav" id="mainNav">
           <a href="#" class="active" data-nav="dashboard">
             <span class="nav-ico">⊞</span> Dashboard
@@ -211,7 +211,7 @@
         </nav>
       </div>
 
-      <!-- Bottom ARN Badge in Sidebar (Matches Image) -->
+      <!-- Bottom ARN Badge in Sidebar -->
       <div class="sidebar-bottom-arn">
         ARN-148293 | AMFI Registered<br />Mutual Fund Distributor
       </div>
@@ -220,7 +220,7 @@
     <!-- RIGHT WORKSPACE AREA -->
     <div class="workspace-main">
       
-      <!-- TOP BAR (Breadcrumb + Search Box on Left, Client Login + Icons on Right) -->
+      <!-- TOP BAR -->
       <header class="top-header">
         <div class="header-left-stack">
           <div class="breadcrumb-row">
@@ -234,41 +234,25 @@
         </div>
 
         <div class="header-right-actions">
-          <button type="button" class="btn-client-login-dark" id="clientAuthBtn">Client Login</button>
+          <button type="button" class="btn-client-login-dark" id="clientAuthBtn">🔒 Client Login</button>
           <button type="button" class="icon-circle-btn" title="Notifications" onclick="openWhatsApp('Hello Vijora Wealth, please share latest NFO & market updates.')">🔔</button>
           <button type="button" class="icon-circle-btn" title="Investor Profile" onclick="document.getElementById('clientAuthBtn').click()">👤</button>
         </div>
       </header>
 
-      <!-- ==================== 1. DASHBOARD VIEW (EXACT IMAGE MATCH) ==================== -->
+      <!-- ==================== 1. DASHBOARD VIEW ==================== -->
       <main id="view-dashboard" class="page-view active">
         <div class="content-wrap">
 
-          <!-- Logged-In Client Profile Card (Shows only after login) -->
-          <div id="clientProfileCard" class="client-profile-banner" style="display:none;">
-            <div class="profile-info-left">
-              <div class="profile-avatar" id="profAvatar">VW</div>
-              <div>
-                <div class="profile-name-row">
-                  <strong id="profFullName">Investor Name</strong>
-                  <span class="badge-green">✓ KYC & Email Verified</span>
-                </div>
-                <div class="profile-meta-row">
-                  <span>PAN: <strong id="profPanNumber">ABCDE1234F</strong></span>
-                  <span>•</span>
-                  <span>Mobile: <strong id="profMobile">+91 XXXXXXXXXX</strong></span>
-                  <span>•</span>
-                  <span id="profEmail">client@example.com</span>
-                </div>
-              </div>
-            </div>
-            <button type="button" class="btn-logout" onclick="logoutClient()">🚪 Logout</button>
+          <!-- CLIENT NAME CENTERED AT TOP OF DASHBOARD (Visible after Login) -->
+          <div id="centerClientWelcome" style="display:none; text-align:center; background:#FBF8F1; border:1px solid #EADDC4; padding:10px 18px; border-radius:8px; margin-bottom:16px;">
+            <span style="font-size:12.5px; color:#6B7280;">Welcome back,</span>
+            <strong id="centerClientNameText" style="font-size:16px; color:#0B1F3A; margin-left:6px; letter-spacing:0.5px;"></strong>
           </div>
 
-          <!-- ABOUT VIJORA WEALTH HERO CARD (Exact Cream-Gold Gradient & Serif Heading) -->
+          <!-- ABOUT VIJORA WEALTH HERO CARD -->
           <div class="about-hero-card">
             <span class="about-pill">About Vijora Wealth</span>
-            <div class="welcome-title" style="display:none;"><h2>Welcome back, Investor</h2></div>
             <h1 class="serif-hero-title">Disciplined Wealth Creation &amp; Transparent Mutual Fund Advisory</h1>
             <p class="hero-subtext">
               Empowering your financial journey with disciplined, goal-based mutual fund investing and transparent wealth guidance.
@@ -279,7 +263,7 @@
             </div>
           </div>
 
-          <!-- THREE FEATURE CARDS (Exact match to middle row in image) -->
+          <!-- THREE FEATURE CARDS -->
           <div class="three-cards-grid">
             <div class="service-box-card" data-nav="calculators" data-calc-jump="sip">
               <div class="gold-line-icon">🎯</div>
@@ -300,7 +284,7 @@
             </div>
           </div>
 
-          <!-- HOW IT WORKS — 3 STEPS CARD (Exact match to image) -->
+          <!-- HOW IT WORKS — 3 STEPS CARD -->
           <div class="process-container-card">
             <div class="process-label">How It Works — The Wealth Advisory Process</div>
             <div class="process-three-cols">
@@ -319,7 +303,7 @@
             </div>
           </div>
 
-          <!-- DARK NAVY CTA BANNER WITH GOLD BUTTON (Exact match to image) -->
+          <!-- DARK NAVY CTA BANNER WITH GOLD BUTTON -->
           <div class="bottom-navy-cta">
             <div>
               <h3>Start Your Wealth Journey with ₹500/month SIP</h3>
@@ -720,7 +704,7 @@
         </div>
       </section>
 
-      <!-- SINGLE-LINE CLEAN COMPANY DETAILS FOOTER (Matches Image Bottom Bar) -->
+      <!-- SINGLE-LINE CLEAN COMPANY DETAILS FOOTER -->
       <footer class="single-line-footer">
         Vijora Wealth | AMFI Registered Mutual Fund Distributor (ARN-148293) | <a href="https://vijorawealth.com" target="_blank">www.vijorawealth.com</a> | Mutual Fund investments are subject to market risks, read all scheme related documents carefully.
       </footer>
