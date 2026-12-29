@@ -6,6 +6,9 @@ const EMAILJS_PUBLIC_KEY = "Kpzlz2RVXgQE3A501";
 const EMAILJS_SERVICE_ID = "service_5auhfs4";
 const EMAILJS_TEMPLATE_ID = "template_a6keq89";
 
+const ADVISOR_ADMIN_EMAIL = "support@vijorawealth.com"; // अपनी एडमिन ईमेल आईडी यहाँ लिखें
+let allAdminClientsCache = [];
+
 const FIRESTORE_BASE = ["https://firestore.", "googleapis.com", "/v1/projects/", FIREBASE_PROJECT_ID, "/databases/(default)/documents"].join("");
 const AUTH_BASE = ["https://identitytoolkit.", "googleapis.com", "/v1/accounts"].join("");
 const EMAILJS_URL = ["https://api.", "emailjs.com", "/api/v1.0/email/send"].join("");
