@@ -602,11 +602,14 @@ async function loadAllClientsForAdmin() {
 
   try {
     const headers = user.idToken ? { "Authorization": `Bearer ${user.idToken}` } : {};
-    const res = await fetch(`${FIRESTORE_BASE}/clients?pageSize=200&key=${FIREBASE_API_KEY}`, { headers });
+    const res = await fetch(`${FIRESTORE_BASE}/clients?pageSize=300&key=${FIREBASE_API_KEY}`, {
+      headers,
+      cache: "no-store"
+    });
     const data = await res.json();
 
     if (!res.ok) {
-      throw new Error(data.error?.message || "Permission denied. Please re-login as Admin.");
+      throw new Error(data.error?.message || "Permission denied. Please logout and login again as Admin.");
     }
 
     const docs = data.documents || [];
@@ -635,6 +638,7 @@ async function loadAllClientsForAdmin() {
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:#B91C1C;">Error: ${err.message}</td></tr>`;
   }
 }
+
 
 function renderAdminClientsTable(list) {
   const tbody = document.getElementById("adminClientsTbody");
