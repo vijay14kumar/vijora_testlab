@@ -13,6 +13,70 @@
 <body>
 
   <!-- CLIENT LOGIN & OTP SIGN UP POPUP MODAL (Opens only on click) -->
+    <!-- POPUP MODAL FIX (Paste right above id="view-client-auth") -->
+  <style>
+    #view-client-auth.auth-modal-overlay {
+      display: none !important;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 31, 58, 0.65);
+      backdrop-filter: blur(3px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #view-client-auth.auth-modal-overlay.active {
+      display: flex !important;
+    }
+    #view-client-auth .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-top: 4px solid #C89B3C;
+      border-radius: 12px;
+      padding: 24px 26px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    #view-client-auth .auth-modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    #view-client-auth .modal-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0B1F3A;
+      padding: 6px 12px;
+      border-radius: 6px;
+      color: #FFF;
+    }
+    #view-client-auth .monogram-w { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #C89B3C; }
+    #view-client-auth .modal-brand strong { display: block; font-size: 12px; color: #C89B3C; }
+    #view-client-auth .modal-brand small { display: block; font-size: 7px; color: #CBD5E1; }
+    #view-client-auth .modal-close-btn { background: #F3F4F6; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+    #view-client-auth .auth-tabs { display: flex; border-bottom: 1px solid #E5E7EB; margin-bottom: 18px; gap: 8px; }
+    #view-client-auth .auth-tab { flex: 1; background: transparent; border: none; border-bottom: 2.5px solid transparent; padding: 9px 6px; font-size: 13px; font-weight: 600; color: #6B7280; cursor: pointer; }
+    #view-client-auth .auth-tab.active { color: #111827; border-bottom-color: #C89B3C; }
+    #view-client-auth .auth-form h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    #view-client-auth .auth-subtitle { font-size: 12px; color: #6B7280; margin-bottom: 16px; }
+    #view-client-auth .form-group { margin-bottom: 13px; }
+    #view-client-auth .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+    #view-client-auth .form-group input { width: 100%; padding: 9px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 13px; }
+    #view-client-auth .form-row-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #view-client-auth .inline-action-row { display: flex; gap: 8px; }
+    #view-client-auth .password-input-wrap { position: relative; display: flex; align-items: center; }
+    #view-client-auth .toggle-pass-btn { position: absolute; right: 8px; background: #F3F4F6; border: 1px solid #D1D5DB; border-radius: 4px; padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    #view-client-auth .btn-navy { background: #0B1F3A; color: #FFF; border: none; border-radius: 6px; padding: 10px 16px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    #view-client-auth .btn-gold { background: #C89B3C; color: #111827; border: none; border-radius: 6px; padding: 9px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    #view-client-auth .auth-footer-note { text-align: center; font-size: 11px; color: #6B7280; margin-top: 14px; }
+  </style>
+
   <div id="view-client-auth" class="auth-modal-overlay">
     <div class="auth-card">
       <div class="auth-modal-top">
