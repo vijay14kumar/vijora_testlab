@@ -30,26 +30,34 @@ function updateNavbarUI() {
   const centerTextEl = document.getElementById("centerClientNameText");
   const headerImg = document.getElementById("headerProfileImg");
   const headerFallback = document.getElementById("headerProfileFallback");
+  const adminLink = document.getElementById("adminNavMenuLink");
 
   if (user && (user.fullName || user.firstName)) {
     const displayName = (user.fullName || user.firstName).toUpperCase();
 
-    // ऊपर दाईं तरफ क्लाइंट का पूरा नाम + ड्रॉपडाउन बटन
     if (btn) btn.textContent = "👤 " + displayName + " ▾";
 
-    // बाएं मेनू में VIJORA WEALTH के नीचे नाम
     if (sidebarNameEl) {
       sidebarNameEl.textContent = "👤 " + displayName;
       sidebarNameEl.style.display = "inline-block";
     }
 
-    // डैशबोर्ड के ऊपर बीच में नाम
     if (centerBoxEl && centerTextEl) {
       centerTextEl.textContent = displayName;
       centerBoxEl.style.display = "block";
     }
 
-    // हेडर प्रोफाइल आइकन में फोटो दिखाएं
+    // एडमिन ईमेल चेक करके बाएँ मेनू में Advisor Admin दिखाएं
+    if (adminLink) {
+      if ((user.email || "").trim().toLowerCase() === ADVISOR_ADMIN_EMAIL.trim().toLowerCase()) {
+        adminLink.classList.remove("hidden-form");
+        adminLink.style.display = "flex";
+      } else {
+        adminLink.classList.add("hidden-form");
+        adminLink.style.display = "none";
+      }
+    }
+
     if (user.photoUrl && headerImg && headerFallback) {
       headerImg.src = user.photoUrl;
       headerImg.classList.remove("hidden-form");
@@ -62,6 +70,10 @@ function updateNavbarUI() {
     if (btn) btn.textContent = "🔒 Client Login";
     if (sidebarNameEl) sidebarNameEl.style.display = "none";
     if (centerBoxEl) centerBoxEl.style.display = "none";
+    if (adminLink) {
+      adminLink.classList.add("hidden-form");
+      adminLink.style.display = "none";
+    }
     closeClientDropdown();
     if (headerImg && headerFallback) {
       headerImg.classList.add("hidden-form");
@@ -69,6 +81,8 @@ function updateNavbarUI() {
     }
   }
 }
+
+
 function handleHeaderAuthClick(e) {
   if (e) e.stopPropagation();
   const user = getSavedUser();
