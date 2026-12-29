@@ -48,6 +48,7 @@ function logoutClient() {
   if (confirm("Are you sure you want to logout from Vijora Wealth?")) {
     localStorage.removeItem("vw_logged_user");
     updateNavbarUI();
+    document.getElementById("view-client-auth")?.classList.remove("active");
     alert("You have been logged out safely.");
     document.querySelector('[data-nav="dashboard"]')?.click();
   }
