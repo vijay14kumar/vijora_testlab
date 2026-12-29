@@ -239,11 +239,32 @@
           </div>
         </div>
 
-        <div class="header-right-actions">
-          <button type="button" class="btn-client-login-dark" id="clientAuthBtn" onclick="if(localStorage.getItem('vw_logged_user')){ logoutClient(); } else { switchAuthTab('login'); document.getElementById('view-client-auth').classList.add('active'); }">🔒 Client Login</button>
+                <div class="header-right-actions">
+          <!-- Client Login Button + Dropdown Menu -->
+          <div class="client-menu-wrapper">
+            <button type="button" class="btn-client-login-dark" id="vwLoginTrigger" onclick="handleHeaderAuthClick(event)">
+              🔒 Client Login
+            </button>
+
+            <div id="clientDropdownMenu" class="client-dropdown-menu hidden-form">
+              <button type="button" class="dropdown-item" onclick="openProfileModal(); closeClientDropdown();">
+                <span>👤</span> My Profile
+              </button>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item logout-item" onclick="closeClientDropdown(); logoutClient();">
+                <span>🚪</span> Logout
+              </button>
+            </div>
+          </div>
+
           <button type="button" class="icon-circle-btn" title="Notifications" onclick="openWhatsApp('Hello Vijora Wealth, please share latest NFO & market updates.')">🔔</button>
-          <button type="button" class="icon-circle-btn" title="Investor Profile" onclick="document.getElementById('clientAuthBtn').click()">👤</button>
+          
+          <button type="button" class="icon-circle-btn profile-avatar-btn" id="headerProfileBtn" title="My Investor Profile" onclick="openProfileModal()">
+            <img id="headerProfileImg" src="" alt="Profile" class="hidden-form" />
+            <span id="headerProfileFallback">👤</span>
+          </button>
         </div>
+
       </header>
 
       <!-- ==================== 1. DASHBOARD VIEW ==================== -->
