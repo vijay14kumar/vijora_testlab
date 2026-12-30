@@ -17,7 +17,6 @@ def fetch_nav_text():
         try:
             print(f"Fetching from: {url}")
             res = requests.get(url, headers=HEADERS, timeout=30)
-            # Check karein ki HTML page nahi balki asli AMFI semicolon data aaya hai
             if res.status_code == 200 and "Scheme Code;" in res.text and len(res.text) > 50000:
                 print(f"Success from: {url}")
                 return res.text
