@@ -1,6 +1,6 @@
 /**
  * Vijora Wealth - Live NFO & High-Yield NCD Auto-Loader (live-offerings.js)
- * Exact mapping for nfos.json (amc, name, category, openDate, closeDate, allotmentDate, minInvest, status, updatedAt)
+ * Exact mapping for nfos.json and ncds.json
  */
 (function () {
     const NFO_URLS = [
@@ -47,7 +47,6 @@
         const nfoSection = document.getElementById("view-nfo");
         if (!nfoSection) return;
 
-        // UpdatedAt timestamp header me show karein
         if (rawData.updatedAt) {
             const subPara = nfoSection.querySelector(".section-head-row p");
             if (subPara) {
@@ -119,33 +118,49 @@
         if (!grid) return;
 
         grid.innerHTML = ncdList.map((item, idx) => {
-            const name = item.name || item.issuer || item.title || "Secured Corporate NCD";
-            const coupon = item.coupon || item.yield || item.rate || item.interest || "9.50% p.a. Fixed Coupon";
-            const rating = item.rating || item.credit_rating || "CRISIL AA+";
-            const tenure = item.tenure || item.maturity || "24, 36 & 60 Months";
-            const freq = item.frequency || item.payout || "Monthly / Annual";
-            const minInv = item.minInvest || item.min_investment || item.min_amount || "₹10,000";
-            const safeName = escapeHtml(name);
-            const safeCoupon = escapeHtml(coupon);
+            const issuer = item.issuer || item.name || item.title || "Corporate NCD";
+            const rating = item.rating || "Rated";
+            const coupon = item.coupon || "—";
+            const maturityDate = item.maturity_date || item.maturity || "—";
+            const security = item.security || "Secured";
+            const payout = item.payout || item.frequency || "Monthly";
+            const faceValue = item.face_value || "₹1,000";
+            const minInvest = item.min_investment || item.minInvest || "₹10,000";
+            const status = item.status || "Active";
+
+            const isActive = status.toLowerCase() === "active";
+            const badgeBg = isActive ? "#E6F4F1" : "#F1F5F9";
+            const badgeColor = isActive ? "#0F766E" : "#475569";
+
+            const safeIssuer = escapeHtml(issuer);
             const safeRating = escapeHtml(rating);
-            const safeTenure = escapeHtml(tenure);
-            const safeFreq = escapeHtml(freq);
-            const safeMin = escapeHtml(minInv);
-            const fileSlug = name.replace(/[^a-zA-Z0-9]+/g, "-").slice(0, 28) || `NCD-${idx + 1}`;
+            const safeCoupon = escapeHtml(coupon);
+            const safeMaturity = escapeHtml(maturityDate);
+            const safeSecurity = escapeHtml(security);
+            const safePayout = escapeHtml(payout);
+            const safeFaceVal = escapeHtml(faceValue);
+            const safeMin = escapeHtml(minInvest);
+            const safeStatus = escapeHtml(status);
+            const fileSlug = issuer.replace(/[^a-zA-Z0-9]+/g, "-").slice(0, 28) || `NCD-${idx + 1}`;
 
             return `
                 <div class="offer-card">
-                  <h4>${safeName}</h4>
-                  <span class="offer-sub green"><strong>${safeCoupon}</strong></span>
+                  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:4px;">
+                    <h4 style="margin:0;">${safeIssuer}</h4>
+                    <span style="background:${badgeBg}; color:${badgeColor}; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; flex-shrink:0;">
+                      ● ${safeStatus}
+                    </span>
+                  </div>
+                  <span class="offer-sub green"><strong>${safeCoupon} p.a. • ${safeSecurity}</strong></span>
                   <div class="offer-meta">
-                    <div><span>Rating:</span><strong>${safeRating}</strong></div>
-                    <div><span>Tenure:</span><strong>${safeTenure}</strong></div>
-                    <div><span>Frequency:</span><strong>${safeFreq}</strong></div>
+                    <div><span>Credit Rating:</span><strong>${safeRating}</strong></div>
+                    <div><span>Maturity Date:</span><strong>${safeMaturity}</strong></div>
+                    <div><span>Payout / Face Val:</span><strong>${safePayout} • ${safeFaceVal}</strong></div>
                     <div><span>Min Investment:</span><strong>${safeMin}</strong></div>
                   </div>
                   <div class="offer-btns">
-                    <button type="button" class="btn-navy-solid" onclick="openWhatsApp('I want to apply for ${safeName} (${safeCoupon}).')">Apply Online</button>
-                    <button type="button" class="btn-white-outline" onclick="generateBrandPoster('${safeName}', '${safeCoupon} • ${safeRating}', [{label:'Tenure', value:'${safeTenure}'}, {label:'Min Investment', value:'${safeMin}'}, {label:'Distributor', value:'Vijora Wealth (ARN-148293)'}], '${fileSlug}.jpg')">Poster</button>
+                    <button type="button" class="btn-navy-solid" onclick="openWhatsApp('I want to apply for ${safeIssuer} NCD (${safeCoupon} p.a., Maturity: ${safeMaturity}).')">Apply Online</button>
+                    <button type="button" class="btn-white-outline" onclick="generateBrandPoster('${safeIssuer} NCD', '${safeCoupon} p.a. • ${safeSecurity} • Rating: ${safeRating}', [{label:'Maturity Date', value:'${safeMaturity}'}, {label:'Payout & Face Value', value:'${safePayout} (${safeFaceVal})'}, {label:'Min Investment', value:'${safeMin}'}], '${fileSlug}.jpg')">Poster</button>
                   </div>
                 </div>
             `;
