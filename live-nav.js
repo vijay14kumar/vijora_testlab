@@ -3,8 +3,11 @@
  * Direct GitHub Raw: vijay14kumar/vijora_testlab
  */
 (function () {
-    // Sahi GitHub Raw URL (Split karke joda gaya hai taaki URL kabhi na tute)
-    const GITHUB_NAV_URL = "https://raw." + "githubusercontent.com";
+    // Poora sahi GitHub Raw URL
+    const RAW_HOST = "https://githubusercontent.com";
+    const REPO_PATH = "/vijay14kumar/vijora_testlab/main/nav_data.json";
+    const GITHUB_NAV_URL = RAW_HOST + REPO_PATH;
+
     let vijoraNavCache = [];
 
     // 1. Seedha GitHub se fresh NAV data load karein
@@ -12,72 +15,77 @@
         updateStatusBadge("⏳ Loading live AMFI schemes...");
         try {
             const response = await fetch(`${GITHUB_NAV_URL}?v=${Date.now()}`);
-            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-            
+            if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+
             vijoraNavCache = await response.json();
-            const countFormatted = vijoraNavCache.length.toLocaleString('en-IN');
+            const countFormatted = vijoraNavCache.length.toLocaleString("en-IN");
 
-            // Status Badge par exact message dikhayein
             updateStatusBadge(`✓ Live Search Ready! (${countFormatted} Schemes) Type the fund name.`);
-            console.log(`Vijora Wealth: ${countFormatted} schemes loaded successfully!`);
+            console.log(`Vijora Wealth: ${countFormatted} schemes loaded from GitHub!`);
 
-            // Default fund (Parag Parikh Flexi Cap Direct Growth - 122639) update karein
+            // Default fund (Parag Parikh Flexi Cap Direct Growth - 122639) ka live NAV dikhayein
             const defaultFund = vijoraNavCache.find(item => item.c === "122639") || vijoraNavCache[0];
             if (defaultFund) {
                 updateLiveNavDisplay(defaultFund);
             }
         } catch (err) {
             console.error("Live NAV Load Error:", err);
-            updateStatusBadge("⚠️ Live data sync retry needed. Refresh page.");
+            updateStatusBadge("⚠️ Data load error. Please refresh page.");
         }
     }
 
-    // Status message dikhane wala helper function
-    function updateStatusBadge(messageText) {
-        // Agar page par pehle se koi status element hai toh usse dhoondhein
-        const existingStatus = Array.from(document.querySelectorAll("div, span, p, small")).find(el =>
-            el.children.length === 0 && (
-                el.textContent.includes("Live Search Ready") ||
-                el.textContent.includes("Loading") ||
-                el.textContent.includes("Click to search live AMFI") ||
-                el.id.toLowerCase().includes("status") ||
-                el.id.toLowerCase().includes("count")
-            )
-        );
-
-        if (existingStatus && existingStatus.tagName !== "INPUT") {
-            existingStatus.textContent = messageText;
-            existingStatus.style.color = messageText.startsWith("✓") ? "#059669" : "#d97706";
-            existingStatus.style.fontWeight = "600";
-            return;
-        }
-
-        // Agar alag se badge nahi hai, toh search box ke theek niche ek clean status line bana dein
-        const searchInput = findSearchInput();
-        if (searchInput) {
-            let badge = document.getElementById("vw-live-status-text");
-            if (!badge) {
-                badge = document.createElement("div");
-                badge.id = "vw-live-status-text";
-                badge.style.cssText = "font-size: 13px; margin-top: 6px; font-weight: 600; color: #059669;";
-                searchInput.parentNode.insertAdjacentElement("afterend", badge);
-            }
-            badge.textContent = messageText;
-            badge.style.color = messageText.startsWith("✓") ? "#059669" : "#d97706";
-        }
-    }
-
-    function findSearchInput() {
-        return Array.from(document.querySelectorAll("input")).find(inp =>
-            (inp.placeholder && inp.placeholder.toLowerCase().includes("amfi")) ||
-            (inp.placeholder && inp.placeholder.toLowerCase().includes("fund")) ||
+    // 2. Search Box dhoondhna ya create karna
+    function getOrCreateSearchInput() {
+        // Pehle existing input dhoondhein
+        let input = Array.from(document.querySelectorAll("input")).find(inp =>
+            (inp.placeholder && (inp.placeholder.toLowerCase().includes("amfi") || inp.placeholder.toLowerCase().includes("fund") || inp.placeholder.toLowerCase().includes("search"))) ||
             (inp.id && inp.id.toLowerCase().includes("search"))
         );
+
+        // Agar "Click to search live AMFI" koi button ya div hai, toh uske andar input box banayein
+        if (!input) {
+            const triggerEl = Array.from(document.querySelectorAll("button, div, span")).find(el =>
+                el.children.length === 0 && el.textContent.includes("Click to search live AMFI")
+            );
+            if (triggerEl) {
+                input = document.createElement("input");
+                input.type = "text";
+                input.id = "vw-live-search-input";
+                input.style.cssText = `
+                    width: 100%;
+                    padding: 12px 16px;
+                    font-size: 14px;
+                    border: 2px solid #0f766e;
+                    border-radius: 10px;
+                    outline: none;
+                    background: #ffffff;
+                    color: #0f172a;
+                `;
+                triggerEl.replaceWith(input);
+            }
+        }
+        return input;
     }
 
-    // 2. Search Bar aur Dropdown Setup
+    // 3. Status Badge update karein
+    function updateStatusBadge(messageText) {
+        const searchInput = getOrCreateSearchInput();
+        if (!searchInput) return;
+
+        let badge = document.getElementById("vw-live-status-text");
+        if (!badge) {
+            badge = document.createElement("div");
+            badge.id = "vw-live-status-text";
+            badge.style.cssText = "font-size: 13px; margin-top: 8px; margin-bottom: 8px; font-weight: 600;";
+            searchInput.parentNode.insertAdjacentElement("afterend", badge);
+        }
+        badge.textContent = messageText;
+        badge.style.color = messageText.startsWith("✓") ? "#059669" : "#d97706";
+    }
+
+    // 4. Live Search Dropdown Setup
     function setupLiveSearch() {
-        const searchInput = findSearchInput();
+        const searchInput = getOrCreateSearchInput();
         if (!searchInput) return;
 
         searchInput.placeholder = "Type the fund name (e.g., HDFC Flexi Cap, Parag Parikh)...";
@@ -88,12 +96,14 @@
             dropdown.id = "vw-live-nav-dropdown";
             dropdown.style.cssText = `
                 position: absolute;
+                left: 0;
+                top: 100%;
                 z-index: 99999;
                 background: #ffffff;
                 border: 1px solid #cbd5e1;
                 border-radius: 10px;
-                box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-                max-height: 320px;
+                box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+                max-height: 340px;
                 overflow-y: auto;
                 width: 100%;
                 display: none;
@@ -110,11 +120,17 @@
                 return;
             }
 
+            if (vijoraNavCache.length === 0) {
+                dropdown.innerHTML = `<div style="padding:12px; color:#d97706; font-size:13px;">Data load ho raha hai, 2 second rukhein...</div>`;
+                dropdown.style.display = "block";
+                return;
+            }
+
             const words = query.split(/\s+/);
             const matches = vijoraNavCache.filter(item => {
                 const name = item.n.toLowerCase();
                 return words.every(w => name.includes(w)) || item.c === query;
-            }).slice(0, 20);
+            }).slice(0, 25);
 
             if (matches.length === 0) {
                 dropdown.innerHTML = `<div style="padding:12px; color:#64748b; font-size:13px;">Koi scheme nahi mili...</div>`;
@@ -160,7 +176,7 @@
         });
     }
 
-    // 3. Quick Chip Buttons Setup
+    // 5. Quick Chip Buttons Setup
     function setupQuickChips() {
         const chipMap = {
             "parag parikh": "122639",
@@ -188,7 +204,7 @@
         });
     }
 
-    // 4. Screen par Scheme Name, Latest NAV aur Date update karein
+    // 6. Screen par Scheme Name, Latest NAV aur Date update karein
     function updateLiveNavDisplay(scheme) {
         const formattedNav = `₹${Number(scheme.v).toFixed(2)}`;
 
