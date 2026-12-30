@@ -1,22 +1,23 @@
 /**
- * Vijora Wealth - Final Standalone Live AMFI NAV Connector
- * Direct GitHub Raw + jsDelivr CDN (Zero Proxy, Filter-Proof URLs)
+ * Vijora Wealth - Complete Live AMFI NAV & Interactive Chart Connector
+ * Direct GitHub NAV + Interactive Hover Tooltip Historical Chart
  */
 (function () {
-    // Character codes se exact URLs generate kiye gaye hain taaki path kabhi na tute
     const dec = (arr) => String.fromCharCode(...arr);
 
     const URL_LIST = [
-        // 1. https://githubusercontent.com
         dec([104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,118,105,106,97,121,49,52,107,117,109,97,114,47,118,105,106,111,114,97,95,116,101,115,116,108,97,98,47,109,97,105,110,47,110,97,118,95,100,97,116,97,46,106,115,111,110]),
-        // 2. https://jsdelivr.net
         dec([104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,103,104,47,118,105,106,97,121,49,52,107,117,109,97,114,47,118,105,106,111,114,97,95,116,101,115,116,108,97,98,64,109,97,105,110,47,110,97,118,95,100,97,116,97,46,106,115,111,110]),
-        // 3. https://githubusercontent.com
         dec([104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,118,105,106,97,121,49,52,107,117,109,97,114,47,118,105,106,111,114,97,119,101,97,108,116,104,47,109,97,105,110,47,110,97,118,95,100,97,116,97,46,106,115,111,110])
     ];
 
-    let vijoraNavCache = [];
+    const MFAPI_BASE = dec([104,116,116,112,115,58,47,47,97,112,105,46,109,102,97,112,105,46,105,110,47,109,102,47]);
 
+    let vijoraNavCache = [];
+    let currentHistoryData = [];
+    let activePeriod = "1Y";
+
+    // 1. Seedha GitHub se fresh NAV data load karein
     async function loadVijoraGitHubNav() {
         updateStatusBadge("⏳ Loading live AMFI schemes...");
 
@@ -29,21 +30,255 @@
                 if (Array.isArray(data) && data.length > 0) {
                     vijoraNavCache = data;
                     const countFormatted = vijoraNavCache.length.toLocaleString("en-IN");
-
                     updateStatusBadge(`✓ Live Search Ready! (${countFormatted} Schemes) Type the fund name.`);
 
                     const defaultFund = vijoraNavCache.find(item => String(item.c) === "122639") || vijoraNavCache[0];
                     if (defaultFund) updateLiveNavDisplay(defaultFund);
                     return;
                 }
-            } catch (err) {
-                // Next fallback URL try karega
+            } catch (err) {}
+        }
+        updateStatusBadge("⚠️ Data load error. Check internet connection.");
+    }
+
+    // 2. Historical NAV data fetch karein
+    async function fetchAndRenderChart(schemeCode) {
+        try {
+            const res = await fetch(`${MFAPI_BASE}${schemeCode}`);
+            if (!res.ok) return;
+            const json = await res.json();
+            if (!json || !Array.isArray(json.data) || json.data.length === 0) return;
+
+            currentHistoryData = json.data.map(d => ({
+                date: d.date,
+                nav: parseFloat(d.nav)
+            })).filter(d => !isNaN(d.nav)).reverse();
+
+            updateMetricsFromHistory(currentHistoryData);
+            drawNavChart(activePeriod);
+        } catch (err) {
+            console.warn("Chart data fetch error:", err);
+        }
+    }
+
+    // 3. 52-Week High, Low aur Trailing Returns update karein
+    function updateMetricsFromHistory(history) {
+        if (history.length < 2) return;
+        const latest = history[history.length - 1].nav;
+        const prev = history[history.length - 2].nav;
+
+        const lastYearSlice = history.slice(-252);
+        const high52 = Math.max(...lastYearSlice.map(x => x.nav));
+        const low52 = Math.min(...lastYearSlice.map(x => x.nav));
+
+        const allEls = Array.from(document.querySelectorAll("*"));
+
+        const highLabel = allEls.find(el => el.children.length === 0 && el.textContent.trim() === "52-Week High");
+        if (highLabel && highLabel.nextElementSibling) {
+            highLabel.nextElementSibling.textContent = `₹${high52.toFixed(2)}`;
+        }
+
+        const lowLabel = allEls.find(el => el.children.length === 0 && el.textContent.trim() === "52-Week Low");
+        if (lowLabel && lowLabel.nextElementSibling) {
+            lowLabel.nextElementSibling.textContent = `₹${low52.toFixed(2)}`;
+        }
+
+        const diff = latest - prev;
+        const pct = (diff / prev) * 100;
+        const sign = diff >= 0 ? "+" : "";
+        const changeEl = allEls.find(el => el.children.length === 0 && /\(\s*[+-]?\d+\.\d+%\s*\)/.test(el.textContent));
+        if (changeEl) {
+            changeEl.textContent = `${sign}₹${diff.toFixed(2)} (${sign}${pct.toFixed(2)}%)`;
+            changeEl.style.color = diff >= 0 ? "#059669" : "#dc2626";
+        }
+
+        const calcReturn = (days, years) => {
+            if (history.length <= days) return null;
+            const pastNav = history[history.length - 1 - days].nav;
+            if (years === 1) return ((latest - pastNav) / pastNav) * 100;
+            return (Math.pow(latest / pastNav, 1 / years) - 1) * 100;
+        };
+
+        const r1y = calcReturn(252, 1);
+        const r3y = calcReturn(756, 3);
+        const r5y = calcReturn(1260, 5);
+
+        const setReturnText = (labelStr, val) => {
+            if (val === null) return;
+            const container = allEls.find(el => el.textContent.includes(labelStr) && el.children.length <= 2);
+            if (container) {
+                const target = container.querySelector("strong, span, b") || container.lastElementChild;
+                if (target) {
+                    target.textContent = `${val >= 0 ? "+" : ""}${val.toFixed(1)}%`;
+                    target.style.color = val >= 0 ? "#059669" : "#dc2626";
+                }
+            }
+        };
+
+        setReturnText("1-Year Return", r1y);
+        setReturnText("3-Year CAGR", r3y);
+        setReturnText("5-Year CAGR", r5y);
+    }
+
+    // 4. Interactive SVG Graph with Mouse/Touch Hover Date & Price Tooltip
+    function drawNavChart(period) {
+        activePeriod = period;
+        if (currentHistoryData.length === 0) return;
+
+        const daysMap = { "1M": 22, "3M": 66, "6M": 130, "1Y": 252, "3Y": 756, "5Y": 1260, "MAX": currentHistoryData.length };
+        const count = daysMap[period] || 252;
+        let slice = currentHistoryData.slice(-count);
+
+        if (slice.length > 150) {
+            const step = Math.ceil(slice.length / 150);
+            slice = slice.filter((_, i) => i % step === 0 || i === slice.length - 1);
+        }
+
+        let chartContainer = document.getElementById("vw-nav-chart-box");
+        if (!chartContainer) {
+            const chartHeading = Array.from(document.querySelectorAll("*")).find(el =>
+                el.children.length === 0 && el.textContent.trim() === "NAV Growth Chart"
+            );
+            if (!chartHeading) return;
+
+            const parent = chartHeading.parentElement;
+            const existingCanvas = parent.querySelector("canvas");
+            chartContainer = document.createElement("div");
+            chartContainer.id = "vw-nav-chart-box";
+            chartContainer.style.cssText = "width:100%; height:250px; margin-top:12px; position:relative; background:#f8fafc; border-radius:12px; padding:12px; border:1px solid #e2e8f0; user-select:none;";
+
+            if (existingCanvas) {
+                existingCanvas.replaceWith(chartContainer);
+            } else {
+                parent.appendChild(chartContainer);
             }
         }
 
-        updateStatusBadge("⚠️ Data load error. Please check internet or repository visibility.");
+        const minNav = Math.min(...slice.map(d => d.nav));
+        const maxNav = Math.max(...slice.map(d => d.nav));
+        const range = (maxNav - minNav) || 1;
+        const isPositive = slice[slice.length - 1].nav >= slice[0].nav;
+        const strokeColor = isPositive ? "#0f766e" : "#dc2626";
+        const fillColor = isPositive ? "rgba(15, 118, 110, 0.14)" : "rgba(220, 38, 38, 0.14)";
+
+        const w = 600, h = 200, padX = 8, padY = 18;
+        const coords = slice.map((d, i) => {
+            const x = padX + (i / (slice.length - 1 || 1)) * (w - padX * 2);
+            const y = (h - padY) - ((d.nav - minNav) / range) * (h - padY * 2);
+            return { x, y, date: d.date, nav: d.nav };
+        });
+
+        const polylinePoints = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+        const areaPoints = `${padX},${h - padY} ${polylinePoints} ${w - padX},${h - padY}`;
+        const startItem = slice[0];
+        const endItem = slice[slice.length - 1];
+
+        chartContainer.innerHTML = `
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:#64748b; margin-bottom:6px;">
+                <span>${startItem.date} (₹${startItem.nav.toFixed(2)})</span>
+                <span style="font-weight:700; color:${strokeColor};">${period} High: ₹${maxNav.toFixed(2)} | Low: ₹${minNav.toFixed(2)}</span>
+                <span>${endItem.date} (₹${endItem.nav.toFixed(2)})</span>
+            </div>
+            <div id="vw-svg-wrapper" style="position:relative; width:100%; height:195px; cursor:crosshair;">
+                <svg id="vw-chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%; height:100%; display:block; overflow:visible;">
+                    <polygon points="${areaPoints}" fill="${fillColor}" />
+                    <polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />
+                    <line id="vw-hover-line" x1="0" y1="${padY}" x2="0" y2="${h - padY}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" style="display:none;" />
+                    <circle id="vw-hover-dot" cx="0" cy="0" r="5" fill="${strokeColor}" stroke="#ffffff" stroke-width="2" style="display:none;" />
+                </svg>
+                <div id="vw-chart-tooltip" style="
+                    position: absolute;
+                    top: 6px;
+                    left: 0;
+                    background: #0f172a;
+                    color: #ffffff;
+                    padding: 6px 10px;
+                    border-radius: 8px;
+                    font-size: 12px;
+                    line-height: 1.35;
+                    pointer-events: none;
+                    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+                    display: none;
+                    white-space: nowrap;
+                    z-index: 20;
+                "></div>
+            </div>
+        `;
+
+        // Mouse aur Touch Hover Events Setup
+        const wrapper = document.getElementById("vw-svg-wrapper");
+        const hoverLine = document.getElementById("vw-hover-line");
+        const hoverDot = document.getElementById("vw-hover-dot");
+        const tooltip = document.getElementById("vw-chart-tooltip");
+
+        function handlePointerMove(clientX) {
+            const rect = wrapper.getBoundingClientRect();
+            const relX = Math.max(0, Math.min(clientX - rect.left, rect.width));
+            const ratio = relX / (rect.width || 1);
+            const idx = Math.min(coords.length - 1, Math.max(0, Math.round(ratio * (coords.length - 1))));
+            const pt = coords[idx];
+
+            hoverLine.setAttribute("x1", pt.x);
+            hoverLine.setAttribute("x2", pt.x);
+            hoverLine.style.display = "block";
+
+            hoverDot.setAttribute("cx", pt.x);
+            hoverDot.setAttribute("cy", pt.y);
+            hoverDot.style.display = "block";
+
+            tooltip.innerHTML = `
+                <div style="color:#94a3b8; font-size:10px;">${pt.date}</div>
+                <div style="font-weight:700; font-size:13px; color:#38bdf8;">NAV: ₹${pt.nav.toFixed(2)}</div>
+            `;
+            tooltip.style.display = "block";
+
+            // Tooltip ko screen ke andar rakhne ke liye left/right auto adjust
+            const tipWidth = tooltip.offsetWidth || 110;
+            let tipLeft = relX + 12;
+            if (tipLeft + tipWidth > rect.width) {
+                tipLeft = relX - tipWidth - 12;
+            }
+            tooltip.style.left = `${Math.max(4, tipLeft)}px`;
+        }
+
+        function hideHover() {
+            hoverLine.style.display = "none";
+            hoverDot.style.display = "none";
+            tooltip.style.display = "none";
+        }
+
+        wrapper.addEventListener("mousemove", (e) => handlePointerMove(e.clientX));
+        wrapper.addEventListener("mouseleave", hideHover);
+        wrapper.addEventListener("touchmove", (e) => {
+            if (e.touches && e.touches[0]) handlePointerMove(e.touches[0].clientX);
+        }, { passive: true });
+        wrapper.addEventListener("touchend", hideHover);
     }
 
+    // 5. Chart Timeframe Buttons (1M, 3M, 6M, 1Y, 3Y, 5Y, MAX)
+    function setupChartButtons() {
+        const periods = ["1M", "3M", "6M", "1Y", "3Y", "5Y", "MAX"];
+        const buttons = Array.from(document.querySelectorAll("button, span, a")).filter(el =>
+            el.children.length === 0 && periods.includes(el.textContent.trim())
+        );
+
+        buttons.forEach(btn => {
+            btn.style.cursor = "pointer";
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const selectedPeriod = btn.textContent.trim();
+                buttons.forEach(b => {
+                    b.style.background = "";
+                    b.style.color = "";
+                });
+                btn.style.background = "#0f766e";
+                btn.style.color = "#ffffff";
+                drawNavChart(selectedPeriod);
+            });
+        });
+    }
+
+    // 6. Search Bar Setup
     function getOrCreateSearchInput() {
         let input = Array.from(document.querySelectorAll("input")).find(inp =>
             (inp.placeholder && (
@@ -106,12 +341,6 @@
                 return;
             }
 
-            if (vijoraNavCache.length === 0) {
-                dropdown.innerHTML = `<div style="padding:12px; color:#d97706; font-size:13px;">Data load ho raha hai...</div>`;
-                dropdown.style.display = "block";
-                return;
-            }
-
             const words = query.split(/\s+/);
             const matches = vijoraNavCache.filter(item => {
                 const name = item.n.toLowerCase();
@@ -151,6 +380,7 @@
         });
     }
 
+    // 7. Quick Chip Buttons Setup
     function setupQuickChips() {
         const chipMap = {
             "parag parikh": "122639",
@@ -178,6 +408,7 @@
         });
     }
 
+    // 8. Main Display Update
     function updateLiveNavDisplay(scheme) {
         const formattedNav = `₹${Number(scheme.v).toFixed(2)}`;
 
@@ -201,20 +432,20 @@
         );
         if (feedBadge && scheme.d) feedBadge.textContent = `• Live AMFI Feed (${scheme.d})`;
 
-        if (typeof window.loadSchemeDetails === "function") {
-            try { window.loadSchemeDetails(scheme.c, scheme.n); } catch (e) {}
-        }
+        fetchAndRenderChart(scheme.c);
     }
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => {
             setupLiveSearch();
             setupQuickChips();
+            setupChartButtons();
             loadVijoraGitHubNav();
         });
     } else {
         setupLiveSearch();
         setupQuickChips();
+        setupChartButtons();
         loadVijoraGitHubNav();
     }
 })();
