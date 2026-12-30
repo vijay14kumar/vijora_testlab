@@ -38,16 +38,17 @@ def download_30y_history(item):
             if res.status_code == 200:
                 raw = res.json().get("data", [])
                 series = []
-                # Oldest se Newest tak poora 30-saal ka history compact format me
                 for row in reversed(raw):
                     try:
-                        series.append([row["date"], round(float(row["nav"]), 4)])
+                        v = round(float(row["nav"]), 4)
+                        if v > 0:
+                            series.append([row["date"], v])
                     except Exception:
                         continue
                 if series:
                     if series[-1][0] == date_str:
                         series[-1][1] = nav_val
-                    else:
+                    elif not any(r[0] == date_str for r in series):
                         series.append([date_str, nav_val])
                     with open(hist_path, "w", encoding="utf-8") as f:
                         json.dump(series, f, separators=(",", ":"))
@@ -55,7 +56,6 @@ def download_30y_history(item):
         except Exception:
             pass
 
-    # Fallback: Agar kisi brand-new fund ki history abhi API par nahi hai toh aaj se shuru karein
     with open(hist_path, "w", encoding="utf-8") as f:
         json.dump([[date_str, nav_val]], f, separators=(",", ":"))
     return True
@@ -70,51 +70,78 @@ def main():
 
     for line in raw_text.splitlines():
         parts = [p.strip() for p in line.split(";")]
-        if len(parts) >= 6 and parts[0].isdigit():
-            code = parts[0]
-            name = parts[3]
+        if not parts or not parts[0].isdigit():
+            continue
+
+        code = parts[0]
+
+        # 8-Column AMFI Format: Code;ISIN1;ISIN2;Scheme Name;Plan;Option;NAV;Date
+        if len(parts) >= 8:
+            base_name = parts[3]
+            plan = parts[4]
+            option = parts[5]
+            nav_str = parts[6]
+            date_str = parts[7]
+
+            # STRICT REGULAR-ONLY FILTER (Direct Plan 100% bahar)
+            if plan.lower() != "regular plan":
+                continue
+            if "direct plan" in base_name.lower():
+                continue
+
+            full_name = f"{base_name} - {plan}" + (f" - {option}" if option else "")
+
+        # 6-Column Fallback Format: Code;ISIN1;ISIN2;Scheme Name;NAV;Date
+        elif len(parts) >= 6:
+            full_name = parts[3]
+            nav_str = parts[4]
             date_str = parts[5]
-
-            # STRICT REGULAR-ONLY FILTER (Direct plan ka ek bhi data nahi aayega)
-            if "direct" in name.lower():
+            if "direct plan" in full_name.lower() or "regular" not in full_name.lower():
                 continue
+        else:
+            continue
 
+        # Purani band (defunct 2015-2024) schemes ko skip karein
+        if not any(yr in date_str for yr in ("2025", "2026", "2027")):
+            continue
+
+        # Zero NAV (segregated/wound-up) schemes ko skip karein
+        try:
+            nav_val = round(float(nav_str), 4)
+            if nav_val <= 0:
+                continue
+        except ValueError:
+            continue
+
+        schemes.append({"c": code, "n": full_name, "v": nav_val, "d": date_str})
+        hist_path = os.path.join(HISTORY_DIR, f"{code}.json")
+
+        if os.path.exists(hist_path):
             try:
-                nav_val = round(float(parts[4]), 4)
-            except ValueError:
-                continue
+                with open(hist_path, "r", encoding="utf-8") as hf:
+                    hist_list = json.load(hf)
+            except Exception:
+                hist_list = []
 
-            schemes.append({"c": code, "n": name, "v": nav_val, "d": date_str})
-            hist_path = os.path.join(HISTORY_DIR, f"{code}.json")
+            if not hist_list:
+                hist_list.append([date_str, nav_val])
+            elif hist_list[-1][0] == date_str:
+                hist_list[-1][1] = nav_val  # Same date revised NAV update
+            elif not any(r[0] == date_str for r in hist_list):
+                hist_list.append([date_str, nav_val])  # Naya din append
 
-            if os.path.exists(hist_path):
-                # Kal se rozana sirf 1 din ka naya NAV append/update hoga
-                try:
-                    with open(hist_path, "r", encoding="utf-8") as hf:
-                        hist_list = json.load(hf)
-                except Exception:
-                    hist_list = []
-
-                if not hist_list:
-                    hist_list.append([date_str, nav_val])
-                elif hist_list[-1][0] == date_str:
-                    hist_list[-1][1] = nav_val  # Same date par duplicate nahi banega
-                else:
-                    hist_list.append([date_str, nav_val])  # Naya din append hoga
-
-                with open(hist_path, "w", encoding="utf-8") as hf:
-                    json.dump(hist_list, hf, separators=(",", ":"))
-                appended_count += 1
-            else:
-                # Pehli baar (ya kisi naye launch hue fund ke liye) poora 30-saal data download karega
-                missing_history_tasks.append((code, date_str, nav_val))
+            with open(hist_path, "w", encoding="utf-8") as hf:
+                json.dump(hist_list, hf, separators=(",", ":"))
+            appended_count += 1
+        else:
+            missing_history_tasks.append((code, date_str, nav_val))
 
     if len(schemes) < 1000:
-        raise RuntimeError(f"Sirf {len(schemes)} Regular schemes mili, file save nahi ki gayi.")
+        raise RuntimeError(f"Sirf {len(schemes)} Active Regular schemes mili, file save nahi ki gayi.")
 
     seeded_count = 0
     if missing_history_tasks:
-        print(f"Downloading 30-year history for {len(missing_history_tasks)} Regular schemes...")
+        print(f"Downloading 30-year history for {len(missing_history_tasks)} Active Regular schemes...")
         with ThreadPoolExecutor(max_workers=20) as pool:
             futures = [pool.submit(download_30y_history, t) for t in missing_history_tasks]
             for fut in as_completed(futures):
@@ -126,7 +153,7 @@ def main():
     with open("nav_data.json", "w", encoding="utf-8") as f:
         json.dump(schemes, f, separators=(",", ":"), ensure_ascii=False)
 
-    print(f"Complete! Total Regular Schemes: {len(schemes)} | Daily Appended: {appended_count} | 30Y Seeded: {seeded_count}")
+    print(f"FINAL SUCCESS! Active Regular Schemes: {len(schemes)} | Daily Appended: {appended_count} | 30Y Seeded: {seeded_count}")
 
 if __name__ == "__main__":
     main()
