@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-   <meta charset="UTF-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VIJORA WEALTH — Wealth & Market Intelligence | ARN-148293</title>
   <link rel="preconnect" href="https://googleapis.com">
@@ -9,12 +9,11 @@
   <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=7" />
 
-</head>
-<body>
-
-  <!-- POPUP MODAL STYLING -->
+  <!-- POPUP MODAL & SIDEBAR DROPDOWN STYLING -->
   <style>
-    #view-client-auth.auth-modal-overlay {
+    /* Auth & Profile Modals */
+    #view-client-auth.auth-modal-overlay,
+    #view-client-profile.auth-modal-overlay {
       display: none !important;
       position: fixed;
       inset: 0;
@@ -25,10 +24,11 @@
       justify-content: center;
       padding: 16px;
     }
-    #view-client-auth.auth-modal-overlay.active {
+    #view-client-auth.auth-modal-overlay.active,
+    #view-client-profile.auth-modal-overlay.active {
       display: flex !important;
     }
-    #view-client-auth .auth-card {
+    .auth-card {
       width: 100%;
       max-width: 440px;
       background: #FFFFFF;
@@ -40,13 +40,13 @@
       max-height: 92vh;
       overflow-y: auto;
     }
-    #view-client-auth .auth-modal-top {
+    .auth-modal-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
     }
-    #view-client-auth .modal-brand {
+    .modal-brand {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -55,28 +55,80 @@
       border-radius: 6px;
       color: #FFF;
     }
-    #view-client-auth .monogram-w { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #C89B3C; }
-    #view-client-auth .modal-brand strong { display: block; font-size: 12px; color: #C89B3C; }
-    #view-client-auth .modal-brand small { display: block; font-size: 7px; color: #CBD5E1; }
-    #view-client-auth .modal-close-btn { background: #F3F4F6; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
-    #view-client-auth .auth-tabs { display: flex; border-bottom: 1px solid #E5E7EB; margin-bottom: 18px; gap: 8px; }
-    #view-client-auth .auth-tab { flex: 1; background: transparent; border: none; border-bottom: 2.5px solid transparent; padding: 9px 6px; font-size: 13px; font-weight: 600; color: #6B7280; cursor: pointer; }
-    #view-client-auth .auth-tab.active { color: #111827; border-bottom-color: #C89B3C; }
-    #view-client-auth .auth-form h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
-    #view-client-auth .auth-subtitle { font-size: 12px; color: #6B7280; margin-bottom: 16px; }
-    #view-client-auth .form-group { margin-bottom: 13px; }
-    #view-client-auth .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
-    #view-client-auth .form-group input { width: 100%; padding: 9px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 13px; }
-    #view-client-auth .form-row-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    #view-client-auth .inline-action-row { display: flex; gap: 8px; }
-    #view-client-auth .password-input-wrap { position: relative; display: flex; align-items: center; }
-    #view-client-auth .toggle-pass-btn { position: absolute; right: 8px; background: #F3F4F6; border: 1px solid #D1D5DB; border-radius: 4px; padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
-    #view-client-auth .btn-navy { background: #0B1F3A; color: #FFF; border: none; border-radius: 6px; padding: 10px 16px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    #view-client-auth .btn-gold { background: #C89B3C; color: #111827; border: none; border-radius: 6px; padding: 9px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    #view-client-auth .auth-footer-note { text-align: center; font-size: 11px; color: #6B7280; margin-top: 14px; }
-  </style>
+    .monogram-w { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #C89B3C; }
+    .modal-brand strong { display: block; font-size: 12px; color: #C89B3C; }
+    .modal-brand small { display: block; font-size: 7px; color: #CBD5E1; }
+    .modal-close-btn { background: #F3F4F6; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+    .auth-tabs { display: flex; border-bottom: 1px solid #E5E7EB; margin-bottom: 18px; gap: 8px; }
+    .auth-tab { flex: 1; background: transparent; border: none; border-bottom: 2.5px solid transparent; padding: 9px 6px; font-size: 13px; font-weight: 600; color: #6B7280; cursor: pointer; }
+    .auth-tab.active { color: #111827; border-bottom-color: #C89B3C; }
+    .auth-form h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .auth-subtitle { font-size: 12px; color: #6B7280; margin-bottom: 16px; }
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+    .form-group input, .form-group select { width: 100%; padding: 9px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 13px; }
+    .form-row-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .inline-action-row { display: flex; gap: 8px; }
+    .password-input-wrap { position: relative; display: flex; align-items: center; }
+    .toggle-pass-btn { position: absolute; right: 8px; background: #F3F4F6; border: 1px solid #D1D5DB; border-radius: 4px; padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .btn-navy { background: #0B1F3A; color: #FFF; border: none; border-radius: 6px; padding: 10px 16px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn-gold { background: #C89B3C; color: #111827; border: none; border-radius: 6px; padding: 9px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .auth-footer-note { text-align: center; font-size: 11px; color: #6B7280; margin-top: 14px; }
 
-  <!-- CLIENT LOGIN & OTP SIGN UP POPUP MODAL (Opens only on click) -->
+    /* Sidebar Dropdown Hierarchy Styling */
+    .sidebar-nav .nav-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-nav .nav-parent-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .sidebar-nav .nav-parent-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-nav .caret-arrow {
+      font-size: 11px;
+      transition: transform 0.2s ease;
+      opacity: 0.8;
+    }
+    .sidebar-nav .nav-group.open .caret-arrow {
+      transform: rotate(180deg);
+    }
+    .sidebar-nav .nav-submenu {
+      display: none;
+      flex-direction: column;
+      background: rgba(6, 18, 36, 0.45);
+      border-left: 2px solid #C89B3C;
+      margin: 2px 10px 6px 22px;
+      padding: 4px 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .sidebar-nav .nav-group.open .nav-submenu {
+      display: flex;
+    }
+    .sidebar-nav .nav-submenu a {
+      padding: 7px 12px !important;
+      font-size: 12px !important;
+      color: #CBD5E1 !important;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-nav .nav-submenu a:hover,
+    .sidebar-nav .nav-submenu a.active {
+      color: #C89B3C !important;
+      background: rgba(200, 155, 60, 0.12) !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CLIENT LOGIN & OTP SIGN UP POPUP MODAL -->
   <div id="view-client-auth" class="auth-modal-overlay">
     <div class="auth-card">
       <div class="auth-modal-top">
@@ -179,43 +231,102 @@
     <!-- LEFT ROYAL NAVY SIDEBAR -->
     <aside class="left-sidebar" id="leftSidebar">
       <div class="sidebar-top">
-        <!-- Brand Header + Client Name Directly Below -->
+        <!-- Brand Header -->
         <a href="#" class="brand-centered" data-nav="dashboard">
           <img src="logo.png" alt="Vijora Wealth" class="sidebar-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
           <div class="w-monogram-fallback" style="display:none;">W</div>
           <h1>VIJORA WEALTH</h1>
           <span>YOUR WEALTH, OUR COMMITMENT</span>
-          <!-- CLIENT NAME APPEARS HERE AFTER LOGIN -->
-      </a>
+        </a>
 
-        <!-- Navigation Menu -->
-
-              <!-- Navigation Menu -->
+        <!-- HIERARCHICAL NAVIGATION MENU -->
         <nav class="sidebar-nav" id="mainNav">
+          
+          <!-- 1. Dashboard -->
           <a href="#" class="active" data-nav="dashboard">
             <span class="nav-ico">⊞</span> Dashboard
           </a>
-          <a href="#" data-nav="mutual-funds">
-            <span class="nav-ico">∿</span> Live MF NAV
-          </a>
-          <a href="#" data-nav="sif">
-            <span class="nav-ico">⬡</span> SIF
-          </a>
-          <a href="#" data-nav="nfo-ncd" data-offer-jump="nfo">
-            <span class="nav-ico">📄</span> Latest NFO
-          </a>
-          <a href="#" data-nav="nfo-ncd" data-offer-jump="ncd">
-            <span class="nav-ico">📈</span> High-Yield NCD
-          </a>
-          <a href="#" data-nav="calculators">
-            <span class="nav-ico">🧮</span> Calculators
-          </a>
-          <a href="#" id="adminNavMenuLink" data-nav="advisor-admin" class="hidden-form admin-nav-highlight">
-            <span class="nav-ico">👑</span> Advisor Admin
-          </a>
+
+          <!-- 2. BSE StAR MF -->
+          <div class="nav-group">
+            <a href="#" class="nav-parent-toggle" onclick="toggleSidebarGroup(event, this)">
+              <span class="nav-parent-left"><span class="nav-ico">🏦</span> BSE StAR MF</span>
+              <span class="caret-arrow">▾</span>
+            </a>
+            <div class="nav-submenu">
+              <a href="#" data-nav="bse-star" data-bse-tab="new-kyc">• New KYC</a>
+              <a href="#" data-nav="bse-star" data-bse-tab="profile-list">• Profile List</a>
+              <a href="#" data-nav="bse-star" data-bse-tab="mandate-list">• Mandate List</a>
+              <a href="#" data-nav="bse-star" data-bse-tab="my-orders">• My Orders</a>
+              <a href="#" data-nav="bse-star" data-bse-tab="kyc-status">• KYC Status</a>
+            </div>
+          </div>
+
+          <!-- 3. Mutual Funds -->
+          <div class="nav-group open">
+            <a href="#" class="nav-parent-toggle" onclick="toggleSidebarGroup(event, this)">
+              <span class="nav-parent-left"><span class="nav-ico">∿</span> Mutual Funds</span>
+              <span class="caret-arrow">▾</span>
+            </a>
+            <div class="nav-submenu">
+              <a href="#" data-nav="mutual-funds">• Live MF NAV</a>
+            </div>
+          </div>
+
+          <!-- 4. Report -->
+          <div class="nav-group">
+            <a href="#" class="nav-parent-toggle" onclick="toggleSidebarGroup(event, this)">
+              <span class="nav-parent-left"><span class="nav-ico">📊</span> Report</span>
+              <span class="caret-arrow">▾</span>
+            </a>
+            <div class="nav-submenu">
+              <a href="#" data-nav="reports" data-rep-tab="my-sips">• My SIP’s</a>
+              <a href="#" data-nav="reports" data-rep-tab="my-folios">• My Folios</a>
+              <a href="#" data-nav="reports" data-rep-tab="profit-loss">• Profit &amp; Loss</a>
+              <a href="#" data-nav="reports" data-rep-tab="portfolio-summary">• Portfolio Summary</a>
+            </div>
+          </div>
+
+          <!-- 5. New Offerings -->
+          <div class="nav-group">
+            <a href="#" class="nav-parent-toggle" onclick="toggleSidebarGroup(event, this)">
+              <span class="nav-parent-left"><span class="nav-ico">🏛</span> New Offerings</span>
+              <span class="caret-arrow">▾</span>
+            </a>
+            <div class="nav-submenu">
+              <a href="#" data-nav="nfo-ncd" data-offer-jump="nfo">• Latest NFO</a>
+              <a href="#" data-nav="nfo-ncd" data-offer-jump="ncd">• High-Yield NCD</a>
+              <a href="#" data-nav="sif">• SIF (Min ₹10L)</a>
+            </div>
+          </div>
+
+          <!-- 6. Planning Tools -->
+          <div class="nav-group">
+            <a href="#" class="nav-parent-toggle" onclick="toggleSidebarGroup(event, this)">
+              <span class="nav-parent-left"><span class="nav-ico">🧮</span> Planning Tools</span>
+              <span class="caret-arrow">▾</span>
+            </a>
+            <div class="nav-submenu">
+              <a href="#" data-nav="calculators" data-calc-jump="sip">• SIP Calculator</a>
+              <a href="#" data-nav="calculators" data-calc-jump="lumpsum">• Lumpsum &amp; SWP</a>
+              <a href="#" data-nav="calculators" data-calc-jump="retirement">• Retirement Goal</a>
+              <a href="#" data-nav="calculators" data-calc-jump="child">• Child Education</a>
+            </div>
+          </div>
+
+          <!-- 7. Advisor Admin -->
+          <div class="nav-group hidden-form" id="adminNavMenuLink">
+            <a href="#" class="nav-parent-toggle admin-nav-highlight" onclick="toggleSidebarGroup(event, this)">
+              <span class="nav-parent-left"><span class="nav-ico">👑</span> Advisor Admin</span>
+              <span class="caret-arrow">▾</span>
+            </a>
+            <div class="nav-submenu">
+              <a href="#" data-nav="advisor-admin" onclick="if(typeof loadAllClientsForAdmin==='function') loadAllClientsForAdmin();">• All Clients</a>
+            </div>
+          </div>
+
         </nav>
       </div>
-
 
       <!-- Bottom ARN Badge in Sidebar -->
       <div class="sidebar-bottom-arn">
@@ -233,15 +344,14 @@
             <button type="button" class="mobile-menu-btn" onclick="document.getElementById('leftSidebar').classList.toggle('open')">☰</button>
             <span class="crumb-muted">Dashboard</span> <span class="crumb-sep">/</span> <strong id="topPageCrumb">Overview</strong>
           </div>
-      </div>
+        </div>
 
-                <div class="header-right-actions">
+        <div class="header-right-actions">
           <!-- Client Login Button + Dropdown Menu -->
           <div class="client-menu-wrapper">
-           <button type="button" class="btn-client-login-dark" id="vwLoginTrigger" onclick="if(!localStorage.getItem('vw_logged_user')){ var m=document.getElementById('view-client-auth'); m.style.display='flex'; m.classList.add('active'); } else { handleHeaderAuthClick(event); }">
-  🔒 Client Login
-</button>
-
+            <button type="button" class="btn-client-login-dark" id="vwLoginTrigger" onclick="if(!localStorage.getItem('vw_logged_user')){ var m=document.getElementById('view-client-auth'); m.style.display='flex'; m.classList.add('active'); } else { handleHeaderAuthClick(event); }">
+              🔒 Client Login
+            </button>
 
             <div id="clientDropdownMenu" class="client-dropdown-menu hidden-form">
               <button type="button" class="dropdown-item" onclick="openProfileModal(); closeClientDropdown();">
@@ -261,7 +371,6 @@
             <span id="headerProfileFallback">👤</span>
           </button>
         </div>
-
       </header>
 
       <!-- ==================== 1. DASHBOARD VIEW ==================== -->
@@ -295,7 +404,7 @@
               <p>Plan your retirement, children's education, or wealth goals with systematic, disciplined investing.</p>
             </div>
 
-            <div class="service-box-card" onclick="document.getElementById('clientAuthBtn').click()">
+            <div class="service-box-card" data-nav="reports" data-rep-tab="portfolio-summary">
               <div class="gold-line-icon">💼</div>
               <h3>Portfolio Tracking</h3>
               <p>Consolidated, transparent view of your mutual fund investments and historical performance.</p>
@@ -448,6 +557,102 @@
                   <button type="button" class="btn-navy-solid" onclick="investCurrentSchemeWhatsApp()">Invest in Scheme</button>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2B. BSE StAR MF VIEW ==================== -->
+      <section id="view-bse-star" class="page-view">
+        <div class="content-wrap">
+          <div class="section-head-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h2>🏦 BSE StAR MF — Investor Onboarding &amp; Orders</h2>
+              <p>Manage KYC registration, investor profile, bank mandates, and order status • ARN-148293</p>
+            </div>
+            <div class="filter-tabs" id="bseSubTabs">
+              <button type="button" class="tab-btn active" data-bse-panel="new-kyc" onclick="switchSubPanel('bse', 'new-kyc', this)">New KYC</button>
+              <button type="button" class="tab-btn" data-bse-panel="profile-list" onclick="switchSubPanel('bse', 'profile-list', this)">Profile List</button>
+              <button type="button" class="tab-btn" data-bse-panel="mandate-list" onclick="switchSubPanel('bse', 'mandate-list', this)">Mandate List</button>
+              <button type="button" class="tab-btn" data-bse-panel="my-orders" onclick="switchSubPanel('bse', 'my-orders', this)">My Orders</button>
+              <button type="button" class="tab-btn" data-bse-panel="kyc-status" onclick="switchSubPanel('bse', 'kyc-status', this)">KYC Status</button>
+            </div>
+          </div>
+
+          <div class="panel-card" id="bseContentCard">
+            <div id="bse-panel-new-kyc" class="subpanel-block">
+              <div class="panel-header"><span class="panel-title">Initiate Paperless e-KYC (BSE StAR MF)</span></div>
+              <p style="font-size:13px; color:#6B7280; margin-bottom:14px;">Complete your 100% digital CKYC &amp; FATCA onboarding in under 3 minutes.</p>
+              <button type="button" class="btn-gold-cta" onclick="openWhatsApp('Hello Vijora Wealth, please share my BSE StAR MF New KYC onboarding link.')">Start Digital KYC via Advisor →</button>
+            </div>
+
+            <div id="bse-panel-profile-list" class="subpanel-block" style="display:none;">
+              <div class="panel-header"><span class="panel-title">Registered BSE UCC Profiles</span></div>
+              <p style="font-size:13px; color:#6B7280; margin-bottom:14px;">Your linked Unique Client Codes (UCC) and tax status profiles will display here once activated.</p>
+              <button type="button" class="btn-navy-solid" onclick="openProfileModal()">View My Registered Details</button>
+            </div>
+
+            <div id="bse-panel-mandate-list" class="subpanel-block" style="display:none;">
+              <div class="panel-header"><span class="panel-title">Bank e-Mandate / NACH Registrations</span></div>
+              <p style="font-size:13px; color:#6B7280; margin-bottom:14px;">Register an automated e-NACH / UPI Autopay mandate for seamless monthly SIP deductions.</p>
+              <button type="button" class="btn-gold-cta" onclick="openWhatsApp('Hello Vijora Wealth, please generate a new BSE e-Mandate registration link for my account.')">Register New e-Mandate →</button>
+            </div>
+
+            <div id="bse-panel-my-orders" class="subpanel-block" style="display:none;">
+              <div class="panel-header"><span class="panel-title">BSE StAR MF Order Book</span></div>
+              <p style="font-size:13px; color:#6B7280;">No pending purchase, redemption, or switch orders found for today.</p>
+            </div>
+
+            <div id="bse-panel-kyc-status" class="subpanel-block" style="display:none;">
+              <div class="panel-header"><span class="panel-title">Check PAN KYC Validation Status</span></div>
+              <div class="inline-action-row" style="max-width:420px; margin-top:10px;">
+                <input type="text" id="kycCheckPanInput" placeholder="Enter 10-digit PAN (e.g. ABCDE1234F)" maxlength="10" style="text-transform:uppercase; padding:9px 12px; border:1px solid #D1D5DB; border-radius:6px; flex:1;" />
+                <button type="button" class="btn-navy-solid" onclick="const p=document.getElementById('kycCheckPanInput').value.toUpperCase(); if(p.length===10){ openWhatsApp('Please verify KYC status for PAN: ' + p); } else { alert('Please enter a valid 10-character PAN.'); }">Verify PAN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2C. REPORT VIEW ==================== -->
+      <section id="view-reports" class="page-view">
+        <div class="content-wrap">
+          <div class="section-head-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h2>📊 Client Portfolio &amp; Transaction Reports</h2>
+              <p>Consolidated SIPs, Folio holdings, Capital Gains, and Portfolio Valuation • ARN-148293</p>
+            </div>
+            <div class="filter-tabs" id="reportSubTabs">
+              <button type="button" class="tab-btn active" data-rep-panel="my-sips" onclick="switchSubPanel('rep', 'my-sips', this)">My SIP’s</button>
+              <button type="button" class="tab-btn" data-rep-panel="my-folios" onclick="switchSubPanel('rep', 'my-folios', this)">My Folios</button>
+              <button type="button" class="tab-btn" data-rep-panel="profit-loss" onclick="switchSubPanel('rep', 'profit-loss', this)">Profit &amp; Loss</button>
+              <button type="button" class="tab-btn" data-rep-panel="portfolio-summary" onclick="switchSubPanel('rep', 'portfolio-summary', this)">Portfolio Summary</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div id="rep-panel-my-sips" class="subpanel-block">
+              <div class="panel-header"><span class="panel-title">Active Systematic Investment Plans (My SIP’s)</span></div>
+              <p style="font-size:13px; color:#6B7280; margin-bottom:14px;">View all running monthly SIP installments, next debit dates, and bank mandates.</p>
+              <button type="button" class="btn-navy-solid" onclick="openWhatsApp('Hello Vijora Wealth, please send my active SIP schedule statement.')">Request SIP Statement on WhatsApp</button>
+            </div>
+
+            <div id="rep-panel-my-folios" class="subpanel-block" style="display:none;">
+              <div class="panel-header"><span class="panel-title">AMC Folio Directory (My Folios)</span></div>
+              <p style="font-size:13px; color:#6B7280; margin-bottom:14px;">All CAMS and KFintech mutual fund folios mapped under ARN-148293.</p>
+              <button type="button" class="btn-navy-solid" onclick="openWhatsApp('Hello Vijora Wealth, please share my consolidated Folio list.')">Request Folio Statement</button>
+            </div>
+
+            <div id="rep-panel-profit-loss" class="subpanel-block" style="display:none;">
+              <div class="panel-header"><span class="panel-title">Realized &amp; Unrealized Profit &amp; Loss Report</span></div>
+              <p style="font-size:13px; color:#6B7280; margin-bottom:14px;">Financial year capital gains (STCG / LTCG) and scheme-wise absolute return breakdown.</p>
+              <button type="button" class="btn-gold-cta" onclick="openWhatsApp('Hello Vijora Wealth, please send my FY Capital Gains & P&L statement.')">Request P&amp;L Tax Report</button>
+            </div>
+
+            <div id="rep-panel-portfolio-summary" class="subpanel-block" style="display:none;">
+              <div class="panel-header"><span class="panel-title">Consolidated Portfolio Valuation Summary</span></div>
+              <p style="font-size:13px; color:#6B7280; margin-bottom:14px;">Asset allocation across Equity, Debt, Hybrid, and XIRR performance summary.</p>
+              <button type="button" class="btn-gold-cta" onclick="openWhatsApp('Hello Vijora Wealth, please share my latest Portfolio Valuation Summary PDF.')">Get Consolidated Summary PDF</button>
             </div>
           </div>
         </div>
@@ -728,148 +933,184 @@
         </div>
       </section>
 
-<!-- ==================== ADVISOR ADMIN PANEL VIEW ==================== -->
-<section id="view-advisor-admin" class="page-view">
-  <div class="section-head-row flex-between">
-    <div>
-      <h2>👑 Advisor Admin — Client Directory</h2>
-      <p>Manage registered investors, view PAN/KYC details & send birthday/anniversary wishes</p>
-    </div>
-    <button type="button" class="btn-navy-solid" onclick="loadAllClientsForAdmin()">🔄 Refresh List</button>
-  </div>
+      <!-- ==================== ADVISOR ADMIN PANEL VIEW ==================== -->
+      <section id="view-advisor-admin" class="page-view">
+        <div class="section-head-row flex-between">
+          <div>
+            <h2>👑 Advisor Admin — Client Directory</h2>
+            <p>Manage registered investors, view PAN/KYC details &amp; send birthday/anniversary wishes</p>
+          </div>
+          <button type="button" class="btn-navy-solid" onclick="loadAllClientsForAdmin()">🔄 Refresh List</button>
+        </div>
 
-  <!-- KPI SUMMARY CARDS -->
-  <div class="three-cards-grid">
-    <div class="service-box-card">
-      <div class="gold-line-icon">👥</div>
-      <h3 id="adminTotalClients">0</h3>
-      <p>Total Registered Clients</p>
-    </div>
-    <div class="service-box-card">
-      <div class="gold-line-icon">🪪</div>
-      <h3 id="adminVerifiedPan">0</h3>
-      <p>PAN Verified Accounts</p>
-    </div>
-    <div class="service-box-card">
-      <div class="gold-line-icon">🎂</div>
-      <h3 id="adminSpecialDates">0</h3>
-      <p>Clients with DOB / Anniversary</p>
-    </div>
-  </div>
+        <div class="three-cards-grid">
+          <div class="service-box-card">
+            <div class="gold-line-icon">👥</div>
+            <h3 id="adminTotalClients">0</h3>
+            <p>Total Registered Clients</p>
+          </div>
+          <div class="service-box-card">
+            <div class="gold-line-icon">🪪</div>
+            <h3 id="adminVerifiedPan">0</h3>
+            <p>PAN Verified Accounts</p>
+          </div>
+          <div class="service-box-card">
+            <div class="gold-line-icon">🎂</div>
+            <h3 id="adminSpecialDates">0</h3>
+            <p>Clients with DOB / Anniversary</p>
+          </div>
+        </div>
 
-  <!-- SEARCH & CLIENTS TABLE -->
-  <div class="panel-card">
-    <div class="panel-header flex-between">
-      <span class="panel-title">Registered Investors List</span>
-      <input
-        type="text"
-        id="adminClientSearch"
-        placeholder="Search by Name, PAN, Mobile or Email..."
-        oninput="filterAdminClientsTable()"
-        style="padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 12.5px; width: 260px;"
-      />
-    </div>
+        <div class="panel-card">
+          <div class="panel-header flex-between">
+            <span class="panel-title">Registered Investors List</span>
+            <input
+              type="text"
+              id="adminClientSearch"
+              placeholder="Search by Name, PAN, Mobile or Email..."
+              oninput="filterAdminClientsTable()"
+              style="padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 12.5px; width: 260px;"
+            />
+          </div>
 
-    <div class="admin-table-wrap">
-      <table class="admin-clients-table">
-        <thead>
-          <tr>
-            <th>Client Name</th>
-            <th>PAN Number</th>
-            <th>Contact & Email</th>
-            <th>Date of Birth</th>
-            <th>Anniversary</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="adminClientsTbody">
-          <tr>
-            <td colspan="6" style="text-align:center; padding:24px; color:#6B7280;">
-              Click "Advisor Admin" or "Refresh List" to load clients.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
+          <div class="admin-table-wrap">
+            <table class="admin-clients-table">
+              <thead>
+                <tr>
+                  <th>Client Name</th>
+                  <th>PAN Number</th>
+                  <th>Contact &amp; Email</th>
+                  <th>Date of Birth</th>
+                  <th>Anniversary</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminClientsTbody">
+                <tr>
+                  <td colspan="6" style="text-align:center; padding:24px; color:#6B7280;">
+                    Click "Advisor Admin" or "Refresh List" to load clients.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-       
       <!-- SINGLE-LINE CLEAN COMPANY DETAILS FOOTER -->
       <footer class="single-line-footer">
-        Vijora Wealth | AMFI Registered Mutual Fund Distributor (ARN-148293) | <a href="https://vijorawealth.com" target="_blank">www.vijorawealth.com</a> | Mutual Fund investments are subject to market risks, read all scheme related documents carefully.
+        Vijora Wealth | AMFI Registered Mutual Fund Distributor (ARN-148293) | <a href="https://vijorawealth.com" target="_blank">vijorawealth.com</a> | Mutual Fund investments are subject to market risks, read all scheme related documents carefully.
       </footer>
 
     </div>
   </div>
 
-<!-- ==================== CLIENT MY PROFILE MODAL ==================== -->
-<div id="view-client-profile" class="auth-modal-overlay">
-  <div class="auth-card">
-    <div class="auth-modal-top">
-      <div class="modal-brand">
-        <span class="monogram-w">W</span>
-        <div>
-          <strong>VIJORA WEALTH</strong>
-          <small>CLIENT PROFILE & KYC DETAILS</small>
-        </div>
-      </div>
-      <button type="button" class="modal-close-btn" onclick="closeProfileModal()">✕</button>
-    </div>
-
-    <div class="auth-form">
-      <h2>My Profile</h2>
-      <p class="auth-subtitle">Update your profile photo, Date of Birth & Marriage Anniversary</p>
-
-      <form onsubmit="saveClientProfile(event)">
-        <div class="profile-photo-section">
-          <div class="photo-preview-circle">
-            <img id="modalPhotoPreview" class="hidden-form" src="" alt="Profile Photo" />
-            <span id="modalPhotoInitials">VW</span>
-          </div>
+  <!-- ==================== CLIENT MY PROFILE MODAL ==================== -->
+  <div id="view-client-profile" class="auth-modal-overlay">
+    <div class="auth-card">
+      <div class="auth-modal-top">
+        <div class="modal-brand">
+          <span class="monogram-w">W</span>
           <div>
-            <label for="profPhotoInput" class="btn-gold" style="display:inline-block; cursor:pointer;">📷 Upload Photo</label>
-            <input type="file" id="profPhotoInput" accept="image/*" class="hidden-form" onchange="previewClientPhoto(event)" />
-            <span class="photo-hint">JPG or PNG (Square photo works best)</span>
+            <strong>VIJORA WEALTH</strong>
+            <small>CLIENT PROFILE &amp; KYC DETAILS</small>
           </div>
         </div>
+        <button type="button" class="modal-close-btn" onclick="closeProfileModal()">✕</button>
+      </div>
 
-        <div class="form-group">
-          <label>Full Name (As per PAN)</label>
-          <input type="text" id="profEditName" class="readonly-field" readonly />
-        </div>
+      <div class="auth-form">
+        <h2>My Profile</h2>
+        <p class="auth-subtitle">Update your profile photo, Date of Birth &amp; Marriage Anniversary</p>
 
-        <div class="form-row-dual">
-          <div class="form-group">
-            <label>PAN Number</label>
-            <input type="text" id="profEditPan" class="readonly-field upper-input" readonly />
+        <form onsubmit="saveClientProfile(event)">
+          <div class="profile-photo-section">
+            <div class="photo-preview-circle">
+              <img id="modalPhotoPreview" class="hidden-form" src="" alt="Profile Photo" />
+              <span id="modalPhotoInitials">VW</span>
+            </div>
+            <div>
+              <label for="profPhotoInput" class="btn-gold" style="display:inline-block; cursor:pointer;">📷 Upload Photo</label>
+              <input type="file" id="profPhotoInput" accept="image/*" class="hidden-form" onchange="previewClientPhoto(event)" />
+              <span class="photo-hint">JPG or PNG (Square photo works best)</span>
+            </div>
           </div>
-          <div class="form-group">
-            <label>Mobile Number</label>
-            <input type="tel" id="profEditMobile" placeholder="10-digit mobile" />
-          </div>
-        </div>
 
-        <div class="form-row-dual">
           <div class="form-group">
-            <label>Date of Birth (DOB)</label>
-            <input type="date" id="profEditDob" />
+            <label>Full Name (As per PAN)</label>
+            <input type="text" id="profEditName" class="readonly-field" readonly />
           </div>
-          <div class="form-group">
-            <label>Marriage Anniversary</label>
-            <input type="date" id="profEditAnniversary" />
-          </div>
-        </div>
 
-        <button type="submit" id="btn-save-profile" class="btn-navy full-btn" style="margin-top:6px;">
-          Save Profile Details ✓
-        </button>
-      </form>
+          <div class="form-row-dual">
+            <div class="form-group">
+              <label>PAN Number</label>
+              <input type="text" id="profEditPan" class="readonly-field upper-input" readonly />
+            </div>
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <input type="tel" id="profEditMobile" placeholder="10-digit mobile" />
+            </div>
+          </div>
+
+          <div class="form-row-dual">
+            <div class="form-group">
+              <label>Date of Birth (DOB)</label>
+              <input type="date" id="profEditDob" />
+            </div>
+            <div class="form-group">
+              <label>Marriage Anniversary</label>
+              <input type="date" id="profEditAnniversary" />
+            </div>
+          </div>
+
+          <button type="submit" id="btn-save-profile" class="btn-navy full-btn" style="margin-top:6px;">
+            Save Profile Details ✓
+          </button>
+        </form>
+      </div>
     </div>
   </div>
-</div>
 
-   
+  <!-- INLINE SIDEBAR ACCORDION & SUB-TAB CONTROLLER -->
+  <script>
+    function toggleSidebarGroup(e, el) {
+      e.preventDefault();
+      const group = el.closest('.nav-group');
+      if (!group) return;
+      const isOpen = group.classList.contains('open');
+      document.querySelectorAll('#mainNav .nav-group').forEach(g => g.classList.remove('open'));
+      if (!isOpen) group.classList.add('open');
+    }
+
+    function switchSubPanel(prefix, panelId, btnEl) {
+      const container = btnEl ? btnEl.closest('.content-wrap') : document;
+      container.querySelectorAll('.subpanel-block').forEach(p => p.style.display = 'none');
+      const target = document.getElementById(prefix + '-panel-' + panelId);
+      if (target) target.style.display = 'block';
+
+      if (btnEl && btnEl.parentElement) {
+        btnEl.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+    }
+
+    document.addEventListener('click', function(e) {
+      const bseLink = e.target.closest('[data-bse-tab]');
+      if (bseLink) {
+        const tabKey = bseLink.getAttribute('data-bse-tab');
+        const tabBtn = document.querySelector('#bseSubTabs [data-bse-panel="' + tabKey + '"]');
+        if (tabBtn) switchSubPanel('bse', tabKey, tabBtn);
+      }
+
+      const repLink = e.target.closest('[data-rep-tab]');
+      if (repLink) {
+        const tabKey = repLink.getAttribute('data-rep-tab');
+        const tabBtn = document.querySelector('#reportSubTabs [data-rep-panel="' + tabKey + '"]');
+        if (tabBtn) switchSubPanel('rep', tabKey, tabBtn);
+      }
+    });
+  </script>
+
   <script src="script.js"></script>
   <script src="auth.js"></script>
 </body>
