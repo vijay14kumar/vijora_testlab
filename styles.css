@@ -779,7 +779,7 @@ body {
 
 /* ==================== POPUP LOGIN & PROFILE MODALS (COMPACT FIT) ==================== */
 
-/* ==================== POPUP LOGIN & PROFILE MODALS (NO-SCROLL FIT) ==================== */
+/* ==================== POPUP LOGIN & PROFILE MODALS (VERTICALLY COMPRESSED) ==================== */
 .auth-modal-overlay {
   display: none;
   position: fixed;
@@ -789,7 +789,7 @@ body {
   z-index: 9999;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 6px;
 }
 
 .auth-modal-overlay.active {
@@ -799,51 +799,53 @@ body {
 #view-client-auth .auth-card,
 #view-client-profile .auth-card {
   width: 100%;
-  max-width: 470px;
+  max-width: 460px;
   background: #FFFFFF;
   border: 1px solid #E5E7EB;
-  border-top: 3px solid #C89B3C;
-  border-radius: 8px;
-  padding: 12px 16px;
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25);
-  overflow: visible;
+  border-top: 2.5px solid #C89B3C;
+  border-radius: 7px;
+  padding: 8px 14px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+  max-height: 96vh;
+  overflow-y: auto;
 }
 
 .auth-modal-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .modal-brand {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   background: #0B1F3A;
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: 4px;
   color: #FFF;
 }
 
-.monogram-w { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 500; color: #C89B3C; line-height: 1; }
-.modal-brand strong { display: block; font-size: 9px; font-weight: 500; color: #C89B3C; letter-spacing: 0.4px; }
-.modal-brand small { display: block; font-size: 5.5px; color: #CBD5E1; }
+.monogram-w { font-family: 'Playfair Display', serif; font-size: 12px; font-weight: 500; color: #C89B3C; line-height: 1; }
+.modal-brand strong { display: block; font-size: 8.5px; font-weight: 500; color: #C89B3C; line-height: 1.1; }
+.modal-brand small { display: block; font-size: 5px; color: #CBD5E1; line-height: 1; }
 
 .modal-close-btn {
   background: #F3F4F6;
   border: none;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  font-size: 9.5px;
+  font-size: 9px;
+  line-height: 1;
   cursor: pointer;
 }
 
 .auth-tabs {
   display: flex;
   border-bottom: 1px solid #E5E7EB;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   gap: 4px;
 }
 
@@ -852,8 +854,8 @@ body {
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
-  padding: 4px;
-  font-size: 10px;
+  padding: 3px 4px;
+  font-size: 9.5px;
   font-weight: 500;
   color: #6B7280;
   cursor: pointer;
@@ -865,25 +867,27 @@ body {
 }
 
 .auth-form h2 {
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 500;
   color: #111827;
   margin-bottom: 1px;
+  line-height: 1.2;
 }
 
 .auth-subtitle {
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 300;
   color: #6B7280;
-  margin-bottom: 8px;
+  margin-bottom: 5px;
+  line-height: 1.2;
 }
 
-/* Registration Form ko 2-Column Grid me fit karne ke liye */
+/* Registration Form ko 2-Column Ultra-Compact Grid me fit karne ke liye */
 #register-form {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: 10px;
-  row-gap: 6px;
+  column-gap: 8px;
+  row-gap: 4px;
 }
 
 #register-form h2,
@@ -897,11 +901,11 @@ body {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 
 .form-group {
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 #register-form .form-group {
@@ -910,35 +914,40 @@ body {
 
 .form-group label {
   display: block;
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 500;
   color: #374151;
-  margin-bottom: 2px;
+  margin-bottom: 1px;
+  line-height: 1.2;
 }
 
 .form-group input {
   width: 100%;
-  padding: 5px 8px;
+  padding: 3.5px 7px;
   border: 1px solid #D1D5DB;
   border-radius: 4px;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 400;
+  line-height: 1.2;
+  height: 24px;
 }
 
 .form-group input::placeholder {
-  font-size: 9.5px;
+  font-size: 8.5px;
   color: #9CA3AF;
 }
 
 .inline-action-row {
   display: flex;
   gap: 4px;
+  align-items: center;
 }
 
 .inline-action-row .btn-gold,
 .inline-action-row .btn-navy {
-  padding: 4px 7px;
-  font-size: 9px;
+  padding: 0 7px;
+  height: 24px;
+  font-size: 8.5px;
   white-space: nowrap;
 }
 
@@ -955,13 +964,13 @@ body {
   border: 1px solid #D1D5DB;
   border-radius: 3px;
   padding: 1px 4px;
-  font-size: 8.5px;
+  font-size: 8px;
   font-weight: 500;
   cursor: pointer;
 }
 
 .forgot-link {
-  font-size: 9px;
+  font-size: 8.5px;
   color: #8A6D1B;
   text-decoration: none;
   font-weight: 500;
@@ -969,9 +978,10 @@ body {
 
 .otp-status-text {
   display: block;
-  margin-top: 2px;
+  margin-top: 1px;
   font-weight: 500;
-  font-size: 8.5px;
+  font-size: 8px;
+  line-height: 1.1;
 }
 
 #view-client-auth .btn-navy,
@@ -980,11 +990,11 @@ body {
   color: #FFF;
   border: none;
   border-radius: 4px;
-  padding: 6px 10px;
-  font-size: 10px;
+  padding: 5px 10px;
+  font-size: 9.5px;
   font-weight: 500;
   cursor: pointer;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 #view-client-auth .btn-gold,
@@ -993,18 +1003,19 @@ body {
   color: #111827;
   border: none;
   border-radius: 4px;
-  padding: 5px 8px;
-  font-size: 9.5px;
+  padding: 4px 8px;
+  font-size: 9px;
   font-weight: 500;
   cursor: pointer;
 }
 
 .auth-footer-note {
   text-align: center;
-  font-size: 8.5px;
+  font-size: 8px;
   font-weight: 300;
   color: #6B7280;
-  margin-top: 5px;
+  margin-top: 3px;
+  line-height: 1.2;
 }
 
 
