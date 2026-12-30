@@ -1,0 +1,75 @@
+{
+  "updatedAt": "30 Dec 2026 02:38 AM",
+  "nfos": [
+    {
+      "amc": "quant Mutual Fund",
+      "name": "Quant Money Market Fund",
+      "category": "Debt Scheme",
+      "openDate": "16 Dec 2026",
+      "closeDate": "30 Dec 2026",
+      "allotmentDate": "06 Jan 2027",
+      "minInvest": "₹500 / ₹5,000",
+      "status": "● Live NFO"
+    },
+    {
+      "amc": "Motilal Oswal Mutual Fund",
+      "name": "Motilal Oswal Nifty Energy Index Fund",
+      "category": "Index Fund",
+      "openDate": "22 Dec 2026",
+      "closeDate": "31 Dec 2026",
+      "allotmentDate": "07 Jan 2027",
+      "minInvest": "₹500 / ₹5,000",
+      "status": "● Live NFO"
+    },
+    {
+      "amc": "HDFC Mutual Fund",
+      "name": "HDFC Bse Capital Markets Etf",
+      "category": "ETF (Exchange Traded Fund)",
+      "openDate": "24 Dec 2026",
+      "closeDate": "04 Jan 2027",
+      "allotmentDate": "11 Jan 2027",
+      "minInvest": "₹500 / ₹5,000",
+      "status": "● Live NFO"
+    },
+    {
+      "amc": "SBI Mutual Fund",
+      "name": "SBI MSCI India ETF FOF",
+      "category": "Fund of Funds (FoF)",
+      "openDate": "01 Jan 2027",
+      "closeDate": "14 Jan 2027",
+      "allotmentDate": "21 Jan 2027",
+      "minInvest": "₹500 / ₹5,000",
+      "status": "🕒 Upcoming NFO"
+    },
+    {
+      "amc": "Canara Robeco Mutual Fund",
+      "name": "Canara Robeco Innovation Fund",
+      "category": "Equity / Open-Ended Scheme",
+      "openDate": "08 Jan 2027",
+      "closeDate": "22 Jan 2027",
+      "allotmentDate": "29 Jan 2027",
+      "minInvest": "₹500 / ₹5,000",
+      "status": "🕒 Upcoming NFO"
+    },
+    {
+      "amc": "Motilal Oswal Mutual Fund",
+      "name": "Motilal Oswal Silver ETF FOF-Dir (G)",
+      "category": "Fund of Funds (FoF)",
+      "openDate": "08 Jan 2027",
+      "closeDate": "22 Jan 2027",
+      "allotmentDate": "29 Jan 2027",
+      "minInvest": "₹500 / ₹5,000",
+      "status": "🕒 Upcoming NFO"
+    },
+    {
+      "amc": "Carnelian Mutual Fund",
+      "name": "Carnelian Flexi Cap Fund",
+      "category": "Equity / Open-Ended Scheme",
+      "openDate": "15 Jan 2027",
+      "closeDate": "22 Jan 2027",
+      "allotmentDate": "29 Jan 2027",
+      "minInvest": "₹500 / ₹5,000",
+      "status": "🕒 Upcoming NFO"
+    }
+  ]
+}
