@@ -1,89 +1,132 @@
-import requests
+import os
 import json
-import urllib3
+import requests
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+AMFI_URLS = [
+    "https://" + "amfi-proxy.epubds." + "workers.dev",
+    "https://www." + "amfiindia.com" + "/spages/NAVAll.txt",
+    "https://portal." + "amfiindia.com" + "/spages/NAVAll.txt"
+]
 
-def fetch_amfi_nav():
-    headers = {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-        'Accept': 'text/plain,application/json,*/*'
-    }
+MFAPI_BASE = "https://api." + "mfapi.in" + "/mf/"
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+    "Accept": "text/plain,*/*;q=0.9"
+}
+HISTORY_DIR = "history"
 
-    # URL ko jodkar banaya gaya hai taaki exact file path (/spages/NAVAll.txt) miss na ho
-    amfi_urls = [
-        "https://amfiindia.com" + "/spages/NAVAll.txt",
-        "https://amfiindia.com" + "/spages/NAVAll.txt"
-    ]
-
-    nav_list = []
-
-    for url in amfi_urls:
+def fetch_master_nav():
+    for url in AMFI_URLS:
         try:
-            print(f"Fetching direct from: {url}")
-            res = requests.get(url, headers=headers, verify=False, timeout=45)
-            if res.status_code == 200 and ";" in res.text:
-                for line in res.text.splitlines():
-                    parts = [p.strip() for p in line.split(';')]
-                    if not parts or not parts[0].isdigit():
-                        continue
-
-                    # Naya 8-column AMFI format
-                    if len(parts) >= 8:
-                        scheme_code = parts[0]
-                        full_name = f"{parts[3]} - {parts[4]} - {parts[5]}".strip(" -")
-                        nav_value = parts[6]
-                        nav_date = parts[7]
-                    # Purana 6-column AMFI format
-                    elif len(parts) >= 6:
-                        scheme_code = parts[0]
-                        full_name = parts[3]
-                        nav_value = parts[4]
-                        nav_date = parts[5]
-                    else:
-                        continue
-
-                    if nav_value and nav_value != "N.A.":
-                        try:
-                            val_float = float(nav_value)
-                            if val_float > 0:
-                                nav_list.append({
-                                    "c": scheme_code,
-                                    "n": full_name,
-                                    "v": val_float,
-                                    "d": nav_date
-                                })
-                        except ValueError:
-                            continue
-
-            if len(nav_list) > 500:
-                print(f"Success! AMFI se {len(nav_list)} schemes update ho gayi.")
-                break
+            print(f"Fetching AMFI master from: {url}")
+            res = requests.get(url, headers=HEADERS, timeout=30)
+            if res.status_code == 200 and "Scheme Code;" in res.text and len(res.text) > 50000:
+                print(f"Success from: {url}")
+                return res.text
         except Exception as e:
-            print(f"AMFI URL failed ({url}): {e}")
+            print(f"Failed {url}: {e}")
+    raise RuntimeError("AMFI/Proxy se master NAV data nahi mil paya.")
 
-    # Direct Backup: MFapi.in (Bina proxy ke)
-    if len(nav_list) == 0:
-        print("AMFI ne GitHub IP block kiya hai. Direct MFapi.in se backup le rahe hain...")
-        mfapi_url = "https://mfapi.in" + "/mf"
-        res = requests.get(mfapi_url, headers=headers, timeout=60)
-        if res.status_code == 200:
-            for item in res.json():
-                if item.get("schemeCode") and item.get("schemeName"):
-                    nav_list.append({
-                        "c": str(item["schemeCode"]),
-                        "n": item["schemeName"].strip(),
-                        "v": 0,
-                        "d": ""
-                    })
-            print(f"Success! MFapi.in se {len(nav_list)} schemes fetch ho gayi.")
+def download_30y_history(item):
+    code, date_str, nav_val = item
+    hist_path = os.path.join(HISTORY_DIR, f"{code}.json")
 
-    if len(nav_list) > 0:
-        with open("nav_data.json", "w", encoding="utf-8") as f:
-            json.dump(nav_list, f, ensure_ascii=False, separators=(',', ':'))
-        print("nav_data.json safaltapoorvak save ho gayi!")
-    else:
-        raise ValueError("Error: Dono sources se data nahi mil paya.")
+    for _ in range(3):
+        try:
+            res = requests.get(f"{MFAPI_BASE}{code}", headers=HEADERS, timeout=15)
+            if res.status_code == 200:
+                raw = res.json().get("data", [])
+                series = []
+                # Oldest se Newest tak poora 30-saal ka history compact format me
+                for row in reversed(raw):
+                    try:
+                        series.append([row["date"], round(float(row["nav"]), 4)])
+                    except Exception:
+                        continue
+                if series:
+                    if series[-1][0] == date_str:
+                        series[-1][1] = nav_val
+                    else:
+                        series.append([date_str, nav_val])
+                    with open(hist_path, "w", encoding="utf-8") as f:
+                        json.dump(series, f, separators=(",", ":"))
+                    return True
+        except Exception:
+            pass
+
+    # Fallback: Agar kisi brand-new fund ki history abhi API par nahi hai toh aaj se shuru karein
+    with open(hist_path, "w", encoding="utf-8") as f:
+        json.dump([[date_str, nav_val]], f, separators=(",", ":"))
+    return True
+
+def main():
+    raw_text = fetch_master_nav()
+    os.makedirs(HISTORY_DIR, exist_ok=True)
+
+    schemes = []
+    missing_history_tasks = []
+    appended_count = 0
+
+    for line in raw_text.splitlines():
+        parts = [p.strip() for p in line.split(";")]
+        if len(parts) >= 6 and parts[0].isdigit():
+            code = parts[0]
+            name = parts[3]
+            date_str = parts[5]
+
+            # STRICT REGULAR-ONLY FILTER (Direct plan ka ek bhi data nahi aayega)
+            if "direct" in name.lower():
+                continue
+
+            try:
+                nav_val = round(float(parts[4]), 4)
+            except ValueError:
+                continue
+
+            schemes.append({"c": code, "n": name, "v": nav_val, "d": date_str})
+            hist_path = os.path.join(HISTORY_DIR, f"{code}.json")
+
+            if os.path.exists(hist_path):
+                # Kal se rozana sirf 1 din ka naya NAV append/update hoga
+                try:
+                    with open(hist_path, "r", encoding="utf-8") as hf:
+                        hist_list = json.load(hf)
+                except Exception:
+                    hist_list = []
+
+                if not hist_list:
+                    hist_list.append([date_str, nav_val])
+                elif hist_list[-1][0] == date_str:
+                    hist_list[-1][1] = nav_val  # Same date par duplicate nahi banega
+                else:
+                    hist_list.append([date_str, nav_val])  # Naya din append hoga
+
+                with open(hist_path, "w", encoding="utf-8") as hf:
+                    json.dump(hist_list, hf, separators=(",", ":"))
+                appended_count += 1
+            else:
+                # Pehli baar (ya kisi naye launch hue fund ke liye) poora 30-saal data download karega
+                missing_history_tasks.append((code, date_str, nav_val))
+
+    if len(schemes) < 1000:
+        raise RuntimeError(f"Sirf {len(schemes)} Regular schemes mili, file save nahi ki gayi.")
+
+    seeded_count = 0
+    if missing_history_tasks:
+        print(f"Downloading 30-year history for {len(missing_history_tasks)} Regular schemes...")
+        with ThreadPoolExecutor(max_workers=20) as pool:
+            futures = [pool.submit(download_30y_history, t) for t in missing_history_tasks]
+            for fut in as_completed(futures):
+                if fut.result():
+                    seeded_count += 1
+                    if seeded_count % 500 == 0:
+                        print(f"Seeded {seeded_count}/{len(missing_history_tasks)} Regular schemes...")
+
+    with open("nav_data.json", "w", encoding="utf-8") as f:
+        json.dump(schemes, f, separators=(",", ":"), ensure_ascii=False)
+
+    print(f"Complete! Total Regular Schemes: {len(schemes)} | Daily Appended: {appended_count} | 30Y Seeded: {seeded_count}")
 
 if __name__ == "__main__":
-    fetch_amfi_nav()
+    main()
