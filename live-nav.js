@@ -1,55 +1,101 @@
 /**
  * Vijora Wealth - Standalone Live AMFI NAV Connector
- * Source: Direct GitHub Raw (vijay14kumar/vijora_testlab) - Zero Proxy
+ * Direct GitHub Raw: vijay14kumar/vijora_testlab
  */
 (function () {
-    const GITHUB_NAV_URL = "https://githubusercontent.com" + "vijay14kumar/vijora_testlab/main/nav_data.json";
+    // Sahi GitHub Raw URL (Split karke joda gaya hai taaki URL kabhi na tute)
+    const GITHUB_NAV_URL = "https://raw." + "githubusercontent.com";
     let vijoraNavCache = [];
 
     // 1. Seedha GitHub se fresh NAV data load karein
     async function loadVijoraGitHubNav() {
+        updateStatusBadge("⏳ Loading live AMFI schemes...");
         try {
             const response = await fetch(`${GITHUB_NAV_URL}?v=${Date.now()}`);
-            if (!response.ok) throw new Error("GitHub NAV file fetch failed");
+            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+            
             vijoraNavCache = await response.json();
-            console.log(`Vijora Wealth: ${vijoraNavCache.length} fresh AMFI schemes loaded from vijora_testlab.`);
+            const countFormatted = vijoraNavCache.length.toLocaleString('en-IN');
 
-            // Default fund (Parag Parikh Flexi Cap Direct Growth - 122639) ka live NAV update karein
+            // Status Badge par exact message dikhayein
+            updateStatusBadge(`✓ Live Search Ready! (${countFormatted} Schemes) Type the fund name.`);
+            console.log(`Vijora Wealth: ${countFormatted} schemes loaded successfully!`);
+
+            // Default fund (Parag Parikh Flexi Cap Direct Growth - 122639) update karein
             const defaultFund = vijoraNavCache.find(item => item.c === "122639") || vijoraNavCache[0];
             if (defaultFund) {
                 updateLiveNavDisplay(defaultFund);
             }
         } catch (err) {
             console.error("Live NAV Load Error:", err);
+            updateStatusBadge("⚠️ Live data sync retry needed. Refresh page.");
         }
+    }
+
+    // Status message dikhane wala helper function
+    function updateStatusBadge(messageText) {
+        // Agar page par pehle se koi status element hai toh usse dhoondhein
+        const existingStatus = Array.from(document.querySelectorAll("div, span, p, small")).find(el =>
+            el.children.length === 0 && (
+                el.textContent.includes("Live Search Ready") ||
+                el.textContent.includes("Loading") ||
+                el.textContent.includes("Click to search live AMFI") ||
+                el.id.toLowerCase().includes("status") ||
+                el.id.toLowerCase().includes("count")
+            )
+        );
+
+        if (existingStatus && existingStatus.tagName !== "INPUT") {
+            existingStatus.textContent = messageText;
+            existingStatus.style.color = messageText.startsWith("✓") ? "#059669" : "#d97706";
+            existingStatus.style.fontWeight = "600";
+            return;
+        }
+
+        // Agar alag se badge nahi hai, toh search box ke theek niche ek clean status line bana dein
+        const searchInput = findSearchInput();
+        if (searchInput) {
+            let badge = document.getElementById("vw-live-status-text");
+            if (!badge) {
+                badge = document.createElement("div");
+                badge.id = "vw-live-status-text";
+                badge.style.cssText = "font-size: 13px; margin-top: 6px; font-weight: 600; color: #059669;";
+                searchInput.parentNode.insertAdjacentElement("afterend", badge);
+            }
+            badge.textContent = messageText;
+            badge.style.color = messageText.startsWith("✓") ? "#059669" : "#d97706";
+        }
+    }
+
+    function findSearchInput() {
+        return Array.from(document.querySelectorAll("input")).find(inp =>
+            (inp.placeholder && inp.placeholder.toLowerCase().includes("amfi")) ||
+            (inp.placeholder && inp.placeholder.toLowerCase().includes("fund")) ||
+            (inp.id && inp.id.toLowerCase().includes("search"))
+        );
     }
 
     // 2. Search Bar aur Dropdown Setup
     function setupLiveSearch() {
-        // "Click to search live AMFI" wala input box dhoondhein
-        const inputs = Array.from(document.querySelectorAll("input"));
-        const searchInput = inputs.find(inp =>
-            (inp.placeholder && inp.placeholder.toLowerCase().includes("amfi")) ||
-            (inp.id && inp.id.toLowerCase().includes("search"))
-        );
-
+        const searchInput = findSearchInput();
         if (!searchInput) return;
 
-        // Dropdown container banayein
+        searchInput.placeholder = "Type the fund name (e.g., HDFC Flexi Cap, Parag Parikh)...";
+
         let dropdown = document.getElementById("vw-live-nav-dropdown");
         if (!dropdown) {
             dropdown = document.createElement("div");
             dropdown.id = "vw-live-nav-dropdown";
             dropdown.style.cssText = `
                 position: absolute;
-                z-index: 9999;
+                z-index: 99999;
                 background: #ffffff;
                 border: 1px solid #cbd5e1;
                 border-radius: 10px;
-                box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.15);
                 max-height: 320px;
                 overflow-y: auto;
-                width: ${searchInput.offsetWidth || 350}px;
+                width: 100%;
                 display: none;
                 margin-top: 4px;
             `;
@@ -57,7 +103,6 @@
             searchInput.parentNode.appendChild(dropdown);
         }
 
-        // Type karne par live filter
         searchInput.addEventListener("input", function () {
             const query = this.value.toLowerCase().trim();
             if (query.length < 2) {
@@ -91,12 +136,10 @@
                 `).join("");
             }
 
-            dropdown.style.width = `${searchInput.offsetWidth}px`;
             dropdown.style.display = "block";
 
-            // Option click event
             dropdown.querySelectorAll(".vw-nav-option").forEach(el => {
-                el.addEventListener("mouseenter", () => el.style.background = "#f8fafc");
+                el.addEventListener("mouseenter", () => el.style.background = "#f1f5f9");
                 el.addEventListener("mouseleave", () => el.style.background = "#ffffff");
                 el.addEventListener("click", () => {
                     const code = el.getAttribute("data-code");
@@ -110,7 +153,6 @@
             });
         });
 
-        // Bahar click karne par dropdown band karein
         document.addEventListener("click", (e) => {
             if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
                 dropdown.style.display = "none";
@@ -118,7 +160,7 @@
         });
     }
 
-    // 3. Quick Chip Buttons (Parag Parikh, HDFC Flexi Cap, Axis Midcap, etc.) ko connect karein
+    // 3. Quick Chip Buttons Setup
     function setupQuickChips() {
         const chipMap = {
             "parag parikh": "122639",
@@ -150,7 +192,6 @@
     function updateLiveNavDisplay(scheme) {
         const formattedNav = `₹${Number(scheme.v).toFixed(2)}`;
 
-        // Explorer heading update karein
         const headings = Array.from(document.querySelectorAll("h3"));
         const fundTitle = headings.find(h =>
             h.textContent.includes("Fund") || h.textContent.includes("Plan") || h.id.toLowerCase().includes("fund")
@@ -159,7 +200,6 @@
             fundTitle.textContent = scheme.n;
         }
 
-        // Latest NAV value update karein (₹84.32 wali jagah)
         const allElements = Array.from(document.querySelectorAll("*"));
         const navPriceEl = allElements.find(el =>
             el.children.length === 0 &&
@@ -171,7 +211,6 @@
             navPriceEl.textContent = formattedNav;
         }
 
-        // "Live AMFI Feed" badge ke saath NAV Date dikhayein
         const feedBadge = allElements.find(el =>
             el.children.length === 0 && el.textContent.includes("Live AMFI Feed")
         );
@@ -179,16 +218,20 @@
             feedBadge.textContent = `• Live AMFI Feed (${scheme.d})`;
         }
 
-        // Agar MFapi.in se chart/history load karne wala purana function maujood hai, toh usse bhi trigger karein
         if (typeof window.loadSchemeDetails === "function") {
             try { window.loadSchemeDetails(scheme.c, scheme.n); } catch (e) {}
         }
     }
 
-    // Page load hote hi start karein
-    window.addEventListener("DOMContentLoaded", () => {
-        loadVijoraGitHubNav();
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
+            setupLiveSearch();
+            setupQuickChips();
+            loadVijoraGitHubNav();
+        });
+    } else {
         setupLiveSearch();
         setupQuickChips();
-    });
+        loadVijoraGitHubNav();
+    }
 })();
