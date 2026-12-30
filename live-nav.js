@@ -1,6 +1,5 @@
 /**
- * Vijora Wealth - Complete Live AMFI NAV & Interactive Chart Connector
- * Direct GitHub NAV + Interactive Hover Tooltip Historical Chart
+ * Vijora Wealth - Complete Live AMFI NAV & Interactive Hover Chart
  */
 (function () {
     const dec = (arr) => String.fromCharCode(...arr);
@@ -43,11 +42,17 @@
 
     // 2. Historical NAV data fetch karein
     async function fetchAndRenderChart(schemeCode) {
+        ensureChartContainer();
+        const box = document.getElementById("vw-nav-chart-box");
+        if (box) {
+            box.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#0f766e;font-weight:600;font-size:13px;">⏳ Loading NAV Growth Chart...</div>`;
+        }
+
         try {
             const res = await fetch(`${MFAPI_BASE}${schemeCode}`);
-            if (!res.ok) return;
+            if (!res.ok) throw new Error("History fetch failed");
             const json = await res.json();
-            if (!json || !Array.isArray(json.data) || json.data.length === 0) return;
+            if (!json || !Array.isArray(json.data) || json.data.length === 0) throw new Error("Empty history");
 
             currentHistoryData = json.data.map(d => ({
                 date: d.date,
@@ -57,11 +62,41 @@
             updateMetricsFromHistory(currentHistoryData);
             drawNavChart(activePeriod);
         } catch (err) {
-            console.warn("Chart data fetch error:", err);
+            if (box) {
+                box.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#64748b;font-size:13px;">Historical chart data abhi uplabdh nahi hai.</div>`;
+            }
         }
     }
 
-    // 3. 52-Week High, Low aur Trailing Returns update karein
+    // 3. Chart Box ko exact jagah par create karein (NAV Growth Chart ke niche)
+    function ensureChartContainer() {
+        if (document.getElementById("vw-nav-chart-box")) return;
+
+        const allEls = Array.from(document.querySelectorAll("*"));
+        const chartHeading = allEls.find(el =>
+            el.children.length === 0 && el.textContent.trim().includes("NAV Growth Chart")
+        );
+
+        if (!chartHeading) return;
+
+        // Us section ke andar koi purana canvas ho toh hide karein
+        const sectionBox = chartHeading.closest("div") || chartHeading.parentElement;
+        if (sectionBox) {
+            sectionBox.querySelectorAll("canvas").forEach(c => c.style.display = "none");
+        }
+
+        // "MAX" button dhoondhein taaki graph bilkul buttons ke niche aaye
+        const maxBtn = allEls.find(el => el.children.length === 0 && el.textContent.trim() === "MAX");
+        const anchorEl = (maxBtn && maxBtn.parentElement) ? maxBtn.parentElement : sectionBox;
+
+        const chartContainer = document.createElement("div");
+        chartContainer.id = "vw-nav-chart-box";
+        chartContainer.style.cssText = "width:100%; height:260px; margin-top:14px; margin-bottom:14px; position:relative; background:#f8fafc; border-radius:12px; padding:12px; border:1px solid #cbd5e1; user-select:none; box-sizing:border-box; display:block;";
+
+        anchorEl.insertAdjacentElement("afterend", chartContainer);
+    }
+
+    // 4. 52-Week High, Low aur Trailing Returns update karein
     function updateMetricsFromHistory(history) {
         if (history.length < 2) return;
         const latest = history[history.length - 1].nav;
@@ -120,10 +155,12 @@
         setReturnText("5-Year CAGR", r5y);
     }
 
-    // 4. Interactive SVG Graph with Mouse/Touch Hover Date & Price Tooltip
+    // 5. Interactive SVG Graph with Mouse/Touch Hover Date & Price Tooltip
     function drawNavChart(period) {
         activePeriod = period;
-        if (currentHistoryData.length === 0) return;
+        ensureChartContainer();
+        const chartContainer = document.getElementById("vw-nav-chart-box");
+        if (!chartContainer || currentHistoryData.length === 0) return;
 
         const daysMap = { "1M": 22, "3M": 66, "6M": 130, "1Y": 252, "3Y": 756, "5Y": 1260, "MAX": currentHistoryData.length };
         const count = daysMap[period] || 252;
@@ -132,26 +169,6 @@
         if (slice.length > 150) {
             const step = Math.ceil(slice.length / 150);
             slice = slice.filter((_, i) => i % step === 0 || i === slice.length - 1);
-        }
-
-        let chartContainer = document.getElementById("vw-nav-chart-box");
-        if (!chartContainer) {
-            const chartHeading = Array.from(document.querySelectorAll("*")).find(el =>
-                el.children.length === 0 && el.textContent.trim() === "NAV Growth Chart"
-            );
-            if (!chartHeading) return;
-
-            const parent = chartHeading.parentElement;
-            const existingCanvas = parent.querySelector("canvas");
-            chartContainer = document.createElement("div");
-            chartContainer.id = "vw-nav-chart-box";
-            chartContainer.style.cssText = "width:100%; height:250px; margin-top:12px; position:relative; background:#f8fafc; border-radius:12px; padding:12px; border:1px solid #e2e8f0; user-select:none;";
-
-            if (existingCanvas) {
-                existingCanvas.replaceWith(chartContainer);
-            } else {
-                parent.appendChild(chartContainer);
-            }
         }
 
         const minNav = Math.min(...slice.map(d => d.nav));
@@ -179,11 +196,11 @@
                 <span style="font-weight:700; color:${strokeColor};">${period} High: ₹${maxNav.toFixed(2)} | Low: ₹${minNav.toFixed(2)}</span>
                 <span>${endItem.date} (₹${endItem.nav.toFixed(2)})</span>
             </div>
-            <div id="vw-svg-wrapper" style="position:relative; width:100%; height:195px; cursor:crosshair;">
+            <div id="vw-svg-wrapper" style="position:relative; width:100%; height:205px; cursor:crosshair;">
                 <svg id="vw-chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%; height:100%; display:block; overflow:visible;">
                     <polygon points="${areaPoints}" fill="${fillColor}" />
                     <polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />
-                    <line id="vw-hover-line" x1="0" y1="${padY}" x2="0" y2="${h - padY}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" style="display:none;" />
+                    <line id="vw-hover-line" x1="0" y1="${padY}" x2="0" y2="${h - padY}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" style="display:none;" />
                     <circle id="vw-hover-dot" cx="0" cy="0" r="5" fill="${strokeColor}" stroke="#ffffff" stroke-width="2" style="display:none;" />
                 </svg>
                 <div id="vw-chart-tooltip" style="
@@ -205,7 +222,6 @@
             </div>
         `;
 
-        // Mouse aur Touch Hover Events Setup
         const wrapper = document.getElementById("vw-svg-wrapper");
         const hoverLine = document.getElementById("vw-hover-line");
         const hoverDot = document.getElementById("vw-hover-dot");
@@ -232,7 +248,6 @@
             `;
             tooltip.style.display = "block";
 
-            // Tooltip ko screen ke andar rakhne ke liye left/right auto adjust
             const tipWidth = tooltip.offsetWidth || 110;
             let tipLeft = relX + 12;
             if (tipLeft + tipWidth > rect.width) {
@@ -255,7 +270,7 @@
         wrapper.addEventListener("touchend", hideHover);
     }
 
-    // 5. Chart Timeframe Buttons (1M, 3M, 6M, 1Y, 3Y, 5Y, MAX)
+    // 6. Chart Timeframe Buttons
     function setupChartButtons() {
         const periods = ["1M", "3M", "6M", "1Y", "3Y", "5Y", "MAX"];
         const buttons = Array.from(document.querySelectorAll("button, span, a")).filter(el =>
@@ -278,7 +293,7 @@
         });
     }
 
-    // 6. Search Bar Setup
+    // 7. Search Bar Setup
     function getOrCreateSearchInput() {
         let input = Array.from(document.querySelectorAll("input")).find(inp =>
             (inp.placeholder && (
@@ -380,7 +395,7 @@
         });
     }
 
-    // 7. Quick Chip Buttons Setup
+    // 8. Quick Chip Buttons Setup
     function setupQuickChips() {
         const chipMap = {
             "parag parikh": "122639",
@@ -408,7 +423,7 @@
         });
     }
 
-    // 8. Main Display Update
+    // 9. Main Display Update
     function updateLiveNavDisplay(scheme) {
         const formattedNav = `₹${Number(scheme.v).toFixed(2)}`;
 
@@ -437,12 +452,14 @@
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => {
+            ensureChartContainer();
             setupLiveSearch();
             setupQuickChips();
             setupChartButtons();
             loadVijoraGitHubNav();
         });
     } else {
+        ensureChartContainer();
         setupLiveSearch();
         setupQuickChips();
         setupChartButtons();
