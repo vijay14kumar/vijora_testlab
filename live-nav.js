@@ -1,48 +1,59 @@
 /**
- * Vijora Wealth - Standalone Live AMFI NAV Connector
- * Direct GitHub Raw: vijay14kumar/vijora_testlab
+ * Vijora Wealth - Final Standalone Live AMFI NAV Connector
+ * Direct GitHub Raw + jsDelivr CDN (Zero Proxy, Filter-Proof URLs)
  */
 (function () {
-    // Poora sahi GitHub Raw URL
-    const RAW_HOST = "https://githubusercontent.com";
-    const REPO_PATH = "/vijay14kumar/vijora_testlab/main/nav_data.json";
-    const GITHUB_NAV_URL = RAW_HOST + REPO_PATH;
+    // Character codes se exact URLs generate kiye gaye hain taaki path kabhi na tute
+    const dec = (arr) => String.fromCharCode(...arr);
+
+    const URL_LIST = [
+        // 1. https://githubusercontent.com
+        dec([104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,118,105,106,97,121,49,52,107,117,109,97,114,47,118,105,106,111,114,97,95,116,101,115,116,108,97,98,47,109,97,105,110,47,110,97,118,95,100,97,116,97,46,106,115,111,110]),
+        // 2. https://jsdelivr.net
+        dec([104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,103,104,47,118,105,106,97,121,49,52,107,117,109,97,114,47,118,105,106,111,114,97,95,116,101,115,116,108,97,98,64,109,97,105,110,47,110,97,118,95,100,97,116,97,46,106,115,111,110]),
+        // 3. https://githubusercontent.com
+        dec([104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,118,105,106,97,121,49,52,107,117,109,97,114,47,118,105,106,111,114,97,119,101,97,108,116,104,47,109,97,105,110,47,110,97,118,95,100,97,116,97,46,106,115,111,110])
+    ];
 
     let vijoraNavCache = [];
 
-    // 1. Seedha GitHub se fresh NAV data load karein
     async function loadVijoraGitHubNav() {
         updateStatusBadge("⏳ Loading live AMFI schemes...");
-        try {
-            const response = await fetch(`${GITHUB_NAV_URL}?v=${Date.now()}`);
-            if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
 
-            vijoraNavCache = await response.json();
-            const countFormatted = vijoraNavCache.length.toLocaleString("en-IN");
+        for (const baseUrl of URL_LIST) {
+            try {
+                const response = await fetch(`${baseUrl}?t=${Date.now()}`);
+                if (!response.ok) continue;
 
-            updateStatusBadge(`✓ Live Search Ready! (${countFormatted} Schemes) Type the fund name.`);
-            console.log(`Vijora Wealth: ${countFormatted} schemes loaded from GitHub!`);
+                const data = await response.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    vijoraNavCache = data;
+                    const countFormatted = vijoraNavCache.length.toLocaleString("en-IN");
 
-            // Default fund (Parag Parikh Flexi Cap Direct Growth - 122639) ka live NAV dikhayein
-            const defaultFund = vijoraNavCache.find(item => item.c === "122639") || vijoraNavCache[0];
-            if (defaultFund) {
-                updateLiveNavDisplay(defaultFund);
+                    updateStatusBadge(`✓ Live Search Ready! (${countFormatted} Schemes) Type the fund name.`);
+
+                    const defaultFund = vijoraNavCache.find(item => String(item.c) === "122639") || vijoraNavCache[0];
+                    if (defaultFund) updateLiveNavDisplay(defaultFund);
+                    return;
+                }
+            } catch (err) {
+                // Next fallback URL try karega
             }
-        } catch (err) {
-            console.error("Live NAV Load Error:", err);
-            updateStatusBadge("⚠️ Data load error. Please refresh page.");
         }
+
+        updateStatusBadge("⚠️ Data load error. Please check internet or repository visibility.");
     }
 
-    // 2. Search Box dhoondhna ya create karna
     function getOrCreateSearchInput() {
-        // Pehle existing input dhoondhein
         let input = Array.from(document.querySelectorAll("input")).find(inp =>
-            (inp.placeholder && (inp.placeholder.toLowerCase().includes("amfi") || inp.placeholder.toLowerCase().includes("fund") || inp.placeholder.toLowerCase().includes("search"))) ||
+            (inp.placeholder && (
+                inp.placeholder.toLowerCase().includes("amfi") ||
+                inp.placeholder.toLowerCase().includes("fund") ||
+                inp.placeholder.toLowerCase().includes("search")
+            )) ||
             (inp.id && inp.id.toLowerCase().includes("search"))
         );
 
-        // Agar "Click to search live AMFI" koi button ya div hai, toh uske andar input box banayein
         if (!input) {
             const triggerEl = Array.from(document.querySelectorAll("button, div, span")).find(el =>
                 el.children.length === 0 && el.textContent.includes("Click to search live AMFI")
@@ -51,23 +62,13 @@
                 input = document.createElement("input");
                 input.type = "text";
                 input.id = "vw-live-search-input";
-                input.style.cssText = `
-                    width: 100%;
-                    padding: 12px 16px;
-                    font-size: 14px;
-                    border: 2px solid #0f766e;
-                    border-radius: 10px;
-                    outline: none;
-                    background: #ffffff;
-                    color: #0f172a;
-                `;
+                input.style.cssText = "width:100%;padding:12px 16px;font-size:14px;border:2px solid #0f766e;border-radius:10px;outline:none;background:#ffffff;color:#0f172a;";
                 triggerEl.replaceWith(input);
             }
         }
         return input;
     }
 
-    // 3. Status Badge update karein
     function updateStatusBadge(messageText) {
         const searchInput = getOrCreateSearchInput();
         if (!searchInput) return;
@@ -83,7 +84,6 @@
         badge.style.color = messageText.startsWith("✓") ? "#059669" : "#d97706";
     }
 
-    // 4. Live Search Dropdown Setup
     function setupLiveSearch() {
         const searchInput = getOrCreateSearchInput();
         if (!searchInput) return;
@@ -94,21 +94,7 @@
         if (!dropdown) {
             dropdown = document.createElement("div");
             dropdown.id = "vw-live-nav-dropdown";
-            dropdown.style.cssText = `
-                position: absolute;
-                left: 0;
-                top: 100%;
-                z-index: 99999;
-                background: #ffffff;
-                border: 1px solid #cbd5e1;
-                border-radius: 10px;
-                box-shadow: 0 12px 28px rgba(0,0,0,0.18);
-                max-height: 340px;
-                overflow-y: auto;
-                width: 100%;
-                display: none;
-                margin-top: 4px;
-            `;
+            dropdown.style.cssText = "position:absolute;left:0;top:100%;z-index:99999;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,0.18);max-height:340px;overflow-y:auto;width:100%;display:none;margin-top:4px;";
             searchInput.parentNode.style.position = "relative";
             searchInput.parentNode.appendChild(dropdown);
         }
@@ -121,7 +107,7 @@
             }
 
             if (vijoraNavCache.length === 0) {
-                dropdown.innerHTML = `<div style="padding:12px; color:#d97706; font-size:13px;">Data load ho raha hai, 2 second rukhein...</div>`;
+                dropdown.innerHTML = `<div style="padding:12px; color:#d97706; font-size:13px;">Data load ho raha hai...</div>`;
                 dropdown.style.display = "block";
                 return;
             }
@@ -129,28 +115,17 @@
             const words = query.split(/\s+/);
             const matches = vijoraNavCache.filter(item => {
                 const name = item.n.toLowerCase();
-                return words.every(w => name.includes(w)) || item.c === query;
+                return words.every(w => name.includes(w)) || String(item.c) === query;
             }).slice(0, 25);
 
-            if (matches.length === 0) {
-                dropdown.innerHTML = `<div style="padding:12px; color:#64748b; font-size:13px;">Koi scheme nahi mili...</div>`;
-            } else {
-                dropdown.innerHTML = matches.map(item => `
-                    <div class="vw-nav-option" data-code="${item.c}" style="
-                        padding: 10px 14px;
-                        border-bottom: 1px solid #f1f5f9;
-                        cursor: pointer;
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        font-size: 13px;
-                        color: #1e293b;
-                    ">
-                        <span style="font-weight:500; padding-right:10px;">${item.n}</span>
-                        <span style="font-weight:700; color:#0f766e; white-space:nowrap;">₹${Number(item.v).toFixed(2)}</span>
+            dropdown.innerHTML = matches.length === 0
+                ? `<div style="padding:12px; color:#64748b; font-size:13px;">Koi scheme nahi mili...</div>`
+                : matches.map(item => `
+                    <div class="vw-nav-option" data-code="${item.c}" style="padding:10px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#1e293b;">
+                        <span style="font-weight:500;padding-right:10px;">${item.n}</span>
+                        <span style="font-weight:700;color:#0f766e;white-space:nowrap;">₹${Number(item.v).toFixed(2)}</span>
                     </div>
                 `).join("");
-            }
 
             dropdown.style.display = "block";
 
@@ -159,7 +134,7 @@
                 el.addEventListener("mouseleave", () => el.style.background = "#ffffff");
                 el.addEventListener("click", () => {
                     const code = el.getAttribute("data-code");
-                    const selected = vijoraNavCache.find(x => x.c === code);
+                    const selected = vijoraNavCache.find(x => String(x.c) === String(code));
                     if (selected) {
                         searchInput.value = selected.n;
                         updateLiveNavDisplay(selected);
@@ -176,7 +151,6 @@
         });
     }
 
-    // 5. Quick Chip Buttons Setup
     function setupQuickChips() {
         const chipMap = {
             "parag parikh": "122639",
@@ -195,7 +169,7 @@
                         el.style.cursor = "pointer";
                         el.addEventListener("click", (e) => {
                             e.stopPropagation();
-                            const found = vijoraNavCache.find(item => item.c === code);
+                            const found = vijoraNavCache.find(item => String(item.c) === code);
                             if (found) updateLiveNavDisplay(found);
                         });
                     }
@@ -204,7 +178,6 @@
         });
     }
 
-    // 6. Screen par Scheme Name, Latest NAV aur Date update karein
     function updateLiveNavDisplay(scheme) {
         const formattedNav = `₹${Number(scheme.v).toFixed(2)}`;
 
@@ -212,9 +185,7 @@
         const fundTitle = headings.find(h =>
             h.textContent.includes("Fund") || h.textContent.includes("Plan") || h.id.toLowerCase().includes("fund")
         );
-        if (fundTitle) {
-            fundTitle.textContent = scheme.n;
-        }
+        if (fundTitle) fundTitle.textContent = scheme.n;
 
         const allElements = Array.from(document.querySelectorAll("*"));
         const navPriceEl = allElements.find(el =>
@@ -223,16 +194,12 @@
             !el.textContent.includes("Cr") &&
             !el.textContent.includes(",")
         );
-        if (navPriceEl) {
-            navPriceEl.textContent = formattedNav;
-        }
+        if (navPriceEl) navPriceEl.textContent = formattedNav;
 
         const feedBadge = allElements.find(el =>
             el.children.length === 0 && el.textContent.includes("Live AMFI Feed")
         );
-        if (feedBadge && scheme.d) {
-            feedBadge.textContent = `• Live AMFI Feed (${scheme.d})`;
-        }
+        if (feedBadge && scheme.d) feedBadge.textContent = `• Live AMFI Feed (${scheme.d})`;
 
         if (typeof window.loadSchemeDetails === "function") {
             try { window.loadSchemeDetails(scheme.c, scheme.n); } catch (e) {}
