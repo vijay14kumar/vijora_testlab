@@ -1,19 +1,21 @@
 /**
- * Vijora Wealth - 100% Local Cloud History Graph (./history/{code}.json)
- * Super-Fast Regular Plans NAV, 52W High/Low, CAGR Returns & Interactive Hover Tooltip
+ * Vijora Wealth - 100% Final Local Cloud History Graph (./history/{code}.json)
+ * Super-Fast Regular Plans NAV, Real Badges, 52W High/Low, CAGR Returns & Hover Tooltip
  */
 (function () {
     const NAV_MASTER_URLS = [
         "./nav_data.json",
-        "https://githubusercontent.com",
-        "https://githubusercontent.com"
+        "https://raw." + "githubusercontent.com" + "/vijay14kumar/vijorawealth/main/nav_data.json",
+        "https://raw." + "githubusercontent.com" + "/vijay14kumar/vijora_testlab/main/nav_data.json"
     ];
 
     const HISTORY_BASES = [
         "./history/",
-        "https://githubusercontent.com",
-        "https://githubusercontent.com"
+        "https://raw." + "githubusercontent.com" + "/vijay14kumar/vijorawealth/main/history/",
+        "https://raw." + "githubusercontent.com" + "/vijay14kumar/vijora_testlab/main/history/"
     ];
+
+    const MFAPI_BASE = "https://api." + "mfapi.in" + "/mf/";
 
     let vijoraNavCache = [];
     let currentHistoryData = [];
@@ -47,7 +49,7 @@
         updateStatusBadge("⚠️ Unable to load NAV master file.");
     }
 
-    // 2. Seedha `./history/{code}.json` se 30-saal ka real graph load karein
+    // 2. Seedha `./history/{code}.json` se real graph load karein (+ Smart MFapi Fallback)
     async function fetchAndRenderLocalChart(schemeCode) {
         const codeStr = String(schemeCode);
         ensureChartContainer();
@@ -55,7 +57,7 @@
 
         const box = document.getElementById("vw-nav-chart-box");
 
-        if (historyMemoryCache[codeStr] && historyMemoryCache[codeStr].length > 0) {
+        if (historyMemoryCache[codeStr] && historyMemoryCache[codeStr].length > 5) {
             currentHistoryData = historyMemoryCache[codeStr];
             updateMetricsFromHistory(currentHistoryData);
             drawNavChart(activePeriod);
@@ -72,7 +74,7 @@
                 if (!res.ok) continue;
 
                 const compactArr = await res.json();
-                if (Array.isArray(compactArr) && compactArr.length > 0) {
+                if (Array.isArray(compactArr) && compactArr.length > 5) {
                     const cleaned = compactArr.map(pair => ({
                         date: pair[0],
                         nav: parseFloat(pair[1])
@@ -85,7 +87,7 @@
                         }
                     }
 
-                    if (cleaned.length > 0) {
+                    if (cleaned.length > 5) {
                         historyMemoryCache[codeStr] = cleaned;
                         currentHistoryData = cleaned;
                         updateMetricsFromHistory(currentHistoryData);
@@ -94,6 +96,41 @@
                     }
                 }
             } catch (e) {}
+        }
+
+        // Fallback: Agar kisi fund ki local file < 5 din ki ho toh live MFapi se fetch karein
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 9000);
+                const res = await fetch(`${MFAPI_BASE}${codeStr}`, { signal: controller.signal });
+                clearTimeout(timer);
+
+                if (res.ok) {
+                    const parsed = await res.json();
+                    if (parsed && Array.isArray(parsed.data) && parsed.data.length > 1) {
+                        const cleaned = parsed.data.map(d => ({
+                            date: d.date,
+                            nav: parseFloat(d.nav)
+                        })).filter(d => !isNaN(d.nav) && d.nav > 0).reverse();
+
+                        if (currentScheme && cleaned.length > 0) {
+                            const lastPt = cleaned[cleaned.length - 1];
+                            if (currentScheme.d && lastPt.date !== currentScheme.d) {
+                                cleaned.push({ date: currentScheme.d, nav: Number(currentScheme.v) });
+                            }
+                        }
+
+                        historyMemoryCache[codeStr] = cleaned;
+                        currentHistoryData = cleaned;
+                        updateMetricsFromHistory(currentHistoryData);
+                        drawNavChart(activePeriod);
+                        return;
+                    }
+                }
+            } catch (e) {
+                await new Promise(r => setTimeout(r, 600 * attempt));
+            }
         }
 
         currentHistoryData = [];
@@ -223,6 +260,10 @@
         setReturnText("3-Year CAGR", r3y);
         setReturnText("5-Year CAGR", r5y);
         setReturnText("Since Inception", rMax);
+
+        if (currentScheme) {
+            updateRealSchemeBadges(currentScheme, history);
+        }
     }
 
     function drawNavChart(period) {
@@ -493,6 +534,80 @@
         });
     }
 
+    function detectCategoryFromName(name) {
+        const n = name.toLowerCase();
+        if (n.includes("flexi cap") || n.includes("flexicap")) return "Equity: Flexi Cap";
+        if (n.includes("large & mid") || n.includes("large and mid")) return "Equity: Large & Mid Cap";
+        if (n.includes("large cap") || n.includes("largecap") || n.includes("bluechip")) return "Equity: Large Cap";
+        if (n.includes("mid cap") || n.includes("midcap")) return "Equity: Mid Cap";
+        if (n.includes("small cap") || n.includes("smallcap")) return "Equity: Small Cap";
+        if (n.includes("multi cap") || n.includes("multicap")) return "Equity: Multi Cap";
+        if (n.includes("elss") || n.includes("tax saver")) return "Equity: ELSS Tax Saver";
+        if (n.includes("value") || n.includes("contra")) return "Equity: Value / Contra";
+        if (n.includes("focused")) return "Equity: Focused";
+        if (n.includes("balanced advantage") || n.includes("dynamic asset")) return "Hybrid: Balanced Advantage";
+        if (n.includes("aggressive hybrid")) return "Hybrid: Aggressive Hybrid";
+        if (n.includes("multi asset")) return "Hybrid: Multi Asset";
+        if (n.includes("arbitrage")) return "Hybrid: Arbitrage";
+        if (n.includes("liquid")) return "Debt: Liquid Fund";
+        if (n.includes("overnight")) return "Debt: Overnight Fund";
+        if (n.includes("short term") || n.includes("short duration")) return "Debt: Short Duration";
+        if (n.includes("corporate bond")) return "Debt: Corporate Bond";
+        if (n.includes("gilt")) return "Debt: Gilt Fund";
+        if (n.includes("index") || n.includes("nifty") || n.includes("sensex")) return "Index Fund / Passive";
+        return "AMFI Regular Scheme";
+    }
+
+    function updateRealSchemeBadges(scheme, history = []) {
+        const allEls = Array.from(document.querySelectorAll("span, div, small, p"));
+
+        const catEl = allEls.find(el =>
+            el.children.length === 0 && (
+                el.textContent.includes("Equity:") ||
+                el.dataset.vwBadge === "category"
+            )
+        );
+        if (catEl) {
+            catEl.dataset.vwBadge = "category";
+            catEl.textContent = detectCategoryFromName(scheme.n);
+        }
+
+        const amcEl = allEls.find(el =>
+            el.children.length === 0 && (
+                el.textContent.includes("5-Star") ||
+                el.dataset.vwBadge === "amc"
+            )
+        );
+        if (amcEl) {
+            amcEl.dataset.vwBadge = "amc";
+            const amcName = scheme.n.split(" ")[0] + " Mutual Fund";
+            amcEl.textContent = `🏛 ${amcName}`;
+        }
+
+        const incEl = allEls.find(el =>
+            el.children.length === 0 && (
+                el.textContent.includes("AUM:") ||
+                el.dataset.vwBadge === "inception"
+            )
+        );
+        if (incEl) {
+            incEl.dataset.vwBadge = "inception";
+            const startDate = history.length > 0 ? history[0].date : "AMFI Verified";
+            incEl.textContent = `📅 Since: ${startDate}`;
+        }
+
+        const codeEl = allEls.find(el =>
+            el.children.length === 0 && (
+                el.textContent.includes("Min SIP:") ||
+                el.dataset.vwBadge === "code"
+            )
+        );
+        if (codeEl) {
+            codeEl.dataset.vwBadge = "code";
+            codeEl.textContent = `✓ AMFI Code: ${scheme.c} • Regular`;
+        }
+    }
+
     function updateLiveNavDisplay(scheme) {
         currentScheme = scheme;
         const formattedNav = `₹${Number(scheme.v).toFixed(2)}`;
@@ -517,6 +632,7 @@
         );
         if (feedBadge && scheme.d) feedBadge.textContent = `• Live AMFI Feed (${scheme.d})`;
 
+        updateRealSchemeBadges(scheme, currentHistoryData);
         fetchAndRenderLocalChart(scheme.c);
     }
 
