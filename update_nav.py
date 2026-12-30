@@ -1,7 +1,6 @@
 import json
 import requests
 
-# 1. Aapka Cloudflare Proxy aur AMFI Direct Backup
 URLS = [
     "https://workers.dev",
     "https://amfiindia.com",
@@ -33,7 +32,6 @@ def main():
     schemes = []
     for line in raw_text.splitlines():
         parts = [p.strip() for p in line.split(";")]
-        # AMFI format: Scheme Code;ISIN1;ISIN2;Scheme Name;Net Asset Value;Date
         if len(parts) >= 6 and parts[0].isdigit():
             code = parts[0]
             name = parts[3]
