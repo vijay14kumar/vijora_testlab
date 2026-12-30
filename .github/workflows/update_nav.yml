@@ -1,7 +1,7 @@
 name: Auto Update AMFI NAV Data
 
 on:
-  workflow_dispatch: # Manual "Run workflow" button ke liye
+  workflow_dispatch: # Manual run button ke liye
   schedule:
     # 1st Update: Monday to Saturday — Subah 4:00 AM IST (22:30 UTC Sun-Fri)
     - cron: '30 22 * * 0-5'
@@ -25,12 +25,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install required libraries
+      - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
           pip install requests
 
-      - name: Run NAV Update Script
+      - name: Run NAV update script
         run: |
           python update_nav.py
 
@@ -39,4 +38,4 @@ jobs:
           git config --local user.email "github-actions[bot]@github.com"
           git config --local user.name "github-actions[bot]"
           git add nav_data.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update AMFI NAV data [skip ci]" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update NAV data [skip ci]" && git push)
