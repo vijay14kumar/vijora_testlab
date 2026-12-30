@@ -732,20 +732,39 @@
         </div>
       </section>
 
-      <!-- ==================== 4. NFO & NCD VIEW ==================== -->
-      <section id="view-nfo-ncd" class="page-view">
-        <div class="content-wrap">
-          <div class="section-head-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-            <div>
-              <h2>New Fund Offers (NFO) &amp; High-Yield NCDs</h2>
-              <p>Explore active wealth building opportunities • ARN-148293</p>
-            </div>
-            <div class="filter-tabs" id="nfoNcdFilterTabs">
-              <button type="button" class="tab-btn active" data-offer="all">All Opportunities</button>
-              <button type="button" class="tab-btn" data-offer="nfo">Active NFOs (3)</button>
-              <button type="button" class="tab-btn" data-offer="ncd">Corporate NCDs (3)</button>
-            </div>
-          </div>
+<!-- 4A. LATEST NFO VIEW -->
+
+<section id="view-nfo" class="page-view">
+  <div class="content-wrap">
+    <div class="section-head-row flex-between">
+      <div>
+        <h2>Latest New Fund Offers (NFO)</h2>
+        <p>Active mutual fund NFOs at ₹10 offer price • ARN-148293</p>
+      </div>
+      <button type="button" class="btn-white-outline" onclick="downloadSummaryPoster('Active NFOs - Vijora Wealth')">⬇ Download NFO Poster</button>
+    </div>
+    <div class="offer-grid" id="nfoGrid">
+      <!-- Apne purane NFO .offer-card blocks yahan move karein -->
+    </div>
+  </div>
+</section>
+
+<!-- 4B. HIGH-YIELD NCD VIEW -->
+<section id="view-ncd" class="page-view">
+  <div class="content-wrap">
+    <div class="section-head-row flex-between">
+      <div>
+        <h2>High-Yield Corporate NCDs</h2>
+        <p>Secured fixed-income corporate bonds • ARN-148293</p>
+      </div>
+      <button type="button" class="btn-white-outline" onclick="downloadSummaryPoster('High-Yield NCDs - Vijora Wealth')">⬇ Download NCD Summary</button>
+    </div>
+    <div class="offer-grid" id="ncdGrid">
+      <!-- Apne purane NCD .offer-card blocks yahan move karein -->
+    </div>
+  </div>
+</section>
+
 
           <div id="nfoSectionBlock">
             <div class="section-bar">
