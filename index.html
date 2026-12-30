@@ -735,141 +735,126 @@
 
 <!-- 4A. LATEST NFO VIEW -->
 
-<section id="view-nfo" class="page-view">
-  <div class="content-wrap">
-    <div class="section-head-row flex-between">
-      <div>
-        <h2>Latest New Fund Offers (NFO)</h2>
-        <p>Active mutual fund NFOs at ₹10 offer price • ARN-148293</p>
-      </div>
-      <button type="button" class="btn-white-outline" onclick="downloadSummaryPoster('Active NFOs - Vijora Wealth')">⬇ Download NFO Poster</button>
-    </div>
-    <div class="offer-grid" id="nfoGrid">
-      <!-- Apne purane NFO .offer-card blocks yahan move karein -->
-    </div>
-  </div>
-</section>
-
-<!-- 4B. HIGH-YIELD NCD VIEW -->
-<section id="view-ncd" class="page-view">
-  <div class="content-wrap">
-    <div class="section-head-row flex-between">
-      <div>
-        <h2>High-Yield Corporate NCDs</h2>
-        <p>Secured fixed-income corporate bonds • ARN-148293</p>
-      </div>
-      <button type="button" class="btn-white-outline" onclick="downloadSummaryPoster('High-Yield NCDs - Vijora Wealth')">⬇ Download NCD Summary</button>
-    </div>
-    <div class="offer-grid" id="ncdGrid">
-      <!-- Apne purane NCD .offer-card blocks yahan move karein -->
-    </div>
-  </div>
-</section>
-
-
-          <div id="nfoSectionBlock">
-            <div class="section-bar">
-              <div><h3>Active New Fund Offers (NFO)</h3></div>
-              <button type="button" class="btn-white-outline" onclick="downloadSummaryPoster('Active Mutual Fund NFOs - Vijora Wealth')">⬇ Download NFO Poster (JPG)</button>
+      <!-- ==================== 4A. LATEST NFO VIEW ==================== -->
+      <section id="view-nfo" class="page-view">
+        <div class="content-wrap">
+          <div class="section-head-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h2>Latest New Fund Offers (NFO)</h2>
+              <p>Active mutual fund NFOs at ₹10 offer price • ARN-148293</p>
             </div>
-            <div class="offer-grid">
-              <div class="offer-card">
-                <h4>HDFC Innovation Fund</h4>
-                <span class="offer-sub">Equity - Sectoral/Thematic</span>
-                <div class="offer-meta">
-                  <div><span>Offer Price:</span><strong class="green">₹10 NAV</strong></div>
-                  <div><span>Closing Date:</span><strong>15 Jan 2027</strong></div>
-                  <div><span>Category:</span><strong>Equity Innovation</strong></div>
-                  <div><span>Min Investment:</span><strong>₹5,000</strong></div>
-                </div>
-                <div class="offer-btns">
-                  <button type="button" class="btn-gold-cta" onclick="openWhatsApp('I want to invest in HDFC Innovation Fund NFO.')">Invest Now</button>
-                  <button type="button" class="btn-white-outline" onclick="generateBrandPoster('HDFC Innovation Fund (NFO)', 'Offer Price: ₹10 NAV', [{label:'Closing Date', value:'15 Jan 2027'}, {label:'Distributor', value:'Vijora Wealth (ARN-148293)'}], 'HDFC-NFO.jpg')">Poster</button>
-                </div>
-              </div>
-              <div class="offer-card">
-                <h4>SBI Quant Fund</h4>
-                <span class="offer-sub">Equity - Quant Model</span>
-                <div class="offer-meta">
-                  <div><span>Offer Price:</span><strong class="green">₹10 NAV</strong></div>
-                  <div><span>Closing Date:</span><strong>22 Jan 2027</strong></div>
-                  <div><span>Category:</span><strong>Rules-Based Equity</strong></div>
-                  <div><span>Min Investment:</span><strong>₹5,000</strong></div>
-                </div>
-                <div class="offer-btns">
-                  <button type="button" class="btn-gold-cta" onclick="openWhatsApp('I want to invest in SBI Quant Fund NFO.')">Invest Now</button>
-                  <button type="button" class="btn-white-outline" onclick="generateBrandPoster('SBI Quant Fund (NFO)', 'Offer Price: ₹10 NAV', [{label:'Closing Date', value:'22 Jan 2027'}, {label:'Distributor', value:'Vijora Wealth (ARN-148293)'}], 'SBI-Quant-NFO.jpg')">Poster</button>
-                </div>
-              </div>
-              <div class="offer-card">
-                <h4>Mirae Asset Multi Asset Fund</h4>
-                <span class="offer-sub">Hybrid - Multi Asset</span>
-                <div class="offer-meta">
-                  <div><span>Offer Price:</span><strong class="green">₹10 NAV</strong></div>
-                  <div><span>Closing Date:</span><strong>29 Jan 2027</strong></div>
-                  <div><span>Category:</span><strong>Equity, Debt &amp; Gold</strong></div>
-                  <div><span>Min Investment:</span><strong>₹5,000</strong></div>
-                </div>
-                <div class="offer-btns">
-                  <button type="button" class="btn-gold-cta" onclick="openWhatsApp('I want to invest in Mirae Asset Multi Asset Fund NFO.')">Invest Now</button>
-                  <button type="button" class="btn-white-outline" onclick="generateBrandPoster('Mirae Asset Multi Asset Fund (NFO)', 'Offer Price: ₹10 NAV', [{label:'Closing Date', value:'29 Jan 2027'}, {label:'Distributor', value:'Vijora Wealth (ARN-148293)'}], 'Mirae-NFO.jpg')">Poster</button>
-                </div>
-              </div>
-            </div>
+            <button type="button" class="btn-white-outline" onclick="downloadSummaryPoster('Active Mutual Fund NFOs - Vijora Wealth')">⬇ Download NFO Poster (JPG)</button>
           </div>
 
-          <div id="ncdSectionBlock" style="margin-top:26px;">
-            <div class="section-bar">
-              <div><h3>High-Yield Corporate Non-Convertible Debentures (NCD)</h3></div>
-              <button type="button" class="btn-white-outline" onclick="downloadSummaryPoster('High-Yield Corporate NCDs - Vijora Wealth')">⬇ Download NCD Summary (JPG)</button>
+          <div class="offer-grid">
+            <div class="offer-card">
+              <h4>HDFC Innovation Fund</h4>
+              <span class="offer-sub">Equity - Sectoral/Thematic</span>
+              <div class="offer-meta">
+                <div><span>Offer Price:</span><strong class="green">₹10 NAV</strong></div>
+                <div><span>Closing Date:</span><strong>15 Jan 2027</strong></div>
+                <div><span>Category:</span><strong>Equity Innovation</strong></div>
+                <div><span>Min Investment:</span><strong>₹5,000</strong></div>
+              </div>
+              <div class="offer-btns">
+                <button type="button" class="btn-gold-cta" onclick="openWhatsApp('I want to invest in HDFC Innovation Fund NFO.')">Invest Now</button>
+                <button type="button" class="btn-white-outline" onclick="generateBrandPoster('HDFC Innovation Fund (NFO)', 'Offer Price: ₹10 NAV', [{label:'Closing Date', value:'15 Jan 2027'}, {label:'Distributor', value:'Vijora Wealth (ARN-148293)'}], 'HDFC-NFO.jpg')">Poster</button>
+              </div>
             </div>
-            <div class="offer-grid">
-              <div class="offer-card">
-                <h4>Muthoot Finance Limited NCD</h4>
-                <span class="offer-sub green"><strong>9.50% p.a. Fixed Coupon</strong></span>
-                <div class="offer-meta">
-                  <div><span>Rating:</span><strong>CRISIL AA+</strong></div>
-                  <div><span>Tenure:</span><strong>24, 36 &amp; 60 Months</strong></div>
-                  <div><span>Frequency:</span><strong>Monthly / Annual</strong></div>
-                  <div><span>Min Investment:</span><strong>₹10,000</strong></div>
-                </div>
-                <div class="offer-btns">
-                  <button type="button" class="btn-navy-solid" onclick="openWhatsApp('I want to apply for Muthoot Finance NCD (9.50% p.a.).')">Apply Online</button>
-                  <button type="button" class="btn-white-outline" onclick="generateBrandPoster('Muthoot Finance NCD', '9.50% p.a. • CRISIL AA+', [{label:'Tenure', value:'24-60 Months'}, {label:'Min Investment', value:'₹10,000'}], 'Muthoot-NCD.jpg')">Poster</button>
-                </div>
+
+            <div class="offer-card">
+              <h4>SBI Quant Fund</h4>
+              <span class="offer-sub">Equity - Quant Model</span>
+              <div class="offer-meta">
+                <div><span>Offer Price:</span><strong class="green">₹10 NAV</strong></div>
+                <div><span>Closing Date:</span><strong>22 Jan 2027</strong></div>
+                <div><span>Category:</span><strong>Rules-Based Equity</strong></div>
+                <div><span>Min Investment:</span><strong>₹5,000</strong></div>
               </div>
-              <div class="offer-card">
-                <h4>Shriram Finance Limited NCD</h4>
-                <span class="offer-sub green"><strong>9.65% p.a. Fixed Coupon</strong></span>
-                <div class="offer-meta">
-                  <div><span>Rating:</span><strong>CRISIL AA+</strong></div>
-                  <div><span>Tenure:</span><strong>36 &amp; 60 Months</strong></div>
-                  <div><span>Frequency:</span><strong>Cumulative / Annual</strong></div>
-                  <div><span>Min Investment:</span><strong>₹10,000</strong></div>
-                </div>
-                <div class="offer-btns">
-                  <button type="button" class="btn-navy-solid" onclick="openWhatsApp('I want to apply for Shriram Finance NCD (9.65% p.a.).')">Apply Online</button>
-                  <button type="button" class="btn-white-outline" onclick="generateBrandPoster('Shriram Finance NCD', '9.65% p.a. • CRISIL AA+', [{label:'Tenure', value:'36 & 60 Months'}, {label:'Min Investment', value:'₹10,000'}], 'Shriram-NCD.jpg')">Poster</button>
-                </div>
+              <div class="offer-btns">
+                <button type="button" class="btn-gold-cta" onclick="openWhatsApp('I want to invest in SBI Quant Fund NFO.')">Invest Now</button>
+                <button type="button" class="btn-white-outline" onclick="generateBrandPoster('SBI Quant Fund (NFO)', 'Offer Price: ₹10 NAV', [{label:'Closing Date', value:'22 Jan 2027'}, {label:'Distributor', value:'Vijora Wealth (ARN-148293)'}], 'SBI-Quant-NFO.jpg')">Poster</button>
               </div>
-              <div class="offer-card">
-                <h4>Tata Capital Housing Finance Bond</h4>
-                <span class="offer-sub green"><strong>8.85% p.a. Fixed Coupon</strong></span>
-                <div class="offer-meta">
-                  <div><span>Rating:</span><strong>CRISIL AAA</strong></div>
-                  <div><span>Tenure:</span><strong>24, 36 &amp; 60 Months</strong></div>
-                  <div><span>Frequency:</span><strong>Annual Payment</strong></div>
-                  <div><span>Min Investment:</span><strong>₹10,000</strong></div>
-                </div>
-                <div class="offer-btns">
-                  <button type="button" class="btn-navy-solid" onclick="openWhatsApp('I want to apply for Tata Capital Housing Finance Bond (8.85% p.a.).')">Apply Online</button>
-                  <button type="button" class="btn-white-outline" onclick="generateBrandPoster('Tata Capital Bond', '8.85% p.a. • CRISIL AAA', [{label:'Tenure', value:'24-60 Months'}, {label:'Min Investment', value:'₹10,000'}], 'Tata-Bond.jpg')">Poster</button>
-                </div>
+            </div>
+
+            <div class="offer-card">
+              <h4>Mirae Asset Multi Asset Fund</h4>
+              <span class="offer-sub">Hybrid - Multi Asset</span>
+              <div class="offer-meta">
+                <div><span>Offer Price:</span><strong class="green">₹10 NAV</strong></div>
+                <div><span>Closing Date:</span><strong>29 Jan 2027</strong></div>
+                <div><span>Category:</span><strong>Equity, Debt &amp; Gold</strong></div>
+                <div><span>Min Investment:</span><strong>₹5,000</strong></div>
+              </div>
+              <div class="offer-btns">
+                <button type="button" class="btn-gold-cta" onclick="openWhatsApp('I want to invest in Mirae Asset Multi Asset Fund NFO.')">Invest Now</button>
+                <button type="button" class="btn-white-outline" onclick="generateBrandPoster('Mirae Asset Multi Asset Fund (NFO)', 'Offer Price: ₹10 NAV', [{label:'Closing Date', value:'29 Jan 2027'}, {label:'Distributor', value:'Vijora Wealth (ARN-148293)'}], 'Mirae-NFO.jpg')">Poster</button>
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      <!-- ==================== 4B. HIGH-YIELD NCD VIEW ==================== -->
+      <section id="view-ncd" class="page-view">
+        <div class="content-wrap">
+          <div class="section-head-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h2>High-Yield Corporate NCDs</h2>
+              <p>Secured fixed-income corporate bonds • ARN-148293</p>
+            </div>
+            <button type="button" class="btn-white-outline" onclick="downloadSummaryPoster('High-Yield Corporate NCDs - Vijora Wealth')">⬇ Download NCD Summary (JPG)</button>
+          </div>
+
+          <div class="offer-grid">
+            <div class="offer-card">
+              <h4>Muthoot Finance Limited NCD</h4>
+              <span class="offer-sub green"><strong>9.50% p.a. Fixed Coupon</strong></span>
+              <div class="offer-meta">
+                <div><span>Rating:</span><strong>CRISIL AA+</strong></div>
+                <div><span>Tenure:</span><strong>24, 36 &amp; 60 Months</strong></div>
+                <div><span>Frequency:</span><strong>Monthly / Annual</strong></div>
+                <div><span>Min Investment:</span><strong>₹10,000</strong></div>
+              </div>
+              <div class="offer-btns">
+                <button type="button" class="btn-navy-solid" onclick="openWhatsApp('I want to apply for Muthoot Finance NCD (9.50% p.a.).')">Apply Online</button>
+                <button type="button" class="btn-white-outline" onclick="generateBrandPoster('Muthoot Finance NCD', '9.50% p.a. • CRISIL AA+', [{label:'Tenure', value:'24-60 Months'}, {label:'Min Investment', value:'₹10,000'}], 'Muthoot-NCD.jpg')">Poster</button>
+              </div>
+            </div>
+
+            <div class="offer-card">
+              <h4>Shriram Finance Limited NCD</h4>
+              <span class="offer-sub green"><strong>9.65% p.a. Fixed Coupon</strong></span>
+              <div class="offer-meta">
+                <div><span>Rating:</span><strong>CRISIL AA+</strong></div>
+                <div><span>Tenure:</span><strong>36 &amp; 60 Months</strong></div>
+                <div><span>Frequency:</span><strong>Cumulative / Annual</strong></div>
+                <div><span>Min Investment:</span><strong>₹10,000</strong></div>
+              </div>
+              <div class="offer-btns">
+                <button type="button" class="btn-navy-solid" onclick="openWhatsApp('I want to apply for Shriram Finance NCD (9.65% p.a.).')">Apply Online</button>
+                <button type="button" class="btn-white-outline" onclick="generateBrandPoster('Shriram Finance NCD', '9.65% p.a. • CRISIL AA+', [{label:'Tenure', value:'36 & 60 Months'}, {label:'Min Investment', value:'₹10,000'}], 'Shriram-NCD.jpg')">Poster</button>
+              </div>
+            </div>
+
+            <div class="offer-card">
+              <h4>Tata Capital Housing Finance Bond</h4>
+              <span class="offer-sub green"><strong>8.85% p.a. Fixed Coupon</strong></span>
+              <div class="offer-meta">
+                <div><span>Rating:</span><strong>CRISIL AAA</strong></div>
+                <div><span>Tenure:</span><strong>24, 36 &amp; 60 Months</strong></div>
+                <div><span>Frequency:</span><strong>Annual Payment</strong></div>
+                <div><span>Min Investment:</span><strong>₹10,000</strong></div>
+              </div>
+              <div class="offer-btns">
+                <button type="button" class="btn-navy-solid" onclick="openWhatsApp('I want to apply for Tata Capital Housing Finance Bond (8.85% p.a.).')">Apply Online</button>
+                <button type="button" class="btn-white-outline" onclick="generateBrandPoster('Tata Capital Bond', '8.85% p.a. • CRISIL AAA', [{label:'Tenure', value:'24-60 Months'}, {label:'Min Investment', value:'₹10,000'}], 'Tata-Bond.jpg')">Poster</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
 
       <!-- ==================== 5. CALCULATORS VIEW ==================== -->
       <section id="view-calculators" class="page-view">
