@@ -1,62 +1,41 @@
-import json
-import requests
+name: Auto Update AMFI NAV Data
 
-URLS = [
-    "https://workers.dev",
-    "https://amfiindia.com",
-    "https://amfiindia.com"
-]
+on:
+  workflow_dispatch: # Manual run button ke liye
+  schedule:
+    # 1st Update: Monday to Saturday — Subah 4:00 AM IST (22:30 UTC Sun-Fri)
+    - cron: '30 22 * * 0-5'
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "text/plain,*/*;q=0.9"
-}
+    # 2nd Update: Monday to Saturday — Subah 10:30 AM IST (05:00 UTC Mon-Sat)
+    - cron: '0 5 * * 1-6'
 
-def fetch_nav_text():
-    for url in URLS:
-        try:
-            print(f"Fetching from: {url}")
-            res = requests.get(url, headers=HEADERS, timeout=30)
-            if res.status_code == 200 and "Scheme Code;" in res.text and len(res.text) > 50000:
-                print(f"Success from: {url}")
-                return res.text
-        except Exception as e:
-            print(f"Failed {url}: {e}")
-    return None
+permissions:
+  contents: write
 
-def main():
-    raw_text = fetch_nav_text()
-    if not raw_text:
-        raise RuntimeError("Sabhi AMFI/Proxy URLs se data nahi mil paya.")
+jobs:
+  update-nav:
+    runs-on: ubuntu-latest
 
-    schemes = []
-    for line in raw_text.splitlines():
-        parts = [p.strip() for p in line.split(";")]
-        if len(parts) >= 6 and parts[0].isdigit():
-            code = parts[0]
-            name = parts[3]
-            nav_str = parts[4]
-            date_str = parts[5]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-            try:
-                nav_val = float(nav_str)
-            except ValueError:
-                continue
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-            schemes.append({
-                "c": code,
-                "n": name,
-                "v": nav_val,
-                "d": date_str
-            })
+      - name: Install dependencies
+        run: |
+          pip install requests
 
-    if len(schemes) < 1000:
-        raise RuntimeError(f"Sirf {len(schemes)} schemes mili, file save nahi ki gayi.")
+      - name: Run NAV update script
+        run: |
+          python update_nav.py
 
-    with open("nav_data.json", "w", encoding="utf-8") as f:
-        json.dump(schemes, f, separators=(",", ":"), ensure_ascii=False)
-
-    print(f"Total {len(schemes)} schemes successfully updated in nav_data.json!")
-
-if __name__ == "__main__":
-    main()
+      - name: Commit and push updated nav_data.json
+        run: |
+          git config --local user.email "github-actions[bot]@github.com"
+          git config --local user.name "github-actions[bot]"
+          git add nav_data.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update NAV data [skip ci]" && git push)
