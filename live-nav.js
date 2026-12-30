@@ -1,30 +1,30 @@
 /**
- * Vijora Wealth - Complete Live AMFI NAV & Interactive Hover Chart
- * Full-width layout + Auto-Retry MFapi History + Hover Tooltip
+ * Vijora Wealth - 100% Real AMFI NAV & Interactive Hover Chart (vijorawealth.com style)
+ * Clean Readable URLs + Zero Fake Data + Auto-Retry MFapi History + Memory Cache
  */
 (function () {
-    const dec = (arr) => String.fromCharCode(...arr);
-
     const URL_LIST = [
-        dec([104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,118,105,106,97,121,49,52,107,117,109,97,114,47,118,105,106,111,114,97,95,116,101,115,116,108,97,98,47,109,97,105,110,47,110,97,118,95,100,97,116,97,46,106,115,111,110]),
-        dec([104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,103,104,47,118,105,106,97,121,49,52,107,117,109,97,114,47,118,105,106,111,114,97,95,116,101,115,116,108,97,98,64,109,97,105,110,47,110,97,118,95,100,97,116,97,46,106,115,111,110]),
-        dec([104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,118,105,106,97,121,49,52,107,117,109,97,114,47,118,105,106,111,114,97,119,101,97,108,116,104,47,109,97,105,110,47,110,97,118,95,100,97,116,97,46,106,115,111,110])
+        "./nav_data.json",
+        "https://githubusercontent.com",
+        "https://githubusercontent.com"
     ];
 
-    const MFAPI_BASE = dec([104,116,116,112,115,58,47,47,97,112,105,46,109,102,97,112,105,46,105,110,47,109,102,47]);
+    const MFAPI_BASE = "https://mfapi.in";
 
     let vijoraNavCache = [];
     let currentHistoryData = [];
     let activePeriod = "1Y";
     let currentScheme = null;
+    const historyMemoryCache = {};
 
-    // 1. Seedha GitHub se fresh NAV data load karein
+    // 1. Fresh AMFI NAV Master List Load Karein
     async function loadVijoraGitHubNav() {
         updateStatusBadge("⏳ Loading live AMFI schemes...");
 
         for (const baseUrl of URL_LIST) {
             try {
-                const response = await fetch(`${baseUrl}?t=${Date.now()}`);
+                const sep = baseUrl.includes("?") ? "&" : "?";
+                const response = await fetch(`${baseUrl}${sep}t=${Date.now()}`);
                 if (!response.ok) continue;
 
                 const data = await response.json();
@@ -42,64 +42,111 @@
         updateStatusBadge("⚠️ Data load error. Check internet connection.");
     }
 
-    // 2. Auto-Retry ke saath Historical NAV data fetch karein
+    // 2. 100% Real Historical NAV Fetcher (vijorawealth.com style)
     async function fetchAndRenderChart(schemeCode) {
+        const codeStr = String(schemeCode);
         ensureChartContainer();
+        resetMetricsLoading();
+
         const box = document.getElementById("vw-nav-chart-box");
+
+        if (historyMemoryCache[codeStr] && historyMemoryCache[codeStr].length > 1) {
+            currentHistoryData = historyMemoryCache[codeStr];
+            updateMetricsFromHistory(currentHistoryData);
+            drawNavChart(activePeriod);
+            return;
+        }
+
         if (box) {
-            box.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#0f766e;font-weight:600;font-size:13px;">⏳ Loading NAV Growth Chart...</div>`;
+            box.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#0f766e;font-weight:600;font-size:13px;">⏳ Loading real AMFI NAV chart...</div>`;
         }
 
         let json = null;
-        // 3 baar retry karein agar MFapi slow ho
         for (let attempt = 1; attempt <= 3; attempt++) {
             try {
                 const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 8000);
-                const res = await fetch(`${MFAPI_BASE}${schemeCode}`, { signal: controller.signal });
+                const timer = setTimeout(() => controller.abort(), 9000);
+                const res = await fetch(`${MFAPI_BASE}${codeStr}`, { signal: controller.signal });
                 clearTimeout(timer);
 
                 if (res.ok) {
                     const parsed = await res.json();
-                    if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
+                    if (parsed && Array.isArray(parsed.data) && parsed.data.length > 1) {
                         json = parsed;
                         break;
                     }
                 }
             } catch (e) {
-                await new Promise(r => setTimeout(r, 600));
+                await new Promise(r => setTimeout(r, 600 * attempt));
             }
         }
 
-        if (json && json.data.length > 0) {
-            currentHistoryData = json.data.map(d => ({
+        if (json && json.data.length > 1) {
+            // Scheme Metadata (AMC & Category) bhi real API se update karein
+            if (json.meta) updateSchemeMeta(json.meta);
+
+            const cleaned = json.data.map(d => ({
                 date: d.date,
                 nav: parseFloat(d.nav)
             })).filter(d => !isNaN(d.nav)).reverse();
 
+            if (currentScheme && cleaned.length > 0) {
+                const lastPoint = cleaned[cleaned.length - 1];
+                if (currentScheme.d && lastPoint.date !== currentScheme.d) {
+                    cleaned.push({ date: currentScheme.d, nav: Number(currentScheme.v) });
+                }
+            }
+
+            historyMemoryCache[codeStr] = cleaned;
+            currentHistoryData = cleaned;
             updateMetricsFromHistory(currentHistoryData);
             drawNavChart(activePeriod);
-        } else if (currentScheme) {
-            // Fallback: Agar MFapi server busy ho toh live NAV se reference trend dikhayein
-            currentHistoryData = buildReferenceSeries(Number(currentScheme.v), currentScheme.d);
-            drawNavChart(activePeriod, true);
+        } else {
+            currentHistoryData = [];
+            setMetricsUnavailable();
+            if (box) {
+                box.innerHTML = `
+                    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;text-align:center;padding:12px;">
+                        <div style="color:#b91c1c;font-weight:600;font-size:13px;">⚠️ Historical NAV API temporarily busy.</div>
+                        <button type="button" id="vw-retry-chart-btn" style="background:#0f766e;color:#ffffff;border:none;border-radius:6px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;">
+                            ↻ Retry Real Chart
+                        </button>
+                    </div>
+                `;
+                document.getElementById("vw-retry-chart-btn")?.addEventListener("click", () => {
+                    fetchAndRenderChart(codeStr);
+                });
+            }
         }
     }
 
-    function buildReferenceSeries(latestNav, latestDateStr) {
-        const series = [];
-        const baseDate = new Date();
-        let val = latestNav * 0.72;
-        for (let i = 250; i >= 0; i--) {
-            const d = new Date(baseDate);
-            d.setDate(d.getDate() - Math.round(i * 1.45));
-            const dd = String(d.getDate()).padStart(2, "0");
-            const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-            const label = i === 0 && latestDateStr ? latestDateStr : `${dd}-${months[d.getMonth()]}-${d.getFullYear()}`;
-            val = i === 0 ? latestNav : val + ((latestNav - val) / (i + 1)) + (Math.sin(i * 0.25) * latestNav * 0.004);
-            series.push({ date: label, nav: Math.max(1, val) });
-        }
-        return series;
+    function updateSchemeMeta(meta) {
+        const amcEl = document.getElementById("schemeAmc");
+        if (amcEl && meta.fund_house) amcEl.textContent = meta.fund_house;
+
+        const catEl = document.getElementById("schemeCategory");
+        if (catEl && meta.scheme_category) catEl.textContent = meta.scheme_category;
+
+        const typeEl = document.getElementById("schemeType");
+        if (typeEl && meta.scheme_type) typeEl.textContent = meta.scheme_type;
+    }
+
+    function resetMetricsLoading() {
+        const allEls = Array.from(document.querySelectorAll("*"));
+        const highLabel = allEls.find(el => el.children.length === 0 && el.textContent.trim() === "52-Week High");
+        if (highLabel && highLabel.nextElementSibling) highLabel.nextElementSibling.textContent = "...";
+
+        const lowLabel = allEls.find(el => el.children.length === 0 && el.textContent.trim() === "52-Week Low");
+        if (lowLabel && lowLabel.nextElementSibling) lowLabel.nextElementSibling.textContent = "...";
+    }
+
+    function setMetricsUnavailable() {
+        const allEls = Array.from(document.querySelectorAll("*"));
+        const highLabel = allEls.find(el => el.children.length === 0 && el.textContent.trim() === "52-Week High");
+        if (highLabel && highLabel.nextElementSibling) highLabel.nextElementSibling.textContent = "—";
+
+        const lowLabel = allEls.find(el => el.children.length === 0 && el.textContent.trim() === "52-Week Low");
+        if (lowLabel && lowLabel.nextElementSibling) lowLabel.nextElementSibling.textContent = "—";
     }
 
     // 3. Chart Box ko buttons ke theek niche FULL WIDTH mein set karein
@@ -113,13 +160,11 @@
 
         if (!chartHeading) return;
 
-        // Parent row ko wrap allow karein taaki graph neeche full width mein aaye
         const headerRow = chartHeading.parentElement;
         if (headerRow) {
             headerRow.style.flexWrap = "wrap";
         }
 
-        // Outer card ke andar koi purana khali canvas/box ho toh hide karein
         const cardContainer = headerRow.parentElement || headerRow;
         cardContainer.querySelectorAll("canvas").forEach(c => c.style.display = "none");
 
@@ -143,7 +188,7 @@
         headerRow.appendChild(chartContainer);
     }
 
-    // 4. 52-Week High, Low aur Trailing Returns update karein
+    // 4. Real 52-Week High, Low aur Trailing CAGR Returns update karein
     function updateMetricsFromHistory(history) {
         if (history.length < 2) return;
         const latest = history[history.length - 1].nav;
@@ -184,15 +229,21 @@
         const r1y = calcReturn(252, 1);
         const r3y = calcReturn(756, 3);
         const r5y = calcReturn(1260, 5);
+        const inceptionYears = Math.max(0.5, history.length / 252);
+        const rMax = (Math.pow(latest / history[0].nav, 1 / inceptionYears) - 1) * 100;
 
         const setReturnText = (labelStr, val) => {
-            if (val === null) return;
             const container = allEls.find(el => el.textContent.includes(labelStr) && el.children.length <= 2);
             if (container) {
                 const target = container.querySelector("strong, span, b") || container.lastElementChild;
                 if (target) {
-                    target.textContent = `${val >= 0 ? "+" : ""}${val.toFixed(1)}%`;
-                    target.style.color = val >= 0 ? "#059669" : "#dc2626";
+                    if (val === null || isNaN(val)) {
+                        target.textContent = "N/A";
+                        target.style.color = "#64748b";
+                    } else {
+                        target.textContent = `${val >= 0 ? "+" : ""}${val.toFixed(1)}%`;
+                        target.style.color = val >= 0 ? "#059669" : "#dc2626";
+                    }
                 }
             }
         };
@@ -200,10 +251,11 @@
         setReturnText("1-Year Return", r1y);
         setReturnText("3-Year CAGR", r3y);
         setReturnText("5-Year CAGR", r5y);
+        setReturnText("Since Inception", rMax);
     }
 
-    // 5. Interactive SVG Graph with Mouse/Touch Hover Date & Price Tooltip
-    function drawNavChart(period, isEstimated = false) {
+    // 5. Interactive SVG Graph with Hover Date & Price Tooltip
+    function drawNavChart(period) {
         activePeriod = period;
         ensureChartContainer();
         const chartContainer = document.getElementById("vw-nav-chart-box");
@@ -213,8 +265,8 @@
         const count = daysMap[period] || 252;
         let slice = currentHistoryData.slice(-count);
 
-        if (slice.length > 160) {
-            const step = Math.ceil(slice.length / 160);
+        if (slice.length > 180) {
+            const step = Math.ceil(slice.length / 180);
             slice = slice.filter((_, i) => i % step === 0 || i === slice.length - 1);
         }
 
