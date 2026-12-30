@@ -1,15 +1,19 @@
 /**
- * Vijora Wealth - 100% Real AMFI NAV & Interactive Hover Chart (vijorawealth.com style)
- * Clean Readable URLs + Zero Fake Data + Auto-Retry MFapi History + Memory Cache
+ * Vijora Wealth - 100% Local Cloud History Graph (./history/{code}.json)
+ * Super-Fast Regular Plans NAV, 52W High/Low, CAGR Returns & Interactive Hover Tooltip
  */
 (function () {
-    const URL_LIST = [
+    const NAV_MASTER_URLS = [
         "./nav_data.json",
         "https://githubusercontent.com",
         "https://githubusercontent.com"
     ];
 
-    const MFAPI_BASE = "https://mfapi.in";
+    const HISTORY_BASES = [
+        "./history/",
+        "https://githubusercontent.com",
+        "https://githubusercontent.com"
+    ];
 
     let vijoraNavCache = [];
     let currentHistoryData = [];
@@ -17,11 +21,11 @@
     let currentScheme = null;
     const historyMemoryCache = {};
 
-    // 1. Fresh AMFI NAV Master List Load Karein
-    async function loadVijoraGitHubNav() {
-        updateStatusBadge("⏳ Loading live AMFI schemes...");
+    // 1. Apni site ke nav_data.json se Regular Plans load karein
+    async function loadVijoraMasterNav() {
+        updateStatusBadge("⏳ Loading Regular Mutual Fund schemes...");
 
-        for (const baseUrl of URL_LIST) {
+        for (const baseUrl of NAV_MASTER_URLS) {
             try {
                 const sep = baseUrl.includes("?") ? "&" : "?";
                 const response = await fetch(`${baseUrl}${sep}t=${Date.now()}`);
@@ -29,28 +33,29 @@
 
                 const data = await response.json();
                 if (Array.isArray(data) && data.length > 0) {
-                    vijoraNavCache = data;
+                    vijoraNavCache = data.filter(item => !item.n.toLowerCase().includes("direct plan"));
                     const countFormatted = vijoraNavCache.length.toLocaleString("en-IN");
-                    updateStatusBadge(`✓ Live Search Ready! (${countFormatted} Schemes) Type the fund name.`);
+                    updateStatusBadge(`✓ Live Search Ready! (${countFormatted} Regular Schemes) Type the fund name.`);
 
-                    const defaultFund = vijoraNavCache.find(item => String(item.c) === "122639") || vijoraNavCache[0];
+                    // Default: Parag Parikh Flexi Cap Fund - Regular Plan - Growth (122640)
+                    const defaultFund = vijoraNavCache.find(item => String(item.c) === "122640") || vijoraNavCache[0];
                     if (defaultFund) updateLiveNavDisplay(defaultFund);
                     return;
                 }
             } catch (err) {}
         }
-        updateStatusBadge("⚠️ Data load error. Check internet connection.");
+        updateStatusBadge("⚠️ Unable to load NAV master file.");
     }
 
-    // 2. 100% Real Historical NAV Fetcher (vijorawealth.com style)
-    async function fetchAndRenderChart(schemeCode) {
+    // 2. Seedha `./history/{code}.json` se 30-saal ka real graph load karein
+    async function fetchAndRenderLocalChart(schemeCode) {
         const codeStr = String(schemeCode);
         ensureChartContainer();
         resetMetricsLoading();
 
         const box = document.getElementById("vw-nav-chart-box");
 
-        if (historyMemoryCache[codeStr] && historyMemoryCache[codeStr].length > 1) {
+        if (historyMemoryCache[codeStr] && historyMemoryCache[codeStr].length > 0) {
             currentHistoryData = historyMemoryCache[codeStr];
             updateMetricsFromHistory(currentHistoryData);
             drawNavChart(activePeriod);
@@ -58,77 +63,44 @@
         }
 
         if (box) {
-            box.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#0f766e;font-weight:600;font-size:13px;">⏳ Loading real AMFI NAV chart...</div>`;
+            box.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#0f766e;font-weight:600;font-size:13px;">⚡ Loading chart from Vijora Cloud...</div>`;
         }
 
-        let json = null;
-        for (let attempt = 1; attempt <= 3; attempt++) {
+        for (const baseDir of HISTORY_BASES) {
             try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 9000);
-                const res = await fetch(`${MFAPI_BASE}${codeStr}`, { signal: controller.signal });
-                clearTimeout(timer);
+                const res = await fetch(`${baseDir}${codeStr}.json?t=${Date.now()}`);
+                if (!res.ok) continue;
 
-                if (res.ok) {
-                    const parsed = await res.json();
-                    if (parsed && Array.isArray(parsed.data) && parsed.data.length > 1) {
-                        json = parsed;
-                        break;
+                const compactArr = await res.json();
+                if (Array.isArray(compactArr) && compactArr.length > 0) {
+                    const cleaned = compactArr.map(pair => ({
+                        date: pair[0],
+                        nav: parseFloat(pair[1])
+                    })).filter(d => !isNaN(d.nav) && d.nav > 0);
+
+                    if (currentScheme && cleaned.length > 0) {
+                        const lastPt = cleaned[cleaned.length - 1];
+                        if (currentScheme.d && lastPt.date !== currentScheme.d) {
+                            cleaned.push({ date: currentScheme.d, nav: Number(currentScheme.v) });
+                        }
+                    }
+
+                    if (cleaned.length > 0) {
+                        historyMemoryCache[codeStr] = cleaned;
+                        currentHistoryData = cleaned;
+                        updateMetricsFromHistory(currentHistoryData);
+                        drawNavChart(activePeriod);
+                        return;
                     }
                 }
-            } catch (e) {
-                await new Promise(r => setTimeout(r, 600 * attempt));
-            }
+            } catch (e) {}
         }
 
-        if (json && json.data.length > 1) {
-            // Scheme Metadata (AMC & Category) bhi real API se update karein
-            if (json.meta) updateSchemeMeta(json.meta);
-
-            const cleaned = json.data.map(d => ({
-                date: d.date,
-                nav: parseFloat(d.nav)
-            })).filter(d => !isNaN(d.nav)).reverse();
-
-            if (currentScheme && cleaned.length > 0) {
-                const lastPoint = cleaned[cleaned.length - 1];
-                if (currentScheme.d && lastPoint.date !== currentScheme.d) {
-                    cleaned.push({ date: currentScheme.d, nav: Number(currentScheme.v) });
-                }
-            }
-
-            historyMemoryCache[codeStr] = cleaned;
-            currentHistoryData = cleaned;
-            updateMetricsFromHistory(currentHistoryData);
-            drawNavChart(activePeriod);
-        } else {
-            currentHistoryData = [];
-            setMetricsUnavailable();
-            if (box) {
-                box.innerHTML = `
-                    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;text-align:center;padding:12px;">
-                        <div style="color:#b91c1c;font-weight:600;font-size:13px;">⚠️ Historical NAV API temporarily busy.</div>
-                        <button type="button" id="vw-retry-chart-btn" style="background:#0f766e;color:#ffffff;border:none;border-radius:6px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;">
-                            ↻ Retry Real Chart
-                        </button>
-                    </div>
-                `;
-                document.getElementById("vw-retry-chart-btn")?.addEventListener("click", () => {
-                    fetchAndRenderChart(codeStr);
-                });
-            }
+        currentHistoryData = [];
+        setMetricsUnavailable();
+        if (box) {
+            box.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#64748b;font-size:12.5px;">Historical NAV data not found for Scheme Code ${codeStr}.</div>`;
         }
-    }
-
-    function updateSchemeMeta(meta) {
-        const amcEl = document.getElementById("schemeAmc");
-        if (amcEl && meta.fund_house) amcEl.textContent = meta.fund_house;
-
-        const catEl = document.getElementById("schemeCategory");
-        if (catEl && meta.scheme_category) catEl.textContent = meta.scheme_category;
-
-        const typeEl = document.getElementById("schemeType");
-        if (typeEl && meta.scheme_type) typeEl.textContent = meta.scheme_type;
     }
 
     function resetMetricsLoading() {
@@ -149,7 +121,6 @@
         if (lowLabel && lowLabel.nextElementSibling) lowLabel.nextElementSibling.textContent = "—";
     }
 
-    // 3. Chart Box ko buttons ke theek niche FULL WIDTH mein set karein
     function ensureChartContainer() {
         if (document.getElementById("vw-nav-chart-box")) return;
 
@@ -188,11 +159,10 @@
         headerRow.appendChild(chartContainer);
     }
 
-    // 4. Real 52-Week High, Low aur Trailing CAGR Returns update karein
     function updateMetricsFromHistory(history) {
-        if (history.length < 2) return;
+        if (history.length < 1) return;
         const latest = history[history.length - 1].nav;
-        const prev = history[history.length - 2].nav;
+        const prev = history.length > 1 ? history[history.length - 2].nav : latest;
 
         const lastYearSlice = history.slice(-252);
         const high52 = Math.max(...lastYearSlice.map(x => x.nav));
@@ -211,7 +181,7 @@
         }
 
         const diff = latest - prev;
-        const pct = (diff / prev) * 100;
+        const pct = prev ? (diff / prev) * 100 : 0;
         const sign = diff >= 0 ? "+" : "";
         const changeEl = allEls.find(el => el.children.length === 0 && /\(\s*[+-]?\d+\.\d+%\s*\)/.test(el.textContent));
         if (changeEl) {
@@ -222,6 +192,7 @@
         const calcReturn = (days, years) => {
             if (history.length <= days) return null;
             const pastNav = history[history.length - 1 - days].nav;
+            if (!pastNav || pastNav <= 0) return null;
             if (years === 1) return ((latest - pastNav) / pastNav) * 100;
             return (Math.pow(latest / pastNav, 1 / years) - 1) * 100;
         };
@@ -230,7 +201,7 @@
         const r3y = calcReturn(756, 3);
         const r5y = calcReturn(1260, 5);
         const inceptionYears = Math.max(0.5, history.length / 252);
-        const rMax = (Math.pow(latest / history[0].nav, 1 / inceptionYears) - 1) * 100;
+        const rMax = history.length > 10 ? (Math.pow(latest / history[0].nav, 1 / inceptionYears) - 1) * 100 : null;
 
         const setReturnText = (labelStr, val) => {
             const container = allEls.find(el => el.textContent.includes(labelStr) && el.children.length <= 2);
@@ -254,7 +225,6 @@
         setReturnText("Since Inception", rMax);
     }
 
-    // 5. Interactive SVG Graph with Hover Date & Price Tooltip
     function drawNavChart(period) {
         activePeriod = period;
         ensureChartContainer();
@@ -264,6 +234,10 @@
         const daysMap = { "1M": 22, "3M": 66, "6M": 130, "1Y": 252, "3Y": 756, "5Y": 1260, "MAX": currentHistoryData.length };
         const count = daysMap[period] || 252;
         let slice = currentHistoryData.slice(-count);
+
+        if (slice.length === 1) {
+            slice = [slice[0], slice[0]];
+        }
 
         if (slice.length > 180) {
             const step = Math.ceil(slice.length / 180);
@@ -369,7 +343,6 @@
         wrapper.addEventListener("touchend", hideHover);
     }
 
-    // 6. Chart Timeframe Buttons
     function setupChartButtons() {
         const periods = ["1M", "3M", "6M", "1Y", "3Y", "5Y", "MAX"];
         const buttons = Array.from(document.querySelectorAll("button, span, a")).filter(el =>
@@ -392,7 +365,6 @@
         });
     }
 
-    // 7. Search Bar Setup
     function getOrCreateSearchInput() {
         let input = Array.from(document.querySelectorAll("input")).find(inp =>
             (inp.placeholder && (
@@ -437,7 +409,7 @@
         const searchInput = getOrCreateSearchInput();
         if (!searchInput) return;
 
-        searchInput.placeholder = "Type the fund name (e.g., HDFC Flexi Cap, Parag Parikh)...";
+        searchInput.placeholder = "Type Regular fund name (e.g., HDFC Flexi Cap, Parag Parikh)...";
 
         let dropdown = document.getElementById("vw-live-nav-dropdown");
         if (!dropdown) {
@@ -462,7 +434,7 @@
             }).slice(0, 25);
 
             dropdown.innerHTML = matches.length === 0
-                ? `<div style="padding:12px; color:#64748b; font-size:13px;">Koi scheme nahi mili...</div>`
+                ? `<div style="padding:12px; color:#64748b; font-size:13px;">Koi Regular scheme nahi mili...</div>`
                 : matches.map(item => `
                     <div class="vw-nav-option" data-code="${item.c}" style="padding:10px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#1e293b;">
                         <span style="font-weight:500;padding-right:10px;">${item.n}</span>
@@ -494,15 +466,14 @@
         });
     }
 
-    // 8. Quick Chip Buttons Setup
     function setupQuickChips() {
         const chipMap = {
-            "parag parikh": "122639",
-            "hdfc flexi": "118955",
-            "axis midcap": "120505",
-            "sbi small": "125497",
-            "icici prudential balanced": "120377",
-            "mirae asset elss": "135781"
+            "parag parikh": "122640",
+            "hdfc flexi": "101762",
+            "axis midcap": "114564",
+            "sbi small": "125494",
+            "icici prudential balanced": "104685",
+            "mirae asset elss": "135784"
         };
 
         document.querySelectorAll("button, span, a, div").forEach(el => {
@@ -522,7 +493,6 @@
         });
     }
 
-    // 9. Main Display Update
     function updateLiveNavDisplay(scheme) {
         currentScheme = scheme;
         const formattedNav = `₹${Number(scheme.v).toFixed(2)}`;
@@ -547,7 +517,7 @@
         );
         if (feedBadge && scheme.d) feedBadge.textContent = `• Live AMFI Feed (${scheme.d})`;
 
-        fetchAndRenderChart(scheme.c);
+        fetchAndRenderLocalChart(scheme.c);
     }
 
     if (document.readyState === "loading") {
@@ -556,13 +526,13 @@
             setupLiveSearch();
             setupQuickChips();
             setupChartButtons();
-            loadVijoraGitHubNav();
+            loadVijoraMasterNav();
         });
     } else {
         ensureChartContainer();
         setupLiveSearch();
         setupQuickChips();
         setupChartButtons();
-        loadVijoraGitHubNav();
+        loadVijoraMasterNav();
     }
 })();
