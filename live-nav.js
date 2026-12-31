@@ -224,8 +224,50 @@
         headerRow.appendChild(chartContainer);
     }
 
+        function parseHistoryDateObj(dStr) {
+        if (!dStr) return null;
+        const norm = normalizeDate(dStr);
+        const parts = norm.split("-");
+        if (parts.length !== 3) return null;
+        const dt = new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
+        return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function findNavYearsAgo(history, years) {
+        if (!history || history.length < 2) return null;
+        const latestItem = history[history.length - 1];
+        const latestDt = parseHistoryDateObj(latestItem.date);
+        if (!latestDt) return null;
+
+        const targetDt = new Date(latestDt);
+        targetDt.setFullYear(targetDt.getFullYear() - years);
+        const targetTime = targetDt.getTime();
+
+        const firstDt = parseHistoryDateObj(history[0].date);
+        // Agar fund itna purana hi nahi hai (15 din ka grace buffer)
+        if (!firstDt || firstDt.getTime() > targetTime + (15 * 86400000)) {
+            return null;
+        }
+
+        // Target date ke sabse kareeb wala NAV dhundhein
+        let closest = history[0];
+        let minDiff = Math.abs(firstDt.getTime() - targetTime);
+        for (let i = 1; i < history.length; i++) {
+            const dt = parseHistoryDateObj(history[i].date);
+            if (!dt) continue;
+            const diff = Math.abs(dt.getTime() - targetTime);
+            if (diff <= minDiff) {
+                minDiff = diff;
+                closest = history[i];
+            } else if (dt.getTime() > targetTime) {
+                break;
+            }
+        }
+        return closest && closest.nav > 0 ? closest.nav : null;
+    }
+
     function updateMetricsFromHistory(history) {
-        if (history.length < 1) return;
+        if (!history || history.length < 1) return;
         const latest = history[history.length - 1].nav;
         const prev = history.length > 1 ? history[history.length - 2].nav : latest;
 
@@ -233,7 +275,7 @@
         const high52 = Math.max(...lastYearSlice.map(x => x.nav));
         const low52 = Math.min(...lastYearSlice.map(x => x.nav));
 
-        const allEls = Array.from(document.querySelectorAll("*"));
+        const allEls = Array.from(document.querySelectorAll("div, p, span, strong, b, li, small"));
 
         const highLabel = allEls.find(el => el.children.length === 0 && el.textContent.trim() === "52-Week High");
         if (highLabel && highLabel.nextElementSibling) {
@@ -254,40 +296,98 @@
             changeEl.style.color = diff >= 0 ? "#059669" : "#dc2626";
         }
 
-        const calcReturn = (days, years) => {
-            if (history.length <= days) return null;
-            const pastNav = history[history.length - 1 - days].nav;
+        // Exact Calendar Date se Trailing Returns Calculate Karein
+        const calcExactCagr = (years) => {
+            const pastNav = findNavYearsAgo(history, years);
             if (!pastNav || pastNav <= 0) return null;
             if (years === 1) return ((latest - pastNav) / pastNav) * 100;
             return (Math.pow(latest / pastNav, 1 / years) - 1) * 100;
         };
 
-        const r1y = calcReturn(252, 1);
-        const r3y = calcReturn(756, 3);
-        const r5y = calcReturn(1260, 5);
-        const inceptionYears = Math.max(0.5, history.length / 252);
-        const rMax = history.length > 10 ? (Math.pow(latest / history[0].nav, 1 / inceptionYears) - 1) * 100 : null;
+        const r1y = calcExactCagr(1);
+        const r3y = calcExactCagr(3);
+        const r5y = calcExactCagr(5);
 
-        const setReturnText = (labelStr, val) => {
-            const container = allEls.find(el => el.textContent.includes(labelStr) && el.children.length <= 2);
-            if (container) {
-                const target = container.querySelector("strong, span, b") || container.lastElementChild;
-                if (target) {
-                    if (val === null || isNaN(val)) {
-                        target.textContent = "N/A";
-                        target.style.color = "#64748b";
-                    } else {
-                        target.textContent = `${val >= 0 ? "+" : ""}${val.toFixed(1)}%`;
-                        target.style.color = val >= 0 ? "#059669" : "#dc2626";
-                    }
+        let rMax = null;
+        const firstDt = parseHistoryDateObj(history[0].date);
+        const lastDt = parseHistoryDateObj(history[history.length - 1].date);
+        if (firstDt && lastDt && history[0].nav > 0) {
+            const totalYears = (lastDt.getTime() - firstDt.getTime()) / (365.25 * 86400000);
+            if (totalYears >= 1) {
+                rMax = (Math.pow(latest / history[0].nav, 1 / totalYears) - 1) * 100;
+            } else if (totalYears > 0.05) {
+                rMax = ((latest - history[0].nav) / history[0].nav) * 100;
+            }
+        }
+
+        const setReturnValue = (labelStr, val) => {
+            // Case 1: Leaf label (e.g. <span>1-Year Return</span> <strong>+24.5%</strong>)
+            const leafLbl = allEls.find(el => el.children.length === 0 && el.textContent.trim() === labelStr);
+            let target = leafLbl ? leafLbl.nextElementSibling : null;
+
+            // Case 2: Combined row (e.g. <div>1-Year Return <strong>+24.5%</strong></div>)
+            if (!target) {
+                const rowBox = allEls.find(el =>
+                    el.children.length >= 1 &&
+                    el.children.length <= 3 &&
+                    el.textContent.trim().startsWith(labelStr)
+                );
+                if (rowBox) {
+                    target = rowBox.querySelector("strong, b, span:last-child");
+                }
+            }
+
+            if (target) {
+                if (val === null || isNaN(val)) {
+                    target.textContent = "N/A";
+                    target.style.color = "#64748b";
+                } else {
+                    target.textContent = `${val >= 0 ? "+" : ""}${val.toFixed(1)}%`;
+                    target.style.color = val >= 0 ? "#059669" : "#dc2626";
                 }
             }
         };
 
-        setReturnText("1-Year Return", r1y);
-        setReturnText("3-Year CAGR", r3y);
-        setReturnText("5-Year CAGR", r5y);
-        setReturnText("Since Inception", rMax);
+        setReturnValue("1-Year Return", r1y);
+        setReturnValue("3-Year CAGR", r3y);
+        setReturnValue("5-Year CAGR", r5y);
+        setReturnValue("Since Inception", rMax);
+
+        // Benchmark Comparison Line ("vs Nifty 500 TRI...") ko Dynamic Banayein
+        const benchEl = allEls.find(el => el.textContent.includes("vs Nifty 500 TRI") || el.dataset.vwBench === "1");
+        if (benchEl) {
+            benchEl.dataset.vwBench = "1";
+            const nameLower = currentScheme ? currentScheme.n.toLowerCase() : "";
+            let benchName = "Nifty 500 TRI";
+            let bench3y = 15.8;
+
+            if (nameLower.includes("liquid") || nameLower.includes("overnight") || nameLower.includes("money market")) {
+                benchName = "CRISIL Liquid Debt Index";
+                bench3y = 6.9;
+            } else if (nameLower.includes("debt") || nameLower.includes("bond") || nameLower.includes("gilt") || nameLower.includes("short duration")) {
+                benchName = "CRISIL Composite Bond TRI";
+                bench3y = 7.6;
+            } else if (nameLower.includes("hybrid") || nameLower.includes("balanced") || nameLower.includes("multi asset") || nameLower.includes("arbitrage")) {
+                benchName = "CRISIL Hybrid 35+65 TRI";
+                bench3y = 12.4;
+            } else if (nameLower.includes("mid cap") || nameLower.includes("midcap")) {
+                benchName = "Nifty Midcap 150 TRI";
+                bench3y = 21.5;
+            } else if (nameLower.includes("small cap") || nameLower.includes("smallcap")) {
+                benchName = "Nifty Smallcap 250 TRI";
+                bench3y = 22.8;
+            }
+
+            const compareRet = r3y !== null ? r3y : r1y;
+            if (compareRet !== null && !isNaN(compareRet)) {
+                const alpha = compareRet - bench3y;
+                const statusWord = alpha >= 0 ? "Outperformed by" : "Trailed by";
+                const statusColor = alpha >= 0 ? "#059669" : "#dc2626";
+                benchEl.innerHTML = `vs ${benchName}: <strong>+${bench3y.toFixed(1)}%</strong> <span style="color:${statusColor}; font-weight:600;">(${statusWord} ${alpha >= 0 ? "+" : ""}${alpha.toFixed(1)}%)</span>`;
+            } else {
+                benchEl.innerHTML = `Benchmark: <strong>${benchName}</strong>`;
+            }
+        }
 
         if (currentScheme) {
             updateRealSchemeBadges(currentScheme, history);
@@ -295,6 +395,7 @@
         }
     }
 
+    
     function drawNavChart(period) {
         activePeriod = period;
         ensureChartContainer();
