@@ -242,13 +242,60 @@
         <!-- HIERARCHICAL NAVIGATION MENU -->
         <nav class="sidebar-nav" id="mainNav">
           
-          <!-- 1. Dashboard -->
+  <!-- 1. Dashboard -->
+                <!-- 1. Dashboard -->
           <a href="#" class="active" data-nav="dashboard">
             <span class="nav-ico">⊞</span> Dashboard
           </a>
 
-          <!-- 2. BSE StAR MF -->
+          <!-- 2. Mutual Funds -->
           <div class="nav-group">
+            <a href="#" class="nav-parent-toggle" onclick="toggleSidebarGroup(event, this)">
+              <span class="nav-parent-left"><span class="nav-ico">∿</span> Mutual Funds</span>
+              <span class="caret-arrow">▾</span>
+            </a>
+            <div class="nav-submenu">
+              <a href="#" data-nav="mutual-funds">• Live MF NAV</a>
+            </div>
+          </div>
+
+          <!-- 3. New Offerings -->
+          <div class="nav-group">
+            <a href="#" class="nav-parent-toggle" onclick="toggleSidebarGroup(event, this)">
+              <span class="nav-parent-left"><span class="nav-ico">🏛</span> New Offerings</span>
+              <span class="caret-arrow">▾</span>
+            </a>
+            <div class="nav-submenu">
+              <a href="#" data-nav="nfo">• Latest NFO</a>
+              <a href="#" data-nav="ncd">• High-Yield NCD</a>
+              <a href="#" data-nav="sif">• SIF (Min ₹10L)</a>
+            </div>
+          </div>
+
+          <!-- 4. Planning Tools -->
+          <div class="nav-group">
+            <a href="#" class="nav-parent-toggle" onclick="toggleSidebarGroup(event, this)">
+              <span class="nav-parent-left"><span class="nav-ico">🧮</span> Planning Tools</span>
+              <span class="caret-arrow">▾</span>
+            </a>
+            <div class="nav-submenu">
+              <a href="#" data-nav="calculators">• Calculators</a>
+            </div>
+          </div>
+
+          <!-- 5. Advisor Admin (Sirf Admin Login par dikhega) -->
+          <div class="nav-group hidden-form" id="adminNavMenuLink">
+            <a href="#" class="nav-parent-toggle admin-nav-highlight" onclick="toggleSidebarGroup(event, this)">
+              <span class="nav-parent-left"><span class="nav-ico">👑</span> Advisor Admin</span>
+              <span class="caret-arrow">▾</span>
+            </a>
+            <div class="nav-submenu">
+              <a href="#" data-nav="advisor-admin" onclick="if(typeof loadAllClientsForAdmin==='function') loadAllClientsForAdmin();">• All Clients</a>
+            </div>
+          </div>
+
+          <!-- 6. BSE StAR MF (Advisor Admin ke niche — Sirf Admin Login par dikhega) -->
+          <div class="nav-group hidden-form admin-only-menu" style="display:none;">
             <a href="#" class="nav-parent-toggle" onclick="toggleSidebarGroup(event, this)">
               <span class="nav-parent-left"><span class="nav-ico">🏦</span> BSE StAR MF</span>
               <span class="caret-arrow">▾</span>
@@ -262,19 +309,8 @@
             </div>
           </div>
 
-          <!-- 3. Mutual Funds -->
-          <div class="nav-group">
-            <a href="#" class="nav-parent-toggle" onclick="toggleSidebarGroup(event, this)">
-              <span class="nav-parent-left"><span class="nav-ico">∿</span> Mutual Funds</span>
-              <span class="caret-arrow">▾</span>
-            </a>
-            <div class="nav-submenu">
-              <a href="#" data-nav="mutual-funds">• Live MF NAV</a>
-            </div>
-          </div>
-
-          <!-- 4. Report -->
-          <div class="nav-group">
+          <!-- 7. Reports (Advisor Admin ke niche — Sirf Admin Login par dikhega) -->
+          <div class="nav-group hidden-form admin-only-menu" style="display:none;">
             <a href="#" class="nav-parent-toggle" onclick="toggleSidebarGroup(event, this)">
               <span class="nav-parent-left"><span class="nav-ico">📊</span> Reports</span>
               <span class="caret-arrow">▾</span>
@@ -287,44 +323,33 @@
             </div>
           </div>
 
+          <script>
+            // Advisor Admin ke dikhte hi BSE StAR MF aur Reports ko automatic show/hide karein
+            (function syncAdminOnlySidebarMenus() {
+              function updateAdminMenus() {
+                const adminLink = document.getElementById("adminNavMenuLink");
+                if (!adminLink) return;
+                const isAdminVisible = !adminLink.classList.contains("hidden-form") && adminLink.style.display !== "none";
+                document.querySelectorAll(".admin-only-menu").forEach(menu => {
+                  if (isAdminVisible) {
+                    menu.classList.remove("hidden-form");
+                    menu.style.display = "block";
+                  } else {
+                    menu.classList.add("hidden-form");
+                    menu.style.display = "none";
+                  }
+                });
+              }
+              updateAdminMenus();
+              const adminNode = document.getElementById("adminNavMenuLink");
+              if (adminNode) {
+                new MutationObserver(updateAdminMenus).observe(adminNode, { attributes: true, attributeFilter: ["class", "style"] });
+              }
+              setInterval(updateAdminMenus, 800);
+            })();
+          </script>
+  
           
-        <!-- 5. New Offerings -->
-<div class="nav-group">
-  <a href="#" class="nav-parent-toggle" onclick="toggleSidebarGroup(event, this)">
-    <span class="nav-parent-left"><span class="nav-ico">🏛</span> New Offerings</span>
-    <span class="caret-arrow">▾</span>
-  </a>
-  <div class="nav-submenu">
-    <a href="#" data-nav="nfo">• Latest NFO</a>
-    <a href="#" data-nav="ncd">• High-Yield NCD</a>
-    <a href="#" data-nav="sif">• SIF (Min ₹10L)</a>
-  </div>
-</div>
-
-<!-- 6. Planning Tools -->
-                   
-          <div class="nav-group">
-            <a href="#" class="nav-parent-toggle" onclick="toggleSidebarGroup(event, this)">
-              <span class="nav-parent-left"><span class="nav-ico">🧮</span> Planning Tools</span>
-              <span class="caret-arrow">▾</span>
-            </a>
-            <div class="nav-submenu">
-              <a href="#" data-nav="calculators">• Calculators</a>
-            </div>
-          </div>
-
-
-          <!-- 7. Advisor Admin -->
-          <div class="nav-group hidden-form" id="adminNavMenuLink">
-            <a href="#" class="nav-parent-toggle admin-nav-highlight" onclick="toggleSidebarGroup(event, this)">
-              <span class="nav-parent-left"><span class="nav-ico">👑</span> Advisor Admin</span>
-              <span class="caret-arrow">▾</span>
-            </a>
-            <div class="nav-submenu">
-              <a href="#" data-nav="advisor-admin" onclick="if(typeof loadAllClientsForAdmin==='function') loadAllClientsForAdmin();">• All Clients</a>
-            </div>
-          </div>
-
         </nav>
       </div>
 
