@@ -1164,3 +1164,57 @@ body {
     border-bottom-right-radius: 0px !important;
   }
 }
+
+@media (min-width: 1024px) {
+  #view-dashboard {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    min-height: calc(100vh - 122px) !important;
+    max-height: calc(100vh - 122px) !important;
+    overflow: hidden !important;
+    gap: 8px !important;
+    padding-top: 6px !important;
+    padding-bottom: 0px !important;
+  }
+
+  #view-dashboard > div:first-child {
+    padding: 12px 18px !important;
+    margin: 0 !important;
+  }
+
+  #view-dashboard h1 {
+    font-size: 19px !important;
+    margin: 2px 0 4px !important;
+    line-height: 1.2 !important;
+  }
+
+  #view-dashboard .three-cards-grid {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+
+  #view-dashboard .service-box-card {
+    padding: 9px 12px !important;
+  }
+
+  #view-dashboard .service-box-card h3 {
+    margin: 2px 0 !important;
+  }
+
+  #view-dashboard .process-container-card {
+    padding: 9px 14px !important;
+    margin: 0 !important;
+  }
+
+  #view-dashboard .bottom-navy-cta {
+    margin-top: auto !important;
+    margin-bottom: 0px !important;
+    padding: 8px 18px !important;
+    border-bottom-left-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
+  }
+}
