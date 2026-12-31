@@ -1015,7 +1015,7 @@
         } catch (e) {}
     }
 
-    function updateLiveNavDisplay(scheme) {
+        function updateLiveNavDisplay(scheme) {
         currentScheme = scheme;
         const formattedNav = `₹${Number(scheme.v).toFixed(2)}`;
 
@@ -1025,16 +1025,31 @@
         );
         if (fundTitle) fundTitle.textContent = scheme.n;
 
-        const allElements = Array.from(document.querySelectorAll("*"));
-        const navPriceEl = allElements.find(el =>
-            el.children.length === 0 &&
-            /^₹\s*\d+(\.\d+)?/.test(el.textContent.trim()) &&
-            !el.textContent.includes("Cr") &&
-            !el.textContent.includes(",")
-        );
+        // Main NAV Price Box ko hamesha ke liye lock karein taaki kabhi miss na ho
+        let navPriceEl = document.querySelector("[data-vw-main-nav='1']");
+        if (!navPriceEl) {
+            const allElements = Array.from(document.querySelectorAll("*"));
+            const latestLabel = allElements.find(el => el.children.length === 0 && el.textContent.trim() === "Latest NAV:");
+            if (latestLabel && latestLabel.parentElement) {
+                navPriceEl = Array.from(latestLabel.parentElement.querySelectorAll("*")).find(
+                    el => el.children.length === 0 && /^₹\s*\d+(\.\d+)?/.test(el.textContent.trim())
+                );
+            }
+            if (!navPriceEl) {
+                navPriceEl = allElements.find(el =>
+                    el.children.length === 0 &&
+                    /^₹\s*\d+(\.\d+)?/.test(el.textContent.trim()) &&
+                    !el.textContent.includes("Cr") &&
+                    !el.textContent.includes(",") &&
+                    !el.textContent.includes("NAV")
+                );
+            }
+            if (navPriceEl) navPriceEl.setAttribute("data-vw-main-nav", "1");
+        }
         if (navPriceEl) navPriceEl.textContent = formattedNav;
 
-        const feedBadge = allElements.find(el =>
+        const allEls = Array.from(document.querySelectorAll("*"));
+        const feedBadge = allEls.find(el =>
             el.children.length === 0 && el.textContent.includes("Live AMFI Feed")
         );
         if (feedBadge && scheme.d) feedBadge.textContent = `• Live AMFI Feed (${scheme.d})`;
@@ -1044,6 +1059,7 @@
         fetchAndRenderLocalChart(scheme.c);
     }
 
+    
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => {
             ensureChartContainer();
