@@ -416,17 +416,24 @@
               <p>Consolidated, transparent view of your mutual fund investments and historical performance.</p>
             </div>
 
-            <div class="about-card" style="cursor:pointer;" onclick="const nfoTab = Array.from(document.querySelectorAll('#leftSidebar a, #leftSidebar button, #leftSidebar div, #leftSidebar li')).find(el => el.textContent.trim().includes('Latest NFO')); if (nfoTab) nfoTab.click(); const nfoSec = document.getElementById('view-nfo'); if (nfoSec) nfoSec.scrollIntoView({ behavior: 'smooth' });">
-              <div class="gold-line-icon">🏛️</div>
-              <h3>Latest NFO Access</h3>
-              <p>Stay updated on upcoming Mutual Fund New Fund Offers (NFOs) at ₹10 offer price.</p>
+            <div style="cursor:pointer; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:16px; padding:22px 20px; box-shadow:0 4px 14px rgba(15,23,42,0.06); transition:all 0.2s ease; display:flex; flex-direction:column; gap:8px;"
+                 onmouseover="this.style.transform='translateY(-3px)'; this.style.borderColor='#0f766e'; this.style.boxShadow='0 10px 24px rgba(15,118,110,0.14)';"
+                 onmouseout="this.style.transform='none'; this.style.borderColor='#cbd5e1'; this.style.boxShadow='0 4px 14px rgba(15,23,42,0.06)';"
+                 onclick="const sideItems = Array.from(document.querySelectorAll('#leftSidebar a, #leftSidebar button, #leftSidebar li, #leftSidebar span, #leftSidebar div')); const nfoBtn = sideItems.find(el => el.children.length === 0 && el.textContent.toLowerCase().includes('latest nfo')); if (nfoBtn) { nfoBtn.click(); } const nfoSec = document.getElementById('view-nfo'); if (nfoSec) { nfoSec.style.display = 'block'; nfoSec.scrollIntoView({ behavior: 'smooth' }); }">
+              <div class="gold-line-icon" style="font-size:24px;">🏛️</div>
+              <h3 style="margin:4px 0; font-size:17px; color:#0f172a;">Latest NFO Access</h3>
+              <p style="margin:0; font-size:13.5px; color:#475569; line-height:1.5;">Stay updated on upcoming Mutual Fund New Fund Offers (NFOs) at ₹10 offer price.</p>
             </div>
 
-            <div class="about-card" style="cursor:pointer;" onclick="const ncdTab = Array.from(document.querySelectorAll('#leftSidebar a, #leftSidebar button, #leftSidebar div, #leftSidebar li')).find(el => el.textContent.trim().includes('High-Yield NCD')); if (ncdTab) ncdTab.click(); const ncdSec = document.getElementById('view-ncd'); if (ncdSec) ncdSec.scrollIntoView({ behavior: 'smooth' });">
-              <div class="gold-line-icon">📜</div>
-              <h3>High-Yield NCD Access</h3>
-              <p>Explore AAA/AA+ rated secured corporate bonds and fixed-income NCDs.</p>
+            <div style="cursor:pointer; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:16px; padding:22px 20px; box-shadow:0 4px 14px rgba(15,23,42,0.06); transition:all 0.2s ease; display:flex; flex-direction:column; gap:8px;"
+                 onmouseover="this.style.transform='translateY(-3px)'; this.style.borderColor='#0f766e'; this.style.boxShadow='0 10px 24px rgba(15,118,110,0.14)';"
+                 onmouseout="this.style.transform='none'; this.style.borderColor='#cbd5e1'; this.style.boxShadow='0 4px 14px rgba(15,23,42,0.06)';"
+                 onclick="const sideItems = Array.from(document.querySelectorAll('#leftSidebar a, #leftSidebar button, #leftSidebar li, #leftSidebar span, #leftSidebar div')); const ncdBtn = sideItems.find(el => el.children.length === 0 && el.textContent.toLowerCase().includes('high-yield ncd')); if (ncdBtn) { ncdBtn.click(); } const ncdSec = document.getElementById('view-ncd'); if (ncdSec) { ncdSec.style.display = 'block'; ncdSec.scrollIntoView({ behavior: 'smooth' }); }">
+              <div class="gold-line-icon" style="font-size:24px;">📜</div>
+              <h3 style="margin:4px 0; font-size:17px; color:#0f172a;">High-Yield NCD Access</h3>
+              <p style="margin:0; font-size:13.5px; color:#475569; line-height:1.5;">Explore AAA/AA+ rated secured corporate bonds and fixed-income NCDs.</p>
             </div>
+
 
           </div>
 
