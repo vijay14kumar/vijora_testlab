@@ -1063,3 +1063,46 @@ body {
   .top-search-box { width: 165px; }
   .form-row-dual { grid-template-columns: 1fr; }
 }
+
+/* View Live NAV Auto-Glow Pulse Effect */
+.btn-live-glow {
+  position: relative;
+  border: 1.5px solid #0f766e !important;
+  color: #0f766e !important;
+  background: #ffffff !important;
+  font-weight: 700 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: vijoraNavGlow 2.2s infinite ease-in-out;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.btn-live-glow:hover {
+  background: #0f766e !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+.btn-live-glow .live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 6px #10b981;
+  animation: vijoraDotPulse 1.4s infinite ease-in-out;
+}
+
+@keyframes vijoraNavGlow {
+  0%, 100% {
+    box-shadow: 0 0 4px rgba(15, 118, 110, 0.2), 0 0 10px rgba(16, 185, 129, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(15, 118, 110, 0.65), 0 0 24px rgba(16, 185, 129, 0.45);
+  }
+}
+
+@keyframes vijoraDotPulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.75; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
