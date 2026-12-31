@@ -1,6 +1,6 @@
 /**
- * Vijora Wealth - 100% Final Local Cloud History Graph (./history/{code}.json)
- * Super-Fast Regular Plans NAV, Real Badges, 52W High/Low, CAGR Returns & Hover Tooltip
+ * Vijora Wealth - 100% Final Local Cloud History Graph + Online Kuvera Fund Overview
+ * Super-Fast Regular Plans NAV, Real Badges, 52W High/Low, CAGR Returns, Hover Tooltip & Live Fund Overview
  */
 (function () {
     const NAV_MASTER_URLS = [
@@ -16,6 +16,9 @@
     ];
 
     const MFAPI_BASE = "https://api." + "mfapi.in" + "/mf/";
+    const KUVERA_API_BASE = "https://api." + "kuvera.in" + "/mf/api/v4/fund_schemes/";
+    const CAPTNEMO_BASE = "https://mf." + "captnemo.in" + "/kuvera/";
+    const CORS_PROXY = "https://corsproxy" + ".io" + "/?";
 
     const MONTHS_MAP = {
         jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
@@ -33,12 +36,14 @@
         return `${dd}-${mm}-${yyyy}`;
     }
 
-
     let vijoraNavCache = [];
     let currentHistoryData = [];
     let activePeriod = "1Y";
     let currentScheme = null;
     const historyMemoryCache = {};
+    const overviewMemoryCache = {};
+    let kuveraMapCache = null;
+    let kuveraMapPromise = null;
 
     // 1. Apni site ke nav_data.json se Regular Plans load karein
     async function loadVijoraMasterNav() {
@@ -85,7 +90,7 @@
             box.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#0f766e;font-weight:600;font-size:13px;">⚡ Loading chart from Vijora Cloud...</div>`;
         }
 
-               for (const baseDir of HISTORY_BASES) {
+        for (const baseDir of HISTORY_BASES) {
             try {
                 const res = await fetch(`${baseDir}${codeStr}.json?t=${Date.now()}`, { cache: "no-store" });
                 if (!res.ok) continue;
@@ -130,14 +135,17 @@
                     const parsed = await res.json();
                     if (parsed && Array.isArray(parsed.data) && parsed.data.length > 1) {
                         const cleaned = parsed.data.map(d => ({
-                            date: d.date,
+                            date: normalizeDate(d.date),
                             nav: parseFloat(d.nav)
                         })).filter(d => !isNaN(d.nav) && d.nav > 0).reverse();
 
-                        if (currentScheme && cleaned.length > 0) {
+                        if (currentScheme && cleaned.length > 0 && currentScheme.d) {
+                            const schemeNormDate = normalizeDate(currentScheme.d);
                             const lastPt = cleaned[cleaned.length - 1];
-                            if (currentScheme.d && lastPt.date !== currentScheme.d) {
-                                cleaned.push({ date: currentScheme.d, nav: Number(currentScheme.v) });
+                            if (lastPt.date === schemeNormDate) {
+                                lastPt.nav = Number(currentScheme.v);
+                            } else if (!cleaned.some(pt => pt.date === schemeNormDate)) {
+                                cleaned.push({ date: schemeNormDate, nav: Number(currentScheme.v) });
                             }
                         }
 
@@ -283,6 +291,7 @@
 
         if (currentScheme) {
             updateRealSchemeBadges(currentScheme, history);
+            fetchAndUpdateFundOverviewOnline(currentScheme, history);
         }
     }
 
@@ -600,7 +609,7 @@
         );
         if (amcEl) {
             amcEl.dataset.vwBadge = "amc";
-            const amcName = scheme.n.split(" ")[0] + " Mutual Fund";
+            const amcName = detectAmcName(scheme.n);
             amcEl.textContent = `🏛 ${amcName}`;
         }
 
@@ -628,6 +637,242 @@
         }
     }
 
+    // --- ULTRA-FAST ONLINE KUVERA FUND OVERVIEW LOADER (24H Cache + 3.5s Timeout) ---
+    function cleanFundMatchKey(name) {
+        return String(name || "")
+            .toLowerCase()
+            .replace(/\s*-\s*(regular|direct)\s*plan.*/g, "")
+            .replace(/\s*-\s*(growth|idcw|dividend|bonus).*/g, "")
+            .replace(/[^a-z0-9]/g, "");
+    }
+
+    function detectAmcName(schemeName) {
+        const n = schemeName.toLowerCase();
+        if (n.startsWith("parag parikh") || n.startsWith("ppfas")) return "PPFAS Mutual Fund";
+        if (n.startsWith("icici prudential")) return "ICICI Prudential Mutual Fund";
+        if (n.startsWith("aditya birla")) return "Aditya Birla Sun Life Mutual Fund";
+        if (n.startsWith("mirae asset")) return "Mirae Asset Mutual Fund";
+        if (n.startsWith("nippon india")) return "Nippon India Mutual Fund";
+        if (n.startsWith("kotak")) return "Kotak Mahindra Mutual Fund";
+        if (n.startsWith("franklin")) return "Franklin Templeton Mutual Fund";
+        if (n.startsWith("motilal oswal")) return "Motilal Oswal Mutual Fund";
+        if (n.startsWith("canara robeco")) return "Canara Robeco Mutual Fund";
+        if (n.startsWith("edelweiss")) return "Edelweiss Mutual Fund";
+        if (n.startsWith("bandhan")) return "Bandhan Mutual Fund";
+        if (n.startsWith("quant")) return "quant Mutual Fund";
+        if (n.startsWith("tata")) return "Tata Mutual Fund";
+        if (n.startsWith("dsp")) return "DSP Mutual Fund";
+        if (n.startsWith("uti")) return "UTI Mutual Fund";
+        if (n.startsWith("sbi")) return "SBI Mutual Fund";
+        if (n.startsWith("hdfc")) return "HDFC Mutual Fund";
+        if (n.startsWith("axis")) return "Axis Mutual Fund";
+        return schemeName.split(" ")[0] + " Mutual Fund";
+    }
+
+    function calcLocalSharpeAndVol(history) {
+        if (!Array.isArray(history) || history.length < 60) return { sharpe: null, vol: null };
+        const recent = history.slice(-756);
+        const rets = [];
+        for (let i = 1; i < recent.length; i++) {
+            if (recent[i - 1].nav > 0) {
+                rets.push((recent[i].nav - recent[i - 1].nav) / recent[i - 1].nav);
+            }
+        }
+        if (rets.length < 30) return { sharpe: null, vol: null };
+        const mean = rets.reduce((a, b) => a + b, 0) / rets.length;
+        const variance = rets.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / rets.length;
+        const annVol = Math.sqrt(variance * 252) * 100;
+        const years = recent.length / 252;
+        const cagr = (Math.pow(recent[recent.length - 1].nav / recent[0].nav, 1 / years) - 1) * 100;
+        const sharpe = annVol > 0 ? ((cagr - 6.5) / annVol) : null;
+        return { sharpe, vol: annVol };
+    }
+
+    async function fetchWithTimeout(url, ms = 3500) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), ms);
+        try {
+            const res = await fetch(url, { signal: controller.signal });
+            clearTimeout(timer);
+            return res;
+        } catch (e) {
+            clearTimeout(timer);
+            throw e;
+        }
+    }
+
+    async function getKuveraDirectoryMap() {
+        if (kuveraMapCache) return kuveraMapCache;
+
+        // 24-Hour localStorage cache check (0ms instant load)
+        try {
+            const saved = localStorage.getItem("vw_kuvera_dir_v1");
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed && parsed.ts && (Date.now() - parsed.ts < 86400000) && parsed.map) {
+                    kuveraMapCache = parsed.map;
+                    return kuveraMapCache;
+                }
+            }
+        } catch (e) {}
+
+        if (kuveraMapPromise) return kuveraMapPromise;
+
+        const listEndpoints = [
+            KUVERA_API_BASE + "list.json",
+            CORS_PROXY + encodeURIComponent(KUVERA_API_BASE + "list.json")
+        ];
+
+        kuveraMapPromise = (async () => {
+            for (const url of listEndpoints) {
+                try {
+                    const res = await fetchWithTimeout(url, 4500);
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    const map = {};
+
+                    const walk = (node) => {
+                        if (Array.isArray(node)) {
+                            node.forEach(item => {
+                                if (item && item.name && item.code) {
+                                    map[cleanFundMatchKey(item.name)] = item.code;
+                                }
+                            });
+                        } else if (node && typeof node === "object") {
+                            Object.values(node).forEach(walk);
+                        }
+                    };
+                    walk(data);
+
+                    if (Object.keys(map).length > 100) {
+                        kuveraMapCache = map;
+                        try {
+                            localStorage.setItem("vw_kuvera_dir_v1", JSON.stringify({ ts: Date.now(), map }));
+                        } catch (e) {}
+                        return map;
+                    }
+                } catch (e) {}
+            }
+            return null;
+        })();
+
+        return kuveraMapPromise;
+    }
+
+    function applyOverviewToDom(dataObj) {
+        const allEls = Array.from(document.querySelectorAll("div, p, li, span, td, th"));
+        const setField = (labelTxt, valTxt) => {
+            if (!valTxt) return;
+            // Case 1: Exact leaf node (e.g. <span>Fund House</span> <strong>PPFAS...</strong>)
+            const leafLbl = allEls.find(el => el.children.length === 0 && el.textContent.trim() === labelTxt);
+            if (leafLbl && leafLbl.nextElementSibling) {
+                leafLbl.nextElementSibling.textContent = valTxt;
+                return;
+            }
+            // Case 2: Combined row node (e.g. <div>Fund House <strong>PPFAS...</strong></div>)
+            const rowContainer = allEls.find(el =>
+                el.children.length >= 1 &&
+                el.children.length <= 3 &&
+                el.textContent.trim().startsWith(labelTxt)
+            );
+            if (rowContainer) {
+                const valEl = rowContainer.querySelector("strong, b, span:last-child");
+                if (valEl && valEl.textContent.trim() !== labelTxt) {
+                    valEl.textContent = valTxt;
+                }
+            }
+        };
+
+        setField("Fund House", dataObj.amc);
+        setField("Scheme Type", dataObj.type);
+        setField("Exit Load", dataObj.exit);
+        setField("Sharpe Ratio", dataObj.riskLine);
+    }
+
+    async function fetchAndUpdateFundOverviewOnline(scheme, history = []) {
+        const codeStr = String(scheme.c);
+        const nameLower = scheme.n.toLowerCase();
+
+        if (overviewMemoryCache[codeStr]) {
+            applyOverviewToDom(overviewMemoryCache[codeStr]);
+            return;
+        }
+
+        // 1. Instant Fallback Values (bina kisi lag ke turant screen update karein)
+        const defaultAmc = detectAmcName(scheme.n);
+        const defaultType = nameLower.includes("close ended") ? "Close Ended Schemes" : "Open Ended Schemes";
+        let defaultExit = "1.0% (within 365 days)";
+        if (codeStr === "122640" || nameLower.includes("parag parikh flexi")) defaultExit = "2.0% (within 365 days)";
+        else if (nameLower.includes("elss") || nameLower.includes("tax saver")) defaultExit = "Nil (3-Year Lock-in)";
+        else if (nameLower.includes("liquid") || nameLower.includes("overnight")) defaultExit = "Nil / Graded (7 days)";
+        else if (nameLower.includes("arbitrage")) defaultExit = "0.25% (within 15-30 days)";
+
+        const localStats = calcLocalSharpeAndVol(history);
+        const defaultSharpeStr = localStats.sharpe !== null ? localStats.sharpe.toFixed(2) : "N/A";
+        const defaultVolStr = localStats.vol !== null ? `Vol: ${localStats.vol.toFixed(1)}%` : "Beta: N/A";
+
+        const instantObj = {
+            amc: defaultAmc,
+            type: defaultType,
+            exit: defaultExit,
+            riskLine: `${defaultSharpeStr}   ${defaultVolStr}`
+        };
+        applyOverviewToDom(instantObj);
+
+        // 2. Background Online Kuvera API Fetch (3.5s max timeout)
+        try {
+            const dirMap = await getKuveraDirectoryMap();
+            const kCode = dirMap ? dirMap[cleanFundMatchKey(scheme.n)] : null;
+            if (!kCode) {
+                overviewMemoryCache[codeStr] = instantObj;
+                return;
+            }
+
+            const targetKuveraUrl = KUVERA_API_BASE + kCode + ".json";
+            const detailUrls = [
+                targetKuveraUrl,
+                CAPTNEMO_BASE + kCode,
+                CORS_PROXY + encodeURIComponent(targetKuveraUrl)
+            ];
+
+            for (const dUrl of detailUrls) {
+                try {
+                    const res = await fetchWithTimeout(dUrl, 3500);
+                    if (!res.ok) continue;
+                    const raw = await res.json();
+                    const info = Array.isArray(raw) ? raw[0] : raw;
+
+                    if (info && typeof info === "object") {
+                        const finalAmc = info.fund_house || defaultAmc;
+                        const finalType = info.scheme_type || defaultType;
+                        let finalExit = info.exit_load || defaultExit;
+                        if (finalExit.length > 48) finalExit = finalExit.slice(0, 45).trim() + "...";
+
+                        const sharpeVal = localStats.sharpe !== null
+                            ? localStats.sharpe.toFixed(2)
+                            : (info.sharpe_ratio !== null && info.sharpe_ratio !== undefined ? Number(info.sharpe_ratio).toFixed(2) : "N/A");
+
+                        const betaVal = (info.beta !== null && info.beta !== undefined && !isNaN(Number(info.beta)))
+                            ? `Beta: ${Number(info.beta).toFixed(2)}`
+                            : defaultVolStr;
+
+                        const onlineObj = {
+                            amc: finalAmc,
+                            type: finalType,
+                            exit: finalExit,
+                            riskLine: `${sharpeVal}   ${betaVal}`
+                        };
+                        overviewMemoryCache[codeStr] = onlineObj;
+                        if (currentScheme && String(currentScheme.c) === codeStr) {
+                            applyOverviewToDom(onlineObj);
+                        }
+                        return;
+                    }
+                } catch (e) {}
+            }
+        } catch (e) {}
+    }
+
     function updateLiveNavDisplay(scheme) {
         currentScheme = scheme;
         const formattedNav = `₹${Number(scheme.v).toFixed(2)}`;
@@ -653,6 +898,7 @@
         if (feedBadge && scheme.d) feedBadge.textContent = `• Live AMFI Feed (${scheme.d})`;
 
         updateRealSchemeBadges(scheme, currentHistoryData);
+        fetchAndUpdateFundOverviewOnline(scheme, currentHistoryData);
         fetchAndRenderLocalChart(scheme.c);
     }
 
