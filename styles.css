@@ -1217,3 +1217,50 @@ body {
     border-bottom-right-radius: 0px !important;
   }
 }
+/* =====================================================================
+   Vijora Wealth - Compare Funds Single-Screen Fit (Header to Footer)
+   ===================================================================== */
+@media (min-width: 1024px) {
+  #view-compare-funds {
+    margin: 6px 0 !important;
+    padding: 12px 16px !important;
+    max-height: calc(100vh - 118px) !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box !important;
+  }
+
+  /* Top Heading & Badge ko compact karein */
+  #view-compare-funds > div:first-child {
+    margin-bottom: 8px !important;
+  }
+  #view-compare-funds h2 {
+    font-size: 16px !important;
+    margin: 2px 0 !important;
+  }
+  #view-compare-funds p {
+    font-size: 11.5px !important;
+  }
+
+  /* Fund A & Fund B Search Boxes ko compact karein */
+  #view-compare-funds > div:nth-child(2) {
+    margin-bottom: 8px !important;
+    gap: 10px !important;
+  }
+  #view-compare-funds input {
+    padding: 7px 11px !important;
+    font-size: 12.5px !important;
+  }
+
+  /* Comparison Table ki rows ko slim karein taaki 9 rows bina scroll fit hon */
+  #view-compare-funds table {
+    font-size: 12px !important;
+  }
+  #view-compare-funds th {
+    padding: 7px 12px !important;
+  }
+  #view-compare-funds td {
+    padding: 5.5px 12px !important;
+  }
+}
