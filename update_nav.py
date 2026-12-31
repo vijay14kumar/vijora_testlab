@@ -17,21 +17,26 @@ HEADERS = {
     "Accept": "text/plain,*/*;q=0.9"
 }
 HISTORY_DIR = "history"
-
-# Kam se kam 10 saal purana cutoff (e.g., 2016 se aaj tak)
 TEN_YEARS_AGO = datetime(datetime.now().year - 10, 1, 1)
 
-def parse_amfi_date(d_str):
-    try:
-        return datetime.strptime(d_str, "%d-%b-%Y")
-    except Exception:
-        return None
+def parse_any_date(d_str):
+    for fmt in ("%d-%b-%Y", "%d-%m-%Y"):
+        try:
+            return datetime.strptime(d_str.strip(), fmt)
+        except Exception:
+            continue
+    return None
+
+def normalize_date_str(d_str):
+    dt = parse_any_date(d_str)
+    return dt.strftime("%d-%m-%Y") if dt else d_str.strip()
 
 def fetch_master_nav():
     for url in AMFI_URLS:
         try:
             print(f"Fetching AMFI master from: {url}")
-            res = requests.get(url, headers=HEADERS, timeout=30)
+            sep = "&" if "?" in url else "?"
+            res = requests.get(f"{url}{sep}_t={int(time.time())}", headers=HEADERS, timeout=30)
             if res.status_code == 200 and "Scheme Code;" in res.text and len(res.text) > 50000:
                 print(f"Success from: {url}")
                 return res.text
@@ -40,7 +45,8 @@ def fetch_master_nav():
     raise RuntimeError("AMFI/Proxy se master NAV data nahi mil paya.")
 
 def download_10y_history(item):
-    code, date_str, nav_val = item
+    code, amfi_date_str, nav_val = item
+    norm_amfi_date = normalize_date_str(amfi_date_str)
     hist_path = os.path.join(HISTORY_DIR, f"{code}.json")
 
     for attempt in range(4):
@@ -51,21 +57,20 @@ def download_10y_history(item):
                 series = []
                 for row in reversed(raw):
                     try:
-                        d_str = row["date"]
-                        dt = parse_amfi_date(d_str)
-                        if dt and dt < TEN_YEARS_AGO:
+                        dt = parse_any_date(row["date"])
+                        if not dt or dt < TEN_YEARS_AGO:
                             continue
                         v = round(float(row["nav"]), 4)
                         if v > 0:
-                            series.append([d_str, v])
+                            series.append([dt.strftime("%d-%m-%Y"), v])
                     except Exception:
                         continue
 
                 if len(series) > 1:
-                    if series[-1][0] == date_str:
+                    if series[-1][0] == norm_amfi_date:
                         series[-1][1] = nav_val
-                    elif not any(r[0] == date_str for r in series):
-                        series.append([date_str, nav_val])
+                    elif not any(r[0] == norm_amfi_date for r in series):
+                        series.append([norm_amfi_date, nav_val])
                     with open(hist_path, "w", encoding="utf-8") as f:
                         json.dump(series, f, separators=(",", ":"))
                     return True
@@ -75,7 +80,7 @@ def download_10y_history(item):
 
     if not os.path.exists(hist_path):
         with open(hist_path, "w", encoding="utf-8") as f:
-            json.dump([[date_str, nav_val]], f, separators=(",", ":"))
+            json.dump([[norm_amfi_date, nav_val]], f, separators=(",", ":"))
     return False
 
 def main():
@@ -83,6 +88,7 @@ def main():
     os.makedirs(HISTORY_DIR, exist_ok=True)
 
     schemes = []
+    seen_codes = set()
     repair_or_new_tasks = []
     appended_count = 0
 
@@ -92,6 +98,8 @@ def main():
             continue
 
         code = parts[0]
+        if code in seen_codes:
+            continue
 
         if len(parts) >= 8:
             base_name = parts[3]
@@ -122,6 +130,8 @@ def main():
         except ValueError:
             continue
 
+        seen_codes.add(code)
+        norm_date = normalize_date_str(date_str)
         schemes.append({"c": code, "n": full_name, "v": nav_val, "d": date_str})
         hist_path = os.path.join(HISTORY_DIR, f"{code}.json")
 
@@ -132,14 +142,17 @@ def main():
             except Exception:
                 hist_list = []
 
-            # Agar file me 30 din se kam data hai toh 10-saal ka history dubara download karein
             if len(hist_list) < 30:
                 repair_or_new_tasks.append((code, date_str, nav_val))
             else:
-                if hist_list[-1][0] == date_str:
+                for item in hist_list[-5:]:
+                    item[0] = normalize_date_str(item[0])
+
+                if hist_list[-1][0] == norm_date:
                     hist_list[-1][1] = nav_val
-                elif not any(r[0] == date_str for r in hist_list):
-                    hist_list.append([date_str, nav_val])
+                elif not any(r[0] == norm_date for r in hist_list):
+                    hist_list.append([norm_date, nav_val])
+
                 with open(hist_path, "w", encoding="utf-8") as hf:
                     json.dump(hist_list, hf, separators=(",", ":"))
                 appended_count += 1
