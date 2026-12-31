@@ -1125,5 +1125,155 @@
   <script src="live-nav.js"></script>
   <script src="live-offerings.js"></script>
 
+
+  
+  
+  <!-- Vijora Wealth - Happy New Year 2027 Smart Greeting Popup -->
+<style>
+  #vw-ny-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999999;
+    padding: 16px;
+    animation: vwFadeIn 0.35s ease;
+  }
+  #vw-ny-card {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    background: linear-gradient(145deg, #0b192c 0%, #132a46 60%, #0f3d3e 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 28px 22px 24px;
+    text-align: center;
+    border: 1.5px solid rgba(212, 175, 55, 0.55);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+    font-family: system-ui, -apple-system, sans-serif;
+    animation: vwPopScale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  #vw-ny-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #vw-ny-close:hover {
+    background: rgba(255, 255, 255, 0.25);
+  }
+  .vw-ny-badge {
+    display: inline-block;
+    background: rgba(212, 175, 55, 0.18);
+    color: #facc15;
+    border: 1px solid rgba(250, 204, 21, 0.4);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .vw-ny-year {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.05;
+    margin: 4px 0 10px;
+    background: linear-gradient(90deg, #fde047, #f59e0b, #fef08a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .vw-ny-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    color: #ffffff;
+  }
+  .vw-ny-msg {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    margin: 0 0 18px;
+  }
+  .vw-ny-btn {
+    width: 100%;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #d97706, #f59e0b);
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+  }
+  .vw-ny-footer {
+    margin-top: 12px;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  @keyframes vwFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes vwPopScale { from { transform: scale(0.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+
+<div id="vw-ny-overlay" onclick="if(event.target===this) closeVwNewYearPopup()">
+  <div id="vw-ny-card">
+    <button type="button" id="vw-ny-close" onclick="closeVwNewYearPopup()" aria-label="Close">&times;</button>
+    <div class="vw-ny-badge">✨ Warm Wishes From Vijora Wealth</div>
+    <h3 class="vw-ny-title">Happy New Year</h3>
+    <div class="vw-ny-year">2027</div>
+    <p class="vw-ny-msg">
+      May this New Year bring prosperity, good health, and steady growth to your wealth journey. Let’s achieve your financial goals together in 2027!
+    </p>
+    <button type="button" class="vw-ny-btn" onclick="closeVwNewYearPopup()">
+      Explore 2027 Wealth Opportunities →
+    </button>
+    <div class="vw-ny-footer">Vijora Wealth • AMFI Registered MFD (ARN-148293)</div>
+  </div>
+</div>
+
+<script>
+  function closeVwNewYearPopup() {
+    const el = document.getElementById("vw-ny-overlay");
+    if (el) el.style.display = "none";
+  }
+
+  (function initVwNewYearPopup() {
+    const now = new Date();
+    // 31 Dec 2026 se 5 Jan 2027 tak active rahega (taaki aap aaj test bhi kar sakein)
+    const start = new Date(2026, 11, 31, 0, 0, 0);
+    const end = new Date(2027, 0, 6, 23, 59, 59);
+    if (now < start || now > end) return;
+
+    const todayKey = "vw_ny2027_seen_" + now.toISOString().slice(0, 10);
+    if (localStorage.getItem(todayKey)) return;
+
+    setTimeout(() => {
+      const overlay = document.getElementById("vw-ny-overlay");
+      if (overlay) {
+        overlay.style.display = "flex";
+        localStorage.setItem(todayKey, "1");
+      }
+    }, 800);
+  })();
+</script>
+
+  
 </body>
 </html>
