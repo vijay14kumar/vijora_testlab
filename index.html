@@ -730,36 +730,58 @@
     }
   });
 
+  function renderVwCompareTable() {
+    const a = vwCmpState.A;
+    const b = vwCmpState.B;
 
-  async function initVwCompareTool() {
-    const urls = [
-      "./nav_data.json",
-      "https://raw." + "githubusercontent.com" + "/vijay14kumar/vijorawealth/main/nav_data.json",
-      "https://raw." + "githubusercontent.com" + "/vijay14kumar/vijora_testlab/main/nav_data.json"
-    ];
-    for (const u of urls) {
-      try {
-        const res = await fetch(`${u}?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) continue;
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          vwCmpNavList = data.filter(x => !x.n.toLowerCase().includes("direct plan"));
-          const fA = vwCmpNavList.find(x => String(x.c) === "122640") || vwCmpNavList[0];
-          const fB = vwCmpNavList.find(x => String(x.c) === "101762") || vwCmpNavList[1];
-          if (fA) {
-            document.getElementById("vwCompareInputA").value = fA.n;
-            await selectVwCompareFund("A", fA);
-          }
-          if (fB) {
-            document.getElementById("vwCompareInputB").value = fB.n;
-            await selectVwCompareFund("B", fB);
-          }
-          return;
-        }
-      } catch (e) {}
+    document.getElementById("vwCmpHeadA").textContent = a ? a.scheme.n : "Fund A (Not Selected)";
+    document.getElementById("vwCmpHeadB").textContent = b ? b.scheme.n : "Fund B (Not Selected)";
+
+    if (!a && !b) {
+      document.getElementById("vwCmpTableBody").innerHTML = `
+        <tr>
+          <td colspan="3" style="padding:26px 14px; text-align:center; color:#64748b; font-size:13px;">
+            🔍 तुलना देखने के लिए ऊपर <strong>Select Fund A</strong> और <strong>Select Fund B</strong> में म्यूचुअल फंड सर्च करके चुनें।
+          </td>
+        </tr>`;
+      return;
     }
+
+    const fmtRet = (val, otherVal) => {
+      if (val === null || val === undefined || isNaN(val)) return `<span style="color:#64748b;">N/A</span>`;
+      const isWin = otherVal !== null && otherVal !== undefined && !isNaN(otherVal) && val > otherVal;
+      const color = val >= 0 ? "#059669" : "#dc2626";
+      return `<strong style="color:${color};">${val >= 0 ? "+" : ""}${val.toFixed(1)}%</strong>${isWin ? ' <span title="Higher Return">🏆</span>' : ""}`;
+    };
+
+    const fmtVol = (v, otherV) => {
+      if (v === null || v === undefined || isNaN(v)) return `<span style="color:#64748b;">N/A</span>`;
+      const isLower = otherV !== null && otherV !== undefined && !isNaN(otherV) && v < otherV;
+      return `<strong>${v.toFixed(1)}%</strong>${isLower ? ' <span style="font-size:11px; color:#059669;">(Lower Risk 🏆)</span>' : ""}`;
+    };
+
+    const rows = [
+      ["Latest NAV", a ? `<strong>₹${a.latest.toFixed(2)}</strong> <span style="font-size:11px;color:#64748b;">(${a.scheme.d})</span>` : "—", b ? `<strong>₹${b.latest.toFixed(2)}</strong> <span style="font-size:11px;color:#64748b;">(${b.scheme.d})</span>` : "—"],
+      ["Fund House", a ? a.amc : "—", b ? b.amc : "—"],
+      ["Category", a ? a.cat : "—", b ? b.cat : "—"],
+      ["1-Year Return", a ? fmtRet(a.r1y, b ? b.r1y : null) : "—", b ? fmtRet(b.r1y, a ? a.r1y : null) : "—"],
+      ["3-Year CAGR", a ? fmtRet(a.r3y, b ? b.r3y : null) : "—", b ? fmtRet(b.r3y, a ? a.r3y : null) : "—"],
+      ["5-Year CAGR", a ? fmtRet(a.r5y, b ? b.r5y : null) : "—", b ? fmtRet(b.r5y, a ? a.r5y : null) : "—"],
+      ["1Y Volatility (Risk)", a ? fmtVol(a.vol, b ? b.vol : null) : "—", b ? fmtVol(b.vol, a ? a.vol : null) : "—"],
+      ["Exit Load", a ? a.exitLoad : "—", b ? b.exitLoad : "—"],
+      ["AMFI Scheme Code", a ? a.scheme.c : "—", b ? b.scheme.c : "—"]
+    ];
+
+    document.getElementById("vwCmpTableBody").innerHTML = rows.map((r, idx) => `
+      <tr style="background:${idx % 2 === 0 ? "#ffffff" : "#f8fafc"}; border-bottom:1px solid #e2e8f0;">
+        <td style="padding:11px 14px; font-weight:600; color:#334155;">${r[0]}</td>
+        <td style="padding:11px 14px; color:#0f172a;">${r[1]}</td>
+        <td style="padding:11px 14px; color:#0f172a;">${r[2]}</td>
+      </tr>
+    `).join("");
   }
 
+  
   function searchVwCompareFund(slot, query) {
     const drop = document.getElementById(`vwCompareDrop${slot}`);
     const q = (query || "").toLowerCase().trim();
