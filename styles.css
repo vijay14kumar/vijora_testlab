@@ -1106,3 +1106,61 @@ body {
   0%, 100% { transform: scale(0.9); opacity: 0.75; }
   50% { transform: scale(1.25); opacity: 1; }
 }
+
+/* =====================================================================
+   Vijora Wealth - Desktop Single-Screen Dashboard Fit & Docked CTA Strip
+   ===================================================================== */
+@media (min-width: 1024px) {
+  #view-dashboard {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    min-height: calc(100vh - 102px) !important;
+    max-height: calc(100vh - 102px) !important;
+    overflow: hidden !important;
+    gap: 10px !important;
+    padding-top: 8px !important;
+    padding-bottom: 0px !important;
+  }
+
+  #view-dashboard > div:first-child {
+    padding: 14px 20px !important;
+    margin: 0 !important;
+  }
+
+  #view-dashboard h1 {
+    font-size: 20px !important;
+    margin: 3px 0 5px !important;
+    line-height: 1.2 !important;
+  }
+
+  #view-dashboard .three-cards-grid {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    margin: 0 !important;
+  }
+
+  #view-dashboard .service-box-card {
+    padding: 10px 12px !important;
+  }
+
+  #view-dashboard .service-box-card h3 {
+    margin: 2px 0 !important;
+  }
+
+  #view-dashboard .process-container-card {
+    padding: 10px 16px !important;
+    margin: 0 !important;
+  }
+
+  /* Slim ribbon strip ko seedha neeche Footer ke upar sata dega */
+  #view-dashboard .bottom-navy-cta {
+    margin-top: auto !important;
+    margin-bottom: 0px !important;
+    padding: 9px 18px !important;
+    border-bottom-left-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
+  }
+}
