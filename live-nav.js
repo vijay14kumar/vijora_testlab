@@ -47,7 +47,7 @@
         for (const baseUrl of NAV_MASTER_URLS) {
             try {
                 const sep = baseUrl.includes("?") ? "&" : "?";
-                const response = await fetch(`${baseUrl}${sep}t=${Date.now()}`);
+                const response = await fetch(`${baseUrl}${sep}t=${Date.now()}`, { cache: "no-store" });
                 if (!response.ok) continue;
 
                 const data = await response.json();
