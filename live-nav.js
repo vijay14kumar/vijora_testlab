@@ -17,6 +17,23 @@
 
     const MFAPI_BASE = "https://api." + "mfapi.in" + "/mf/";
 
+    const MONTHS_MAP = {
+        jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
+        jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12"
+    };
+
+    function normalizeDate(dStr) {
+        if (!dStr) return "";
+        const parts = String(dStr).trim().split("-");
+        if (parts.length !== 3) return String(dStr).trim();
+        const dd = parts[0].padStart(2, "0");
+        const mRaw = parts[1].toLowerCase();
+        const mm = MONTHS_MAP[mRaw] || parts[1].padStart(2, "0");
+        const yyyy = parts[2];
+        return `${dd}-${mm}-${yyyy}`;
+    }
+
+
     let vijoraNavCache = [];
     let currentHistoryData = [];
     let activePeriod = "1Y";
