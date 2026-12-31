@@ -1170,13 +1170,12 @@ body {
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
-    min-height: calc(100vh - 122px) !important;
-    max-height: calc(100vh - 122px) !important;
-    overflow: hidden !important;
+    min-height: calc(100vh - 128px) !important;
     gap: 8px !important;
     padding-top: 6px !important;
-    padding-bottom: 0px !important;
+    padding-bottom: 6px !important;
   }
+
 
   #view-dashboard > div:first-child {
     padding: 12px 18px !important;
