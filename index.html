@@ -416,11 +416,18 @@
               <p>Consolidated, transparent view of your mutual fund investments and historical performance.</p>
             </div>
 
-            <div class="service-box-card" data-nav="nfo-ncd">
+            <div class="about-card" style="cursor:pointer;" onclick="const nfoTab = Array.from(document.querySelectorAll('#leftSidebar a, #leftSidebar button, #leftSidebar div, #leftSidebar li')).find(el => el.textContent.trim().includes('Latest NFO')); if (nfoTab) nfoTab.click(); const nfoSec = document.getElementById('view-nfo'); if (nfoSec) nfoSec.scrollIntoView({ behavior: 'smooth' });">
               <div class="gold-line-icon">🏛️</div>
-              <h3>NFO &amp; NCD Access</h3>
-              <p>Stay updated on upcoming New Fund Offers and high-yield secured corporate NCDs.</p>
+              <h3>Latest NFO Access</h3>
+              <p>Stay updated on upcoming Mutual Fund New Fund Offers (NFOs) at ₹10 offer price.</p>
             </div>
+
+            <div class="about-card" style="cursor:pointer;" onclick="const ncdTab = Array.from(document.querySelectorAll('#leftSidebar a, #leftSidebar button, #leftSidebar div, #leftSidebar li')).find(el => el.textContent.trim().includes('High-Yield NCD')); if (ncdTab) ncdTab.click(); const ncdSec = document.getElementById('view-ncd'); if (ncdSec) ncdSec.scrollIntoView({ behavior: 'smooth' });">
+              <div class="gold-line-icon">📜</div>
+              <h3>High-Yield NCD Access</h3>
+              <p>Explore AAA/AA+ rated secured corporate bonds and fixed-income NCDs.</p>
+            </div>
+
           </div>
 
           <!-- HOW IT WORKS — 3 STEPS CARD -->
