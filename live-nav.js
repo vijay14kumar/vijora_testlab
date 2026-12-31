@@ -85,22 +85,25 @@
             box.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#0f766e;font-weight:600;font-size:13px;">⚡ Loading chart from Vijora Cloud...</div>`;
         }
 
-        for (const baseDir of HISTORY_BASES) {
+               for (const baseDir of HISTORY_BASES) {
             try {
-                const res = await fetch(`${baseDir}${codeStr}.json?t=${Date.now()}`);
+                const res = await fetch(`${baseDir}${codeStr}.json?t=${Date.now()}`, { cache: "no-store" });
                 if (!res.ok) continue;
 
                 const compactArr = await res.json();
                 if (Array.isArray(compactArr) && compactArr.length > 5) {
                     const cleaned = compactArr.map(pair => ({
-                        date: pair[0],
+                        date: normalizeDate(pair[0]),
                         nav: parseFloat(pair[1])
                     })).filter(d => !isNaN(d.nav) && d.nav > 0);
 
-                    if (currentScheme && cleaned.length > 0) {
+                    if (currentScheme && cleaned.length > 0 && currentScheme.d) {
+                        const schemeNormDate = normalizeDate(currentScheme.d);
                         const lastPt = cleaned[cleaned.length - 1];
-                        if (currentScheme.d && lastPt.date !== currentScheme.d) {
-                            cleaned.push({ date: currentScheme.d, nav: Number(currentScheme.v) });
+                        if (lastPt.date === schemeNormDate) {
+                            lastPt.nav = Number(currentScheme.v);
+                        } else if (!cleaned.some(pt => pt.date === schemeNormDate)) {
+                            cleaned.push({ date: schemeNormDate, nav: Number(currentScheme.v) });
                         }
                     }
 
