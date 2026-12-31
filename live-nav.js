@@ -354,7 +354,11 @@
         setReturnValue("Since Inception", rMax);
 
         // Benchmark Comparison Line ("vs Nifty 500 TRI...") ko Dynamic Banayein
-        const benchEl = allEls.find(el => el.textContent.includes("vs Nifty 500 TRI") || el.dataset.vwBench === "1");
+        const benchEl = allEls.find(el =>
+            (el.dataset.vwBench === "1") ||
+            (el.children.length <= 2 && el.textContent.trim().startsWith("vs Nifty 500 TRI"))
+        );
+
         if (benchEl) {
             benchEl.dataset.vwBench = "1";
             const nameLower = currentScheme ? currentScheme.n.toLowerCase() : "";
