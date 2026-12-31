@@ -186,9 +186,8 @@
         if (lowLabel && lowLabel.nextElementSibling) lowLabel.nextElementSibling.textContent = "—";
     }
 
-    function ensureChartContainer() {
-        if (document.getElementById("vw-nav-chart-box")) return;
-
+            function ensureChartContainer() {
+        const existingBox = document.getElementById("vw-nav-chart-box");
         const allEls = Array.from(document.querySelectorAll("*"));
         const chartHeading = allEls.find(el =>
             el.children.length === 0 && el.textContent.trim().includes("NAV Growth Chart")
@@ -199,10 +198,50 @@
         const headerRow = chartHeading.parentElement;
         if (headerRow) {
             headerRow.style.flexWrap = "wrap";
+            headerRow.style.marginBottom = "0px";
+            headerRow.style.paddingBottom = "0px";
         }
 
         const cardContainer = headerRow.parentElement || headerRow;
-        cardContainer.querySelectorAll("canvas").forEach(c => c.style.display = "none");
+
+        // Purane canvas aur uske khali wrapper div ko poori tarah hide karein taaki blank gap na aaye
+        cardContainer.querySelectorAll("canvas").forEach(c => {
+            c.style.display = "none";
+            if (c.parentElement && c.parentElement !== headerRow && c.parentElement !== cardContainer) {
+                c.parentElement.style.display = "none";
+                c.parentElement.style.height = "0px";
+                c.parentElement.style.margin = "0px";
+                c.parentElement.style.padding = "0px";
+            }
+        });
+
+        // Agar chart aur Trailing Returns ke beech koi khali spacer div ho toh use bhi collapse karein
+        Array.from(cardContainer.children).forEach(child => {
+            if (
+                child !== headerRow &&
+                child.id !== "vw-nav-chart-box" &&
+                child.textContent.trim() === "" &&
+                !child.querySelector("input, button, svg")
+            ) {
+                child.style.display = "none";
+                child.style.height = "0px";
+                child.style.margin = "0px";
+            }
+        });
+
+        // Trailing Returns section ko chart ke bilkul niche set karein
+        const trailingHeading = allEls.find(el =>
+            el.children.length === 0 && el.textContent.trim() === "Trailing Returns"
+        );
+        if (trailingHeading) {
+            const trailingSection = trailingHeading.closest("div[class], section") || trailingHeading.parentElement;
+            if (trailingSection) {
+                trailingSection.style.marginTop = "14px";
+                trailingSection.style.paddingTop = "12px";
+            }
+        }
+
+        if (existingBox) return;
 
         const chartContainer = document.createElement("div");
         chartContainer.id = "vw-nav-chart-box";
@@ -210,7 +249,8 @@
             width: 100%;
             flex: 0 0 100%;
             height: 255px;
-            margin-top: 14px;
+            margin-top: 12px;
+            margin-bottom: 4px;
             position: relative;
             background: #f8fafc;
             border-radius: 12px;
@@ -224,6 +264,7 @@
         headerRow.appendChild(chartContainer);
     }
 
+    
         function parseHistoryDateObj(dStr) {
         if (!dStr) return null;
         const norm = normalizeDate(dStr);
