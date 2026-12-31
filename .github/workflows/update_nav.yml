@@ -35,5 +35,9 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@github.com"
           git config --local user.name "github-actions[bot]"
-          git add nav_data.json history/
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update Regular NAV & history [skip ci]" && git push)
+          git add -A nav_data.json history/
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto-update Regular NAV & history [skip ci]"
+            git pull --rebase origin main || true
+            git push
+          fi
