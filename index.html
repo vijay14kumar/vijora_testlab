@@ -663,18 +663,73 @@
   const vwCmpHistCache = {};
   let vwCmpState = { A: null, B: null };
 
+    function toggleHomeBannerVisibility(showHome) {
+    // 1. Agar #view-dashboard ID hai toh use handle karein
+    const dashId = document.getElementById("view-dashboard");
+    if (dashId) {
+      dashId.style.setProperty("display", showHome ? "" : "none", "important");
+    }
+
+    // 2. About Vijora Wealth aur three-cards-grid (4 cards + How it works + Start Your Wealth Journey) ko bhi pakdein
+    const threeGrid = document.querySelector(".three-cards-grid");
+    if (threeGrid) {
+      threeGrid.style.setProperty("display", showHome ? "" : "none", "important");
+      // Uske theek upar wala "About Vijora Wealth" Hero box bhi hide/show karein
+      const heroBox = threeGrid.previousElementSibling;
+      if (heroBox && heroBox.textContent.includes("About Vijora Wealth")) {
+        heroBox.style.setProperty("display", showHome ? "" : "none", "important");
+      }
+    }
+  }
+
   function openVwCompareSection(e) {
     if (e) e.preventDefault();
+    toggleHomeBannerVisibility(false);
+
+    // Baaki sabhi sections ko hide karein
+    document.querySelectorAll(".view-section, [id^='view-']").forEach(el => {
+      el.style.setProperty("display", "none", "important");
+      el.classList.remove("active");
+    });
+
+    // Sirf Compare Funds section ko Header ke niche kholein
     const sec = document.getElementById("view-compare-funds");
     if (sec) {
-      sec.style.display = "block";
-      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      sec.style.setProperty("display", "block", "important");
+      sec.classList.add("active");
     }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    document.querySelectorAll("#leftSidebar a").forEach(a => a.classList.remove("active"));
+    const cmpLink = document.querySelector("#leftSidebar a[data-nav='compare-funds']");
+    if (cmpLink) cmpLink.classList.add("active");
+
     const crumb = document.getElementById("topPageCrumb");
     if (crumb) crumb.textContent = "Compare Funds";
     const sb = document.getElementById("leftSidebar");
     if (sb) sb.classList.remove("open");
   }
+
+  // Jab bhi side menu bar ya kisi button se koi tab khule toh Home vs Other Tabs ko sync karein
+  document.addEventListener("click", (e) => {
+    const navLink = e.target.closest("[data-nav]");
+    if (!navLink) return;
+    const target = navLink.getAttribute("data-nav");
+
+    if (target === "dashboard") {
+      const cmpSec = document.getElementById("view-compare-funds");
+      if (cmpSec) cmpSec.style.setProperty("display", "none", "important");
+      toggleHomeBannerVisibility(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (target !== "compare-funds") {
+      // Live MF NAV, NFO, NCD, Calculators, Reports, Admin khulne par Home aur Compare dono hide honge
+      const cmpSec = document.getElementById("view-compare-funds");
+      if (cmpSec) cmpSec.style.setProperty("display", "none", "important");
+      toggleHomeBannerVisibility(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
 
   async function initVwCompareTool() {
     const urls = [
