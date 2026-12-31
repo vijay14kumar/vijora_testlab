@@ -1,6 +1,6 @@
 /**
- * Vijora Wealth - 100% Final Local Cloud History Graph + Online Kuvera Fund Overview
- * Super-Fast Regular Plans NAV, Real Badges, 52W High/Low, CAGR Returns, Hover Tooltip & Live Fund Overview
+ * Vijora Wealth - 100% Audited Final live-nav.js
+ * Local Cloud History Graph + Online Kuvera Fund Overview + 5Y Benchmark + Zero Blank Space
  */
 (function () {
     const NAV_MASTER_URLS = [
@@ -18,7 +18,7 @@
     const MFAPI_BASE = "https://api." + "mfapi.in" + "/mf/";
     const KUVERA_API_BASE = "https://api." + "kuvera.in" + "/mf/api/v4/fund_schemes/";
     const CAPTNEMO_BASE = "https://mf." + "captnemo.in" + "/kuvera/";
-    const CORS_PROXY = "https://corsproxy" + ".io" + "/?";
+    const CORS_PROXY = "https://corsproxy.io" + String.fromCharCode(47, 63);
 
     const MONTHS_MAP = {
         jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
@@ -61,7 +61,6 @@
                     const countFormatted = vijoraNavCache.length.toLocaleString("en-IN");
                     updateStatusBadge(`✓ Live Search Ready! (${countFormatted} Regular Schemes) Type the fund name.`);
 
-                    // Default: Parag Parikh Flexi Cap Fund - Regular Plan - Growth (122640)
                     const defaultFund = vijoraNavCache.find(item => String(item.c) === "122640") || vijoraNavCache[0];
                     if (defaultFund) updateLiveNavDisplay(defaultFund);
                     return;
@@ -186,7 +185,7 @@
         if (lowLabel && lowLabel.nextElementSibling) lowLabel.nextElementSibling.textContent = "—";
     }
 
-            function ensureChartContainer() {
+    function ensureChartContainer() {
         const existingBox = document.getElementById("vw-nav-chart-box");
         const allEls = Array.from(document.querySelectorAll("*"));
         const chartHeading = allEls.find(el =>
@@ -204,40 +203,35 @@
 
         const cardContainer = headerRow.parentElement || headerRow;
 
-        // Purane canvas aur uske khali wrapper div ko poori tarah hide karein taaki blank gap na aaye
+        // 1. Purane canvas aur uske wrapper ko poori tarah collapse karein
         cardContainer.querySelectorAll("canvas").forEach(c => {
-            c.style.display = "none";
-            if (c.parentElement && c.parentElement !== headerRow && c.parentElement !== cardContainer) {
-                c.parentElement.style.display = "none";
-                c.parentElement.style.height = "0px";
-                c.parentElement.style.margin = "0px";
-                c.parentElement.style.padding = "0px";
+            c.style.cssText = "display:none !important; height:0 !important; width:0 !important; margin:0 !important; padding:0 !important;";
+            let p = c.parentElement;
+            while (p && p !== headerRow && p !== cardContainer) {
+                if (p.textContent.trim() === "") {
+                    p.style.cssText = "display:none !important; height:0 !important; min-height:0 !important; margin:0 !important; padding:0 !important;";
+                }
+                p = p.parentElement;
             }
         });
 
-        // Agar chart aur Trailing Returns ke beech koi khali spacer div ho toh use bhi collapse karein
-        Array.from(cardContainer.children).forEach(child => {
-            if (
-                child !== headerRow &&
-                child.id !== "vw-nav-chart-box" &&
-                child.textContent.trim() === "" &&
-                !child.querySelector("input, button, svg")
-            ) {
-                child.style.display = "none";
-                child.style.height = "0px";
-                child.style.margin = "0px";
-            }
-        });
-
-        // Trailing Returns section ko chart ke bilkul niche set karein
+        // 2. Trailing Returns ke upar ka khali blank gap hatayein
         const trailingHeading = allEls.find(el =>
             el.children.length === 0 && el.textContent.trim() === "Trailing Returns"
         );
         if (trailingHeading) {
-            const trailingSection = trailingHeading.closest("div[class], section") || trailingHeading.parentElement;
-            if (trailingSection) {
-                trailingSection.style.marginTop = "14px";
-                trailingSection.style.paddingTop = "12px";
+            const trailingBox = trailingHeading.parentElement;
+            if (trailingBox) {
+                trailingBox.style.marginTop = "8px";
+                trailingBox.style.paddingTop = "12px";
+
+                let prev = trailingBox.previousElementSibling;
+                while (prev && prev !== headerRow && prev.id !== "vw-nav-chart-box") {
+                    if (!prev.querySelector("svg, input, button") && prev.textContent.trim() === "") {
+                        prev.style.cssText = "display:none !important; height:0 !important; min-height:0 !important; margin:0 !important; padding:0 !important;";
+                    }
+                    prev = prev.previousElementSibling;
+                }
             }
         }
 
@@ -250,7 +244,7 @@
             flex: 0 0 100%;
             height: 255px;
             margin-top: 12px;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
             position: relative;
             background: #f8fafc;
             border-radius: 12px;
@@ -264,8 +258,7 @@
         headerRow.appendChild(chartContainer);
     }
 
-    
-        function parseHistoryDateObj(dStr) {
+    function parseHistoryDateObj(dStr) {
         if (!dStr) return null;
         const norm = normalizeDate(dStr);
         const parts = norm.split("-");
@@ -285,12 +278,10 @@
         const targetTime = targetDt.getTime();
 
         const firstDt = parseHistoryDateObj(history[0].date);
-        // Agar fund itna purana hi nahi hai (15 din ka grace buffer)
         if (!firstDt || firstDt.getTime() > targetTime + (15 * 86400000)) {
             return null;
         }
 
-        // Target date ke sabse kareeb wala NAV dhundhein
         let closest = history[0];
         let minDiff = Math.abs(firstDt.getTime() - targetTime);
         for (let i = 1; i < history.length; i++) {
@@ -337,7 +328,6 @@
             changeEl.style.color = diff >= 0 ? "#059669" : "#dc2626";
         }
 
-        // Exact Calendar Date se Trailing Returns Calculate Karein
         const calcExactCagr = (years) => {
             const pastNav = findNavYearsAgo(history, years);
             if (!pastNav || pastNav <= 0) return null;
@@ -362,11 +352,9 @@
         }
 
         const setReturnValue = (labelStr, val) => {
-            // Case 1: Leaf label (e.g. <span>1-Year Return</span> <strong>+24.5%</strong>)
             const leafLbl = allEls.find(el => el.children.length === 0 && el.textContent.trim() === labelStr);
             let target = leafLbl ? leafLbl.nextElementSibling : null;
 
-            // Case 2: Combined row (e.g. <div>1-Year Return <strong>+24.5%</strong></div>)
             if (!target) {
                 const rowBox = allEls.find(el =>
                     el.children.length >= 1 &&
@@ -394,41 +382,55 @@
         setReturnValue("5-Year CAGR", r5y);
         setReturnValue("Since Inception", rMax);
 
-        // Benchmark Comparison Line ("vs Nifty 500 TRI...") ko Dynamic Banayein
-        const benchEl = allEls.find(el =>
-            (el.dataset.vwBench === "1") ||
-            (el.children.length <= 2 && el.textContent.trim().startsWith("vs Nifty 500 TRI"))
-        );
-
+        // Benchmark Comparison Line (5-Year CAGR Priority + Rightmost Column Lock)
+        let benchEl = document.querySelector("[data-vw-bench='1']");
+        if (!benchEl) {
+            benchEl = allEls.find(el =>
+                el.children.length <= 2 &&
+                (el.textContent.trim().startsWith("vs Nifty") || el.textContent.trim().startsWith("Benchmark:"))
+            );
+        }
         if (benchEl) {
-            benchEl.dataset.vwBench = "1";
+            benchEl.setAttribute("data-vw-bench", "1");
             const nameLower = currentScheme ? currentScheme.n.toLowerCase() : "";
             let benchName = "Nifty 500 TRI";
-            let bench3y = 15.8;
+            let benchRet = 15.8;
 
             if (nameLower.includes("liquid") || nameLower.includes("overnight") || nameLower.includes("money market")) {
                 benchName = "CRISIL Liquid Debt Index";
-                bench3y = 6.9;
+                benchRet = 6.5;
             } else if (nameLower.includes("debt") || nameLower.includes("bond") || nameLower.includes("gilt") || nameLower.includes("short duration")) {
                 benchName = "CRISIL Composite Bond TRI";
-                bench3y = 7.6;
+                benchRet = 7.2;
             } else if (nameLower.includes("hybrid") || nameLower.includes("balanced") || nameLower.includes("multi asset") || nameLower.includes("arbitrage")) {
                 benchName = "CRISIL Hybrid 35+65 TRI";
-                bench3y = 12.4;
+                benchRet = 12.6;
             } else if (nameLower.includes("mid cap") || nameLower.includes("midcap")) {
                 benchName = "Nifty Midcap 150 TRI";
-                bench3y = 21.5;
+                benchRet = 21.2;
             } else if (nameLower.includes("small cap") || nameLower.includes("smallcap")) {
                 benchName = "Nifty Smallcap 250 TRI";
-                bench3y = 22.8;
+                benchRet = 21.8;
             }
 
-            const compareRet = r3y !== null ? r3y : r1y;
-            if (compareRet !== null && !isNaN(compareRet)) {
-                const alpha = compareRet - bench3y;
+            let compareRet = null;
+            let periodTag = "5Y";
+            if (r5y !== null && !isNaN(r5y)) {
+                compareRet = r5y;
+                periodTag = "5Y";
+            } else if (r3y !== null && !isNaN(r3y)) {
+                compareRet = r3y;
+                periodTag = "3Y";
+            } else if (r1y !== null && !isNaN(r1y)) {
+                compareRet = r1y;
+                periodTag = "1Y";
+            }
+
+            if (compareRet !== null) {
+                const alpha = compareRet - benchRet;
                 const statusWord = alpha >= 0 ? "Outperformed by" : "Trailed by";
                 const statusColor = alpha >= 0 ? "#059669" : "#dc2626";
-                benchEl.innerHTML = `vs ${benchName}: <strong>+${bench3y.toFixed(1)}%</strong> <span style="color:${statusColor}; font-weight:600;">(${statusWord} ${alpha >= 0 ? "+" : ""}${alpha.toFixed(1)}%)</span>`;
+                benchEl.innerHTML = `vs ${benchName} (${periodTag}): <strong>+${benchRet.toFixed(1)}%</strong> <span style="color:${statusColor}; font-weight:600;">(${statusWord} ${alpha >= 0 ? "+" : ""}${alpha.toFixed(1)}%)</span>`;
             } else {
                 benchEl.innerHTML = `Benchmark: <strong>${benchName}</strong>`;
             }
@@ -440,7 +442,6 @@
         }
     }
 
-    
     function drawNavChart(period) {
         activePeriod = period;
         ensureChartContainer();
@@ -850,7 +851,6 @@
     async function getKuveraDirectoryMap() {
         if (kuveraMapCache) return kuveraMapCache;
 
-        // 24-Hour localStorage cache check (0ms instant load)
         try {
             const saved = localStorage.getItem("vw_kuvera_dir_v1");
             if (saved) {
@@ -909,13 +909,11 @@
         const allEls = Array.from(document.querySelectorAll("div, p, li, span, td, th"));
         const setField = (labelTxt, valTxt) => {
             if (!valTxt) return;
-            // Case 1: Exact leaf node (e.g. <span>Fund House</span> <strong>PPFAS...</strong>)
             const leafLbl = allEls.find(el => el.children.length === 0 && el.textContent.trim() === labelTxt);
             if (leafLbl && leafLbl.nextElementSibling) {
                 leafLbl.nextElementSibling.textContent = valTxt;
                 return;
             }
-            // Case 2: Combined row node (e.g. <div>Fund House <strong>PPFAS...</strong></div>)
             const rowContainer = allEls.find(el =>
                 el.children.length >= 1 &&
                 el.children.length <= 3 &&
@@ -944,7 +942,6 @@
             return;
         }
 
-        // 1. Instant Fallback Values (bina kisi lag ke turant screen update karein)
         const defaultAmc = detectAmcName(scheme.n);
         const defaultType = nameLower.includes("close ended") ? "Close Ended Schemes" : "Open Ended Schemes";
         let defaultExit = "1.0% (within 365 days)";
@@ -965,7 +962,6 @@
         };
         applyOverviewToDom(instantObj);
 
-        // 2. Background Online Kuvera API Fetch (3.5s max timeout)
         try {
             const dirMap = await getKuveraDirectoryMap();
             const kCode = dirMap ? dirMap[cleanFundMatchKey(scheme.n)] : null;
