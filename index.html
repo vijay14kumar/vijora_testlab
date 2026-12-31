@@ -394,9 +394,10 @@
             </p>
             <div class="hero-cta-group">
               <button type="button" class="btn-navy-solid" data-nav="calculators">Explore Advisory Services</button>
-              <button type="button" class="btn-white-outline btn-live-glow" onclick="...">
+              <button type="button" class="btn-white-outline btn-live-glow" onclick="document.querySelectorAll('#leftSidebar a, #leftSidebar button, #leftSidebar li, nav a, nav button').forEach(el => { if(el.textContent.toLowerCase().includes('live mf nav')) el.click(); });">
                 <span class="live-dot"></span> View Live NAV
               </button>
+
             </div>
           </div>
 
