@@ -1,3 +1,21 @@
+// =========================================================================
+// PERMANENT ANTI-CACHE FIX FOR DAILY NAV & HISTORY JSON FILES
+// =========================================================================
+(function preventDailyJsonCaching() {
+  const nativeFetch = window.fetch;
+  window.fetch = function (resource, init) {
+    let url = typeof resource === "string" ? resource : (resource && resource.url) || "";
+    if (url.includes("nav_data.json") || url.includes("/history/")) {
+      const cleanUrl = url.split("?")[0];
+      const freshUrl = `${cleanUrl}?_nocache=${Date.now()}`;
+      const freshInit = Object.assign({}, init, { cache: "no-store" });
+      return nativeFetch.call(this, freshUrl, freshInit);
+    }
+    return nativeFetch.call(this, resource, init);
+  };
+})();
+
+
 /**
  * Vijora Wealth - 100% Audited Final live-nav.js
  * Local Cloud History Graph + Online Kuvera Fund Overview + 5Y Benchmark + Zero Blank Space
