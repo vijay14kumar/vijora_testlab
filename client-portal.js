@@ -195,7 +195,7 @@
             <div class="vw-action-tile">
               <h4>Upload CAMS / KFintech CAS PDF</h4>
               <p>Consolidate all your external mutual fund folios into Vijora Wealth.</p>
-              <input type="file" accept=".pdf" style="font-size: 10px; margin-bottom: 8px;" onchange="alert('CAS PDF selected! Click Send to Advisor to sync your portfolio.');" />
+              <input type="file" accept=".pdf" style="font-size: 10px; margin-bottom: 8px;" onchange="alert('CAS PDF selected! Click Sync Portfolio Now to share with advisor.');" />
               <button type="button" class="btn-gold-cta" onclick="openWhatsApp('Hello Vijora Wealth, I am sharing my CAMS/KFintech CAS PDF for portfolio sync.')">Sync Portfolio Now</button>
             </div>
             <div class="vw-action-tile">
@@ -238,8 +238,15 @@
     if (parent) parent.classList.toggle("open");
   };
 
+  window.toggleVwSidebarSize = function () {
+    const sb = document.querySelector(".left-sidebar");
+    const btn = document.getElementById("vwSidebarToggleBtn");
+    if (!sb || !btn) return;
+    sb.classList.toggle("vw-collapsed");
+    btn.innerHTML = sb.classList.contains("vw-collapsed") ? "☰" : "◀ Compact Menu";
+  };
+
   window.openVwClientTab = function (tabKey, clickedBtn) {
-    // सबसे पहले Dashboard व्यू को एक्टिव करें
     const dashNav = document.querySelector('.sidebar-nav a[data-view="dashboard"], .sidebar-nav a');
     if (dashNav && !document.getElementById("view-dashboard").classList.contains("active")) {
       dashNav.click();
@@ -263,12 +270,25 @@
     }
   };
 
-  // पेज लोड होने पर दोनों ब्लॉक सही जगह इंजेक्ट करें और लॉगिन स्टेटस पर स्विच करें
+  // मुख्य ऑटो-इंजेक्शन और लॉगिन स्टेटस चेकर
   setInterval(function () {
+    const sidebarTop = document.querySelector(".sidebar-top");
     const sidebarNav = document.querySelector(".sidebar-nav");
-    const dashboardWrap = document.querySelector("#view-dashboard .content-wrap");
+    const dashboardWrap = document.querySelector("#view-dashboard .content-wrap") || document.getElementById("view-dashboard");
     if (!sidebarNav || !dashboardWrap) return;
 
+    // साइडबार छोटा/बड़ा करने वाला बटन जोड़ें
+    if (sidebarTop && !document.getElementById("vwSidebarToggleBtn")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "vwSidebarToggleBtn";
+      btn.className = "vw-sb-toggle-btn";
+      btn.innerHTML = "◀ Compact Menu";
+      btn.onclick = window.toggleVwSidebarSize;
+      sidebarTop.insertBefore(btn, sidebarTop.firstChild);
+    }
+
+    // क्लाइंट मेनू और डैशबोर्ड HTML जोड़ें
     if (!document.getElementById("vwClientSidebarGroup")) {
       sidebarNav.insertAdjacentHTML("afterbegin", sidebarMenuHTML);
     }
@@ -276,14 +296,12 @@
       dashboardWrap.insertAdjacentHTML("afterbegin", clientDashboardHTML);
     }
 
-    const loginBtn = Array.from(document.querySelectorAll(".top-header button")).find(
-      (btn) => (btn.textContent || "").includes("Client Login")
-    );
-    const clientMenuBtn = Array.from(document.querySelectorAll(".top-header button")).find(
-      (btn) => (btn.textContent || "").includes("▾") && !(btn.textContent || "").includes("Client Login")
-    );
-
-    const isLoggedIn = (loginBtn && window.getComputedStyle(loginBtn).display === "none") || !!clientMenuBtn;
+    // लॉगिन स्टेटस चेक करें
+    const clientMenuWrap = document.querySelector(".client-menu-wrapper");
+    const loginBtn = document.querySelector(".btn-client-login-dark");
+    const isLoggedIn =
+      (clientMenuWrap && window.getComputedStyle(clientMenuWrap).display !== "none" && clientMenuWrap.offsetHeight > 0) ||
+      (loginBtn && window.getComputedStyle(loginBtn).display === "none");
 
     const sbGroup = document.getElementById("vwClientSidebarGroup");
     const cpView = document.getElementById("vwClientPortalView");
@@ -293,17 +311,20 @@
     const bottomCta = dashboardWrap.querySelector(".bottom-navy-cta");
 
     if (isLoggedIn) {
-      sbGroup.style.display = "block";
-      cpView.style.display = "block";
+      sbGroup.style.setProperty("display", "block", "important");
+      cpView.style.setProperty("display", "block", "important");
       if (publicHero) publicHero.style.display = "none";
       if (publicCards) publicCards.style.display = "none";
       if (publicProcess) publicProcess.style.display = "none";
       if (bottomCta) bottomCta.style.display = "none";
 
-      if (clientMenuBtn) {
-        const cleanName = clientMenuBtn.textContent.replace("▾", "").replace("👤", "").trim();
-        if (cleanName && cleanName.length > 1) {
-          document.getElementById("vwClientHeading").textContent = "Welcome back, " + cleanName;
+      if (clientMenuWrap) {
+        const nameBtn = clientMenuWrap.querySelector("button");
+        if (nameBtn) {
+          const cleanName = nameBtn.textContent.replace("▾", "").replace("👤", "").trim();
+          if (cleanName && cleanName.length > 1) {
+            document.getElementById("vwClientHeading").textContent = "Welcome back, " + cleanName;
+          }
         }
       }
     } else {
