@@ -781,22 +781,97 @@
     `).join("");
   }
 
-  
-  function searchVwCompareFund(slot, query) {
+  let vwCmpLoadPromise = null;
+
+  async function initVwCompareTool() {
+    if (vwCmpNavList.length > 0) return vwCmpNavList;
+    if (vwCmpLoadPromise) return vwCmpLoadPromise;
+
+    vwCmpLoadPromise = (async () => {
+      const urls = [
+        "./nav_data.json",
+        "https://raw." + "githubusercontent.com" + "/vijay14kumar/vijorawealth/main/nav_data.json",
+        "https://raw." + "githubusercontent.com" + "/vijay14kumar/vijora_testlab/main/nav_data.json"
+      ];
+
+      for (const u of urls) {
+        try {
+          const res = await fetch(`${u}?t=${Date.now()}`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            vwCmpNavList = data.filter(x => x && x.n && !x.n.toLowerCase().includes("direct plan"));
+            renderVwCompareTable();
+            return vwCmpNavList;
+          }
+        } catch (e) {}
+      }
+
+      // Backup: AMFI Proxy se seedha parse karein
+      try {
+        const proxyUrl = "https://" + "amfi-proxy.epubds." + "workers.dev?t=" + Date.now();
+        const res = await fetch(proxyUrl);
+        const txt = await res.text();
+        const parsed = [];
+        txt.split("\n").forEach(line => {
+          const p = line.split(";");
+          if (p.length >= 8 && /^\d+$/.test(p[0].trim())) {
+            const plan = p[4].trim();
+            if (plan.toLowerCase() === "regular plan") {
+              const v = parseFloat(p[6].trim());
+              if (v > 0) {
+                parsed.push({
+                  c: p[0].trim(),
+                  n: `${p[3].trim()} - ${plan}${p[5].trim() ? " - " + p[5].trim() : ""}`,
+                  v: v,
+                  d: p[7].trim()
+                });
+              }
+            }
+          }
+        });
+        if (parsed.length > 0) {
+          vwCmpNavList = parsed;
+          renderVwCompareTable();
+          return vwCmpNavList;
+        }
+      } catch (e) {}
+
+      vwCmpLoadPromise = null;
+      return [];
+    })();
+
+    return vwCmpLoadPromise;
+  }
+
+  async function searchVwCompareFund(slot, query) {
     const drop = document.getElementById(`vwCompareDrop${slot}`);
     const q = (query || "").toLowerCase().trim();
-    if (q.length < 2 || vwCmpNavList.length === 0) {
+    if (q.length < 2) {
       drop.style.display = "none";
       return;
     }
+
+    if (vwCmpNavList.length === 0) {
+      drop.innerHTML = `<div style="padding:10px; color:#b45309; font-size:12.5px;">⏳ Schemes load ho rahi hain, 2 second rukein...</div>`;
+      drop.style.display = "block";
+      await initVwCompareTool();
+    }
+
+    if (vwCmpNavList.length === 0) {
+      drop.innerHTML = `<div style="padding:10px; color:#dc2626; font-size:12.5px;">⚠️ Schemes load nahi ho payi, page refresh karein.</div>`;
+      drop.style.display = "block";
+      return;
+    }
+
     const words = q.split(/\s+/);
     const matches = vwCmpNavList.filter(item => {
       const n = item.n.toLowerCase();
       return words.every(w => n.includes(w)) || String(item.c) === q;
-    }).slice(0, 20);
+    }).slice(0, 25);
 
     drop.innerHTML = matches.length === 0
-      ? `<div style="padding:10px; color:#64748b; font-size:12.5px;">No Regular scheme found...</div>`
+      ? `<div style="padding:10px; color:#64748b; font-size:12.5px;">Koi Regular scheme nahi mili...</div>`
       : matches.map(m => `
           <div onclick='pickVwCompareItem("${slot}", "${m.c}")'
                style="padding:9px 12px; border-bottom:1px solid #f1f5f9; cursor:pointer; display:flex; justify-content:space-between; gap:8px; font-size:12.5px; color:#1e293b;"
@@ -817,6 +892,8 @@
       selectVwCompareFund(slot, found);
     }
   }
+
+ 
 
   async function fetchVwCmpHistory(code) {
     const c = String(code);
