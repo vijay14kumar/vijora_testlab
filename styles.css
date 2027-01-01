@@ -1178,156 +1178,170 @@ body {
   margin-top: 16px !important;
 }
 
-/* ==================== VIJORA WEALTH: CLIENT PORTAL DASHBOARD ==================== */
-#vwClientDashboard {
-  display: none;
-  margin-bottom: 18px;
-}
+<!-- ==================== VIJORA WEALTH: EXACT CLIENT DASHBOARD ==================== -->
+<div id="vwClientDashboard">
+  <!-- Top Cream Welcome Banner -->
+  <div class="vw-hero-banner">
+    <div>
+      <h2 id="vwDashClientName">Welcome back, Investor</h2>
+      <div id="vwDashPanLine" class="vw-hero-sub">Client Wealth Dashboard • ARN-148293 • Live AMFI Sync</div>
+    </div>
+    <div class="vw-top-btns">
+      <button type="button" class="vw-outline-btn" onclick="openWhatsApp('Hello Vijora Wealth, please send my Consolidated Portfolio PDF Report.')">⬇ Download Portfolio (PDF)</button>
+      <button type="button" class="vw-outline-btn" onclick="openWhatsApp('Hello Vijora Wealth, please send my FY Capital Gains Tax P&L Statement.')">📄 Tax P&amp;L Statement</button>
+      <button type="button" class="btn-gold-cta" onclick="openWhatsApp('Hello Vijora Wealth, I want to start a new SIP.')">+ Start New SIP</button>
+    </div>
+  </div>
 
-.vw-dash-header {
-  background: linear-gradient(135deg, #FBF8F1 0%, #F7F1E3 100%);
-  border: 1px solid #EADDC4;
-  border-top: 3px solid #C89B3C;
-  border-radius: 10px;
-  padding: 14px 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 14px;
-}
+  <!-- 4 KPI Cards -->
+  <div class="vw-kpi-row">
+    <div class="vw-kpi-box">
+      <span class="vw-kpi-label">Current Portfolio Value</span>
+      <strong class="vw-kpi-val" id="vwValCurrent">₹0.00</strong>
+      <span class="vw-green-pill" id="vwValCurrentBadge">Live AMFI Valuation</span>
+    </div>
+    <div class="vw-kpi-box">
+      <span class="vw-kpi-label">Total Invested Amount</span>
+      <strong class="vw-kpi-val" id="vwValInvested">₹0.00</strong>
+      <span class="vw-kpi-meta" id="vwValFundsCount">Across Mapped Folios</span>
+    </div>
+    <div class="vw-kpi-box">
+      <span class="vw-kpi-label">Total Unrealized Gain</span>
+      <strong class="vw-kpi-val" id="vwValGain" style="color: #0F766E;">+₹0.00</strong>
+      <span class="vw-kpi-meta">All-Time Wealth Gain</span>
+    </div>
+    <div class="vw-kpi-box">
+      <span class="vw-kpi-label">Active Monthly SIPs</span>
+      <strong class="vw-kpi-val" id="vwValSip">₹0/mo</strong>
+      <span class="vw-kpi-meta">Auto-Debit e-NACH Active</span>
+    </div>
+  </div>
 
-.vw-dash-header h2 {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 18px;
-  font-weight: 600;
-  color: #0B1F3A;
-  margin: 2px 0;
-}
+  <!-- Left: My Portfolio Holdings | Right: My Active SIPs -->
+  <div class="vw-split-grid">
+    <!-- Left Holdings Card -->
+    <div class="vw-card-panel">
+      <div class="vw-panel-top">
+        <div>
+          <h3>My Portfolio Holdings</h3>
+          <span id="vwHoldingsSub">Current Holdings</span>
+        </div>
+        <button type="button" class="vw-outline-btn" style="padding: 4px 10px; font-size: 10.5px;" onclick="openWhatsApp('Hello Vijora Wealth, please sync my CAMS/KFintech CAS statement.')">🔄 Sync CAS</button>
+      </div>
 
-.vw-kyc-badge {
-  background: #E6F4F1;
-  color: #0F766E;
-  border: 1px solid #99F6E4;
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
+      <div class="vw-search-row">
+        <input type="text" id="vwHoldingSearch" placeholder="🔍 Search your schemes..." oninput="filterVwHoldings(this.value)" />
+      </div>
 
-.vw-kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 14px;
-}
+      <div style="overflow-x: auto;">
+        <table class="vw-table">
+          <thead>
+            <tr>
+              <th>Fund Name</th>
+              <th>Folio No.</th>
+              <th>Invested</th>
+              <th>Current Value</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="vwHoldingsTableBody">
+            <tr>
+              <td colspan="5" style="text-align: center; color: #6B7280; padding: 20px;">
+                No mutual fund holdings mapped yet. Click <strong>"+ Start New SIP"</strong> or <strong>"🔄 Sync CAS"</strong> to load your portfolio.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
 
-.vw-kpi-card {
-  background: #FFFFFF;
-  border: 1px solid #E5E7EB;
-  border-radius: 8px;
-  padding: 12px 14px;
-}
+    <!-- Right Active SIPs Card -->
+    <div class="vw-card-panel">
+      <div class="vw-panel-top">
+        <div>
+          <h3>My Active SIPs</h3>
+          <span>Active SIP Schedules</span>
+        </div>
+        <button type="button" class="vw-outline-btn" style="padding: 4px 10px; font-size: 10.5px;" onclick="openWhatsApp('Hello Vijora Wealth, I want to manage my active SIPs.')">⚙ Manage SIPs</button>
+      </div>
 
-.vw-kpi-card span {
-  display: block;
-  font-size: 10.5px;
-  color: #6B7280;
-  margin-bottom: 4px;
-}
+      <div id="vwSipListContainer">
+        <div class="vw-sip-box">
+          <div>
+            <h4>No Active SIP Schedule</h4>
+            <div class="vw-sip-meta">Start a monthly SIP from ₹500/mo</div>
+            <span class="vw-green-pill">e-NACH Mandate Ready</span>
+          </div>
+          <div class="vw-sip-right">
+            <small>Status</small>
+            <strong>Ready</strong>
+          </div>
+        </div>
+      </div>
 
-.vw-kpi-card strong {
-  display: block;
-  font-size: 17px;
-  font-weight: 700;
-  color: #0B1F3A;
-}
+      <div class="vw-sip-footer">
+        <span>Total Monthly SIP Commitment: <strong id="vwTotalSipFooter">₹0</strong></span>
+        <button type="button" class="vw-outline-btn" style="padding: 4px 10px; font-size: 10.5px;" onclick="openWhatsApp('Hello Vijora Wealth, I want to add a new monthly SIP.')">+ Add SIP</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-.vw-kpi-card small {
-  font-size: 10px;
-  font-weight: 500;
-  color: #0F766E;
-}
+<script>
+  function filterVwHoldings(query) {
+    const q = (query || "").toLowerCase();
+    document.querySelectorAll("#vwHoldingsTableBody tr").forEach((row) => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+    });
+  }
 
-.vw-portfolio-split {
-  display: grid;
-  grid-template-columns: 1.55fr 1fr;
-  gap: 14px;
-  align-items: start;
-}
+  setInterval(function () {
+    const clientDash = document.getElementById("vwClientDashboard");
+    const dashboardWrap = document.querySelector("#view-dashboard .content-wrap") || document.getElementById("view-dashboard");
+    if (!clientDash || !dashboardWrap) return;
 
-.vw-box-panel {
-  background: #FFFFFF;
-  border: 1px solid #E5E7EB;
-  border-radius: 8px;
-  padding: 14px;
-}
+    // चेक करें कि क्या क्लाइंट लॉगिन है (ऊपर Client Login बटन छिपा है या नाम वाला बटन दिख रहा है)
+    const loginBtn = Array.from(document.querySelectorAll(".top-header button")).find(
+      (btn) => (btn.textContent || "").includes("Client Login")
+    );
+    const clientMenuBtn = Array.from(document.querySelectorAll(".top-header button")).find(
+      (btn) => (btn.textContent || "").includes("▾") && !(btn.textContent || "").includes("Client Login")
+    );
 
-.vw-box-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 8px;
-  margin-bottom: 10px;
-  border-bottom: 1px solid #F1F5F9;
-}
+    const isLoggedIn = (loginBtn && window.getComputedStyle(loginBtn).display === "none") || !!clientMenuBtn;
 
-.vw-box-head h3 {
-  font-size: 13px;
-  font-weight: 600;
-  color: #0B1F3A;
-}
+    const publicHero = dashboardWrap.querySelector(".about-hero-card");
+    const publicCards = dashboardWrap.querySelector(".three-cards-grid");
+    const publicProcess = dashboardWrap.querySelector(".process-container-card");
+    const bottomCta = dashboardWrap.querySelector(".bottom-navy-cta");
 
-.vw-holdings-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 11px;
-  text-align: left;
-}
+    if (isLoggedIn) {
+      // डैशबोर्ड को .content-wrap के सबसे ऊपर रखें ताकि लेआउट बिल्कुल इमेज जैसा दिखे
+      if (clientDash.parentElement !== dashboardWrap) {
+        dashboardWrap.insertBefore(clientDash, dashboardWrap.firstChild);
+      }
+      clientDash.style.display = "block";
 
-.vw-holdings-table th {
-  color: #6B7280;
-  font-weight: 500;
-  padding: 6px 8px;
-  border-bottom: 1px solid #E5E7EB;
-  background: #F9FAFB;
-}
+      // पब्लिक सेक्शन छिपाएं
+      if (publicHero) publicHero.style.display = "none";
+      if (publicCards) publicCards.style.display = "none";
+      if (publicProcess) publicProcess.style.display = "none";
+      if (bottomCta) bottomCta.style.display = "none";
 
-.vw-holdings-table td {
-  padding: 9px 8px;
-  border-bottom: 1px solid #F1F5F9;
-  color: #111827;
-}
+      // क्लाइंट का नाम अपडेट करें
+      if (clientMenuBtn) {
+        const cleanName = clientMenuBtn.textContent.replace("▾", "").replace("👤", "").trim();
+        if (cleanName && cleanName.length > 1) {
+          document.getElementById("vwDashClientName").textContent = "Welcome back, " + cleanName;
+        }
+      }
+    } else {
+      clientDash.style.display = "none";
+      if (publicHero) publicHero.style.display = "";
+      if (publicCards) publicCards.style.display = "";
+      if (publicProcess) publicProcess.style.display = "";
+      if (bottomCta) bottomCta.style.display = "";
+    }
+  }, 400);
+</script>
 
-.vw-sip-item {
-  background: #FAFAFB;
-  border: 1px solid #F1F5F9;
-  border-radius: 6px;
-  padding: 9px 11px;
-  margin-bottom: 8px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.vw-sip-item:last-child {
-  margin-bottom: 0;
-}
-
-.vw-mini-btn {
-  background: #0B1F3A;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 4px;
-  padding: 4px 9px;
-  font-size: 10px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-@media (max-width: 1024px) {
-  .vw-kpi-grid { grid-template-columns: repeat(2, 1fr); }
-  .vw-portfolio-split { grid-template-columns: 1fr; }
-}
