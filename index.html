@@ -1925,6 +1925,162 @@
   })();
 </script>
 
+<!-- ==================== VIJORA WEALTH: CLIENT PORTAL DASHBOARD (AUTO-SWITCH) ==================== -->
+<style>
+  #vwClientPortalBox {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid #b48a1e;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 24px rgba(11, 25, 44, 0.06);
+    font-family: sans-serif;
+  }
+  .vw-cp-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1f5f9;
+    margin-bottom: 18px;
+  }
+  .vw-cp-badge {
+    background: #dcfce7;
+    color: #166534;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .vw-cp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .vw-cp-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .vw-cp-card span {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+  .vw-cp-card strong {
+    font-size: 20px;
+    color: #0b192c;
+    font-weight: 800;
+  }
+  .vw-cp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .vw-cp-btn {
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+  }
+</style>
+
+<div id="vwClientPortalBox">
+  <div class="vw-cp-top">
+    <div>
+      <span style="font-size: 11px; font-weight: 700; color: #b48a1e; letter-spacing: 0.5px;">CLIENT WEALTH PORTAL • ARN-148293</span>
+      <h2 id="vwPortalClientName" style="margin: 4px 0 0; font-size: 20px; color: #0b192c; font-weight: 800;">Investor Portfolio Dashboard</h2>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span class="vw-cp-badge">✔ KYC &amp; BSE Active</span>
+      <button type="button" onclick="openWhatsApp('Hello Vijora Wealth, I want to start a new SIP from my client portal.')" class="vw-cp-btn" style="background: #b48a1e; color: #0b192c;">+ Start New SIP</button>
+    </div>
+  </div>
+
+  <!-- 4 मुख्य पोर्टफोलियो कार्ड -->
+  <div class="vw-cp-grid">
+    <div class="vw-cp-card" style="border-left: 3px solid #0b192c;">
+      <span>Current Portfolio Value</span>
+      <strong id="vwValCurrent">₹0.00</strong>
+      <small style="color: #16a34a; font-weight: 700; font-size: 11px;">Live AMFI Valuation</small>
+    </div>
+    <div class="vw-cp-card">
+      <span>Total Invested Amount</span>
+      <strong id="vwValInvested">₹0.00</strong>
+      <small style="color: #64748b; font-size: 11px;">Across All Folios</small>
+    </div>
+    <div class="vw-cp-card">
+      <span>Total Unrealized Gain</span>
+      <strong id="vwValGain" style="color: #16a34a;">+₹0.00</strong>
+      <small style="color: #16a34a; font-weight: 700; font-size: 11px;">Wealth Created</small>
+    </div>
+    <div class="vw-cp-card" style="border-left: 3px solid #b48a1e;">
+      <span>Active Monthly SIPs</span>
+      <strong id="vwValSip">₹0 / mo</strong>
+      <small style="color: #64748b; font-size: 11px;">Auto-Debit NACH</small>
+    </div>
+  </div>
+
+  <!-- क्लाइंट क्विक टूल्स -->
+  <div class="vw-cp-actions">
+    <button type="button" onclick="document.querySelector('[data-view=\'reports\'], #view-reports')?.scrollIntoView({behavior:'smooth'})" class="vw-cp-btn" style="background: #0b192c; color: #ffffff;">📊 My Folios &amp; SIPs</button>
+    <button type="button" onclick="document.querySelector('#view-bse-star, [data-view=\'bse\']')?.scrollIntoView({behavior:'smooth'})" class="vw-cp-btn" style="background: #f1f5f9; color: #0b192c; border: 1px solid #cbd5e1;">🏦 BSE Orders &amp; Mandate</button>
+    <button type="button" onclick="openWhatsApp('Hello Vijora Wealth, please send my latest CAMS/KFintech CAS Portfolio Report.')" class="vw-cp-btn" style="background: #dcfce7; color: #166534;">💬 Request CAS Statement</button>
+  </div>
+</div>
+
+<script>
+  // यह स्क्रिप्ट अपने आप चेक करेगी कि क्लाइंट लॉगिन है या नहीं
+  setInterval(function () {
+    const portalBox = document.getElementById("vwClientPortalBox");
+    if (!portalBox) return;
+
+    // पेज पर 'Welcome back,' वाले बॉक्स और 'About Vijora Wealth' वाले पब्लिक सेक्शन को ढूँढें
+    const allElements = document.querySelectorAll("div, section");
+    let welcomeBar = null;
+    let aboutSection = null;
+
+    allElements.forEach((el) => {
+      const txt = el.textContent || "";
+      if (txt.includes("Welcome back,") && el.offsetHeight > 0 && el.offsetHeight < 150) {
+        welcomeBar = el;
+      }
+      if (txt.includes("Disciplined Wealth Creation & Transparent Mutual Fund Advisory") && el.tagName === "SECTION") {
+        aboutSection = el;
+      }
+    });
+
+    // अगर क्लाइंट लॉगिन है (Welcome back दिख रहा है)
+    if (welcomeBar && window.getComputedStyle(welcomeBar).display !== "none") {
+      if (portalBox.parentElement !== welcomeBar.parentElement) {
+        welcomeBar.insertAdjacentElement("afterend", portalBox);
+      }
+      portalBox.style.display = "block";
+      if (aboutSection) aboutSection.style.display = "none";
+
+      // क्लाइंट का नाम डैशबोर्ड पर अपडेट करें
+      const cleanName = welcomeBar.innerText.replace("Welcome back,", "").trim().split("\n")[0];
+      if (cleanName && cleanName.length > 1) {
+        document.getElementById("vwPortalClientName").innerText = cleanName + "'s Wealth Portfolio";
+      }
+    } else {
+      // अगर लॉगआउट है तो डैशबोर्ड छिपाएं और पुराना होमपेज दिखाएं
+      portalBox.style.display = "none";
+      if (aboutSection) aboutSection.style.display = "";
+    }
+  }, 600);
+</script>
+<!-- ==================== CLIENT PORTAL DASHBOARD END ==================== -->
 
   
 </body>
