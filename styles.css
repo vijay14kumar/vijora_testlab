@@ -1344,4 +1344,48 @@ body {
     }
   }, 400);
 </script>
+/* ==================== SIDEBAR COMPACT (SMALL) MODE — WORKING FIX ==================== */
+@media (min-width: 769px) {
+  .left-sidebar {
+    width: 225px !important;
+    min-width: 225px !important;
+    flex: 0 0 225px !important;
+    transition: all 0.25s ease !important;
+  }
+
+  .left-sidebar.vw-mini-sb {
+    width: 64px !important;
+    min-width: 64px !important;
+    max-width: 64px !important;
+    flex: 0 0 64px !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+    overflow: hidden !important;
+  }
+
+  .left-sidebar.vw-mini-sb .brand-centered h1,
+  .left-sidebar.vw-mini-sb .brand-centered span,
+  .left-sidebar.vw-mini-sb .sidebar-bottom-arn,
+  .left-sidebar.vw-mini-sb #vwClientOnlyMenus > div:first-child,
+  .left-sidebar.vw-mini-sb .nav-group > div {
+    display: none !important;
+  }
+
+  .left-sidebar.vw-mini-sb .brand-logo-box {
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 auto 6px !important;
+  }
+
+  .left-sidebar.vw-mini-sb .nav-link {
+    font-size: 0 !important;
+    justify-content: center !important;
+    padding: 9px 0 !important;
+  }
+
+  .left-sidebar.vw-mini-sb .nav-link .nav-ico {
+    font-size: 16px !important;
+    margin: 0 !important;
+  }
+}
 
