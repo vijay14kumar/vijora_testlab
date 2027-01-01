@@ -1076,3 +1076,56 @@
         loadVijoraMasterNav();
     }
 })();
+
+// =========================================================================
+// AUTO-CLEAR LIVE MF SEARCH BOX ON CLICK OR AFTER SCHEME SELECTION
+// =========================================================================
+(function enableAutoClearLiveSearch() {
+  function attachAutoClear() {
+    const searchInputs = Array.from(document.querySelectorAll("input[type='text'], input[type='search'], input:not([type])")).filter(inp => {
+      const ph = (inp.placeholder || "").toLowerCase();
+      return ph.includes("search") || ph.includes("amfi") || ph.includes("fund") || inp.id.toLowerCase().includes("search");
+    });
+
+    searchInputs.forEach(inp => {
+      if (inp.dataset.vwAutoClearAttached === "1") return;
+      inp.dataset.vwAutoClearAttached = "1";
+
+      // 1. Jaise hi user search box par click kare, purana text turant clear ho jaye
+      inp.addEventListener("focus", function () {
+        if (this.value && this.value.trim().length > 0) {
+          this.value = "";
+          this.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+
+      inp.addEventListener("click", function () {
+        if (this.value && this.value.trim().length > 0) {
+          this.value = "";
+          this.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+    });
+  }
+
+  // 2. Jab bhi dropdown se koi fund select ho, 150ms baad search box ko blank kar dein
+  document.addEventListener("click", function (e) {
+    const clickedItem = e.target.closest("div, li, a");
+    if (!clickedItem) return;
+    const txt = (clickedItem.textContent || "").toLowerCase();
+    if (txt.includes("regular plan") && txt.includes("₹")) {
+      setTimeout(() => {
+        document.querySelectorAll("input[data-vw-auto-clear-attached='1']").forEach(inp => {
+          inp.value = "";
+        });
+      }, 150);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachAutoClear);
+  } else {
+    attachAutoClear();
+  }
+  setTimeout(attachAutoClear, 1000);
+})();
