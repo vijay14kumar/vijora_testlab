@@ -263,13 +263,13 @@
     }
   };
 
-  setInterval(function () {
+    setInterval(function () {
     const sidebarTop = document.querySelector(".sidebar-top");
     const sidebarNav = document.querySelector(".sidebar-nav");
     const dashboardWrap = document.querySelector("#view-dashboard .content-wrap") || document.getElementById("view-dashboard");
     if (!sidebarNav || !dashboardWrap) return;
 
-    // 1. सबसे ऊपर फिक्स्ड नया लोगो + उसके ठीक नीचे Compact Menu बटन लगाएं
+    // 1. सबसे ऊपर फिक्स्ड vwlogo.jpg + उसके ठीक नीचे Compact Menu बटन लगाएं
     if (sidebarTop && !document.getElementById("vwFixedBrandArea")) {
       const oldBrand = sidebarTop.querySelector(".brand-centered");
       if (oldBrand) oldBrand.style.display = "none";
@@ -278,11 +278,67 @@
       fixedHeader.id = "vwFixedBrandArea";
       fixedHeader.className = "vw-fixed-brand-area";
       fixedHeader.innerHTML = `
-        <img src="vwlogo.jpg?v=3" alt="Vijora Wealth" class="vw-main-logo-img" />
+        <img src="vwlogo.jpg" alt="Vijora Wealth" class="vw-main-logo-img" />
         <button type="button" id="vwSidebarToggleBtn" class="vw-sb-toggle-btn" onclick="toggleVwSidebarSize()">◀ Compact Menu</button>
       `;
       sidebarTop.insertBefore(fixedHeader, sidebarTop.firstChild);
     }
+
+    // 2. क्लाइंट मेनू और डैशबोर्ड HTML जोड़ें
+    if (!document.getElementById("vwClientSidebarGroup")) {
+      sidebarNav.insertAdjacentHTML("afterbegin", sidebarMenuHTML);
+    }
+    if (!document.getElementById("vwClientPortalView")) {
+      dashboardWrap.insertAdjacentHTML("afterbegin", clientDashboardHTML);
+    }
+
+    // 3. सटीक लॉगिन/लॉगआउट जाँच:
+    // सबसे पहले देखें कि क्या 'Client Login' बटन दिख रहा है
+    const loginBtn = Array.from(document.querySelectorAll(".top-header button")).find(
+      (btn) => (btn.textContent || "").includes("Client Login")
+    );
+    const isLoginBtnVisible = loginBtn && window.getComputedStyle(loginBtn).display !== "none" && loginBtn.offsetHeight > 0;
+
+    const clientMenuWrap = document.querySelector(".client-menu-wrapper");
+    const nameBtn = clientMenuWrap ? clientMenuWrap.querySelector("button") : null;
+    const rawName = nameBtn ? nameBtn.textContent.replace("▾", "").replace("👤", "").trim() : "";
+
+    // यदि Client Login बटन दिख रहा है, तो यूज़र निश्चित रूप से Logged Out है
+    const isLoggedIn = !isLoginBtnVisible && Boolean(
+      clientMenuWrap &&
+      window.getComputedStyle(clientMenuWrap).display !== "none" &&
+      clientMenuWrap.offsetHeight > 0 &&
+      rawName.length > 1 &&
+      !rawName.includes("Client Login")
+    );
+
+    const sbGroup = document.getElementById("vwClientSidebarGroup");
+    const cpView = document.getElementById("vwClientPortalView");
+    const publicHero = dashboardWrap.querySelector(".about-hero-card");
+    const publicCards = dashboardWrap.querySelector(".three-cards-grid");
+    const publicProcess = dashboardWrap.querySelector(".process-container-card");
+    const bottomCta = dashboardWrap.querySelector(".bottom-navy-cta");
+
+    if (isLoggedIn) {
+      sbGroup.style.setProperty("display", "block", "important");
+      cpView.style.setProperty("display", "block", "important");
+      if (publicHero) publicHero.style.display = "none";
+      if (publicCards) publicCards.style.display = "none";
+      if (publicProcess) publicProcess.style.display = "none";
+      if (bottomCta) bottomCta.style.display = "none";
+
+      document.getElementById("vwClientHeading").textContent = "Welcome back, " + rawName;
+    } else {
+      // लॉगआउट होते ही क्लाइंट मेनू व डैशबोर्ड छिपाएं और सामान्य होमपेज वापस दिखाएं
+      sbGroup.style.setProperty("display", "none", "important");
+      cpView.style.setProperty("display", "none", "important");
+      if (publicHero) publicHero.style.display = "";
+      if (publicCards) publicCards.style.display = "";
+      if (publicProcess) publicProcess.style.display = "";
+      if (bottomCta) bottomCta.style.display = "";
+    }
+  }, 350);
+})();
 
     // 2. क्लाइंट मेनू और डैशबोर्ड HTML जोड़ें
     if (!document.getElementById("vwClientSidebarGroup")) {
