@@ -125,6 +125,22 @@
       background: rgba(200, 155, 60, 0.12) !important;
     }
   </style>
+  <!-- स्क्रीन को फुटर के पीछे छिपने से रोकने का स्थायी फिक्स -->
+<style>
+  html, body, .app-shell, .main-wrap, main, .page-view, .content-wrap {
+    height: auto !important;
+    min-height: 100vh !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+  footer, .footer, [class*="footer"] {
+    position: relative !important;
+    bottom: auto !important;
+    margin-top: 30px !important;
+    clear: both !important;
+  }
+</style>
+
 </head>
 <body>
 
