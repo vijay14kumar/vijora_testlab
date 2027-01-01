@@ -1,4 +1,4 @@
-/* ==================== VIJORA WEALTH: CLIENT PORTAL LOGIC (client-portal.js) ==================== */
+/* ==================== VIJORA WEALTH: CLIENT PORTAL & FIXED LOGO LOGIC (client-portal.js) ==================== */
 (function () {
   const sidebarMenuHTML = `
     <div id="vwClientSidebarGroup">
@@ -67,7 +67,6 @@
 
   const clientDashboardHTML = `
     <div id="vwClientPortalView">
-      <!-- Top Welcome Banner -->
       <div class="vw-cp-banner">
         <div>
           <span style="font-size: 10px; font-weight: 700; color: #8A6D1B;">CLIENT WEALTH PORTAL • ARN-148293</span>
@@ -81,7 +80,6 @@
         </div>
       </div>
 
-      <!-- 4 KPI Cards -->
       <div class="vw-kpi-grid">
         <div class="vw-kpi-card" style="border-left: 3px solid #0B1F3A;">
           <span>Current Portfolio Value</span>
@@ -105,7 +103,6 @@
         </div>
       </div>
 
-      <!-- TAB 1: PORTFOLIO SUMMARY & HOLDINGS (DEFAULT) -->
       <div id="tab-summary" class="vw-subpanel active">
         <div class="vw-two-col">
           <div class="vw-card">
@@ -151,7 +148,6 @@
         </div>
       </div>
 
-      <!-- TAB 2: ASSET ALLOCATION -->
       <div id="tab-allocation" class="vw-subpanel">
         <div class="vw-card">
           <div class="vw-card-head"><h3>📊 Asset Allocation Breakdown (Equity / Debt / Gold)</h3></div>
@@ -163,10 +159,9 @@
         </div>
       </div>
 
-      <!-- TAB 3: SIP / TOP-UP / SWP / LUMPSUM / REDEEM -->
       <div id="tab-transactions" class="vw-subpanel">
         <div class="vw-card">
-          <div class="vw-card-head"><h3 id="vwTxTitle">⚡ Quick Investment &amp; Service Desk</h3></div>
+          <div class="vw-card-head"><h3>⚡ Quick Investment &amp; Service Desk</h3></div>
           <div class="vw-quick-grid">
             <div class="vw-action-tile">
               <h4>Start New SIP / Top-Up</h4>
@@ -187,7 +182,6 @@
         </div>
       </div>
 
-      <!-- TAB 4: STATEMENTS & UPLOAD CAS PDF -->
       <div id="tab-statements" class="vw-subpanel">
         <div class="vw-card">
           <div class="vw-card-head"><h3>📄 Statements, Tax P&amp;L &amp; CAS PDF Import</h3></div>
@@ -212,7 +206,6 @@
         </div>
       </div>
 
-      <!-- TAB 5: KYC & BANK MANDATE -->
       <div id="tab-kyc" class="vw-subpanel">
         <div class="vw-card">
           <div class="vw-card-head"><h3>🏦 BSE StAR MF KYC &amp; Bank e-Mandate Status</h3></div>
@@ -270,25 +263,28 @@
     }
   };
 
-  // मुख्य ऑटो-इंजेक्शन और लॉगिन स्टेटस चेकर
   setInterval(function () {
     const sidebarTop = document.querySelector(".sidebar-top");
     const sidebarNav = document.querySelector(".sidebar-nav");
     const dashboardWrap = document.querySelector("#view-dashboard .content-wrap") || document.getElementById("view-dashboard");
     if (!sidebarNav || !dashboardWrap) return;
 
-    // साइडबार छोटा/बड़ा करने वाला बटन जोड़ें
-    if (sidebarTop && !document.getElementById("vwSidebarToggleBtn")) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.id = "vwSidebarToggleBtn";
-      btn.className = "vw-sb-toggle-btn";
-      btn.innerHTML = "◀ Compact Menu";
-      btn.onclick = window.toggleVwSidebarSize;
-      sidebarTop.insertBefore(btn, sidebarTop.firstChild);
+    // 1. सबसे ऊपर फिक्स्ड नया लोगो + उसके ठीक नीचे Compact Menu बटन लगाएं
+    if (sidebarTop && !document.getElementById("vwFixedBrandArea")) {
+      const oldBrand = sidebarTop.querySelector(".brand-centered");
+      if (oldBrand) oldBrand.style.display = "none";
+
+      const fixedHeader = document.createElement("div");
+      fixedHeader.id = "vwFixedBrandArea";
+      fixedHeader.className = "vw-fixed-brand-area";
+      fixedHeader.innerHTML = `
+        <img src="vwlogo.jpg?v=3" alt="Vijora Wealth" class="vw-main-logo-img" />
+        <button type="button" id="vwSidebarToggleBtn" class="vw-sb-toggle-btn" onclick="toggleVwSidebarSize()">◀ Compact Menu</button>
+      `;
+      sidebarTop.insertBefore(fixedHeader, sidebarTop.firstChild);
     }
 
-    // क्लाइंट मेनू और डैशबोर्ड HTML जोड़ें
+    // 2. क्लाइंट मेनू और डैशबोर्ड HTML जोड़ें
     if (!document.getElementById("vwClientSidebarGroup")) {
       sidebarNav.insertAdjacentHTML("afterbegin", sidebarMenuHTML);
     }
@@ -296,7 +292,7 @@
       dashboardWrap.insertAdjacentHTML("afterbegin", clientDashboardHTML);
     }
 
-    // लॉगिन स्टेटस चेक करें
+    // 3. लॉगिन स्टेटस चेक करें
     const clientMenuWrap = document.querySelector(".client-menu-wrapper");
     const loginBtn = document.querySelector(".btn-client-login-dark");
     const isLoggedIn =
