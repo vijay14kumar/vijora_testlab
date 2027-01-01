@@ -477,7 +477,71 @@
             </div>
           </div>
 
-          <!-- DARK NAVY CTA BANNER WITH GOLD BUTTON -->
+      <!-- Vijora Wealth Scrolling Ticker Start -->
+<style>
+  .vw-ticker-wrap {
+    grid-column: 1 / -1;
+    width: 100%;
+    overflow: hidden;
+    background-color: #0b192c;
+    border-top: 2px solid #b48a1e;
+    border-bottom: 2px solid #b48a1e;
+    padding: 10px 0;
+    margin-top: 25px;
+    font-family: sans-serif;
+    box-sizing: border-box;
+  }
+  .vw-ticker {
+    display: flex;
+    width: max-content;
+    animation: vw-scroll 28s linear infinite;
+  }
+  .vw-ticker-wrap:hover .vw-ticker {
+    animation-play-state: paused;
+  }
+  .vw-ticker-item {
+    color: #f8fafc;
+    font-size: 13px;
+    padding: 0 28px;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .vw-ticker-badge {
+    background-color: #b48a1e;
+    color: #0b192c;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.4px;
+  }
+  @keyframes vw-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+</style>
+
+<div class="vw-ticker-wrap">
+  <div class="vw-ticker">
+    <!-- पहला सेट -->
+    <div class="vw-ticker-item"><span class="vw-ticker-badge">SIP</span> Start your wealth journey with just ₹500/month</div>
+    <div class="vw-ticker-item"><span class="vw-ticker-badge">NFO & NCD</span> Explore latest New Fund Offers & High-Yield NCDs</div>
+    <div class="vw-ticker-item"><span class="vw-ticker-badge">TAX SAVING</span> Save tax under Section 80C with top ELSS Mutual Funds</div>
+    <div class="vw-ticker-item"><span class="vw-ticker-badge">100% DIGITAL</span> Track & manage your complete portfolio seamlessly</div>
+    <div class="vw-ticker-item"><span class="vw-ticker-badge">ADVISORY</span> Need guidance? Connect with Vijora Wealth on WhatsApp</div>
+
+    <!-- बिना रुके लगातार चलने के लिए दूसरा डुप्लीकेट सेट -->
+    <div class="vw-ticker-item"><span class="vw-ticker-badge">SIP</span> Start your wealth journey with just ₹500/month</div>
+    <div class="vw-ticker-item"><span class="vw-ticker-badge">NFO & NCD</span> Explore latest New Fund Offers & High-Yield NCDs</div>
+    <div class="vw-ticker-item"><span class="vw-ticker-badge">TAX SAVING</span> Save tax under Section 80C with top ELSS Mutual Funds</div>
+    <div class="vw-ticker-item"><span class="vw-ticker-badge">100% DIGITAL</span> Track & manage your complete portfolio seamlessly</div>
+    <div class="vw-ticker-item"><span class="vw-ticker-badge">ADVISORY</span> Need guidance? Connect with Vijora Wealth on WhatsApp</div>
+  </div>
+</div>
+<!-- Vijora Wealth Scrolling Ticker End -->
+
 
 
         </div>
