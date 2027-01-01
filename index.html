@@ -1551,6 +1551,112 @@
         </div>
       </section>
 
+      <!-- ==================== VIJORA WEALTH: FINAL CLIENT PORTAL & FOOTER FIX ==================== -->
+<style>
+  /* 1. फुटर को कंटेंट के ऊपर चढ़ने से रोकने का स्थायी इलाज */
+  .single-line-footer {
+    position: relative !important;
+    bottom: auto !important;
+    margin-top: 35px !important;
+    width: 100% !important;
+    clear: both !important;
+  }
+
+  /* 2. लॉगिन होने के बाद दिखने वाला क्लाइंट डैशबोर्ड */
+  #vwClientPortalBox {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid #b48a1e;
+    border-radius: 14px;
+    padding: 22px;
+    margin: 16px 0 24px 0;
+    box-shadow: 0 8px 24px rgba(11, 25, 44, 0.06);
+    font-family: sans-serif;
+  }
+  .vw-cp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .vw-cp-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .vw-cp-card span { display: block; font-size: 12px; color: #64748b; margin-bottom: 4px; }
+  .vw-cp-card strong { font-size: 20px; color: #0b192c; font-weight: 800; }
+</style>
+
+<div id="vwClientPortalBox">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9;">
+    <div>
+      <span style="font-size: 11px; font-weight: 700; color: #b48a1e;">CLIENT WEALTH PORTAL • ARN-148293</span>
+      <h2 id="vwPortalClientName" style="margin: 4px 0 0; font-size: 20px; color: #0b192c; font-weight: 800;">Investor Portfolio Dashboard</h2>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span style="background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;">✔ KYC Verified</span>
+      <button type="button" onclick="openWhatsApp('Hello Vijora Wealth, I want to start a new SIP.')" style="background: #b48a1e; color: #0b192c; padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; border: none; cursor: pointer;">+ Start New SIP</button>
+    </div>
+  </div>
+
+  <div class="vw-cp-grid">
+    <div class="vw-cp-card" style="border-left: 3px solid #0b192c;">
+      <span>Current Portfolio Value</span>
+      <strong id="vwValCurrent">₹0.00</strong>
+    </div>
+    <div class="vw-cp-card">
+      <span>Total Invested Amount</span>
+      <strong id="vwValInvested">₹0.00</strong>
+    </div>
+    <div class="vw-cp-card">
+      <span>Total Unrealized Gain</span>
+      <strong id="vwValGain" style="color: #16a34a;">+₹0.00</strong>
+    </div>
+    <div class="vw-cp-card" style="border-left: 3px solid #b48a1e;">
+      <span>Active Monthly SIPs</span>
+      <strong id="vwValSip">₹0 / mo</strong>
+    </div>
+  </div>
+</div>
+
+<script>
+  setInterval(function () {
+    const portalBox = document.getElementById("vwClientPortalBox");
+    if (!portalBox) return;
+
+    // सिर्फ सबसे छोटा 'Welcome back,' वाला बार ढूँढें
+    const welcomeBar = Array.from(document.querySelectorAll("div")).find(
+      (el) => el.children.length <= 4 && (el.innerText || "").trim().startsWith("Welcome back,")
+    );
+
+    // 'About Vijora Wealth' वाले कार्ड को ढूँढें
+    const aboutHeading = Array.from(document.querySelectorAll("h1")).find(
+      (h) => (h.textContent || "").includes("Disciplined Wealth Creation")
+    );
+    const aboutCard = aboutHeading ? aboutHeading.parentElement : null;
+
+    if (welcomeBar && window.getComputedStyle(welcomeBar).display !== "none") {
+      if (portalBox.previousElementSibling !== welcomeBar) {
+        welcomeBar.insertAdjacentElement("afterend", portalBox);
+      }
+      portalBox.style.display = "block";
+      if (aboutCard) aboutCard.style.display = "none";
+
+      const nameText = welcomeBar.innerText.replace("Welcome back,", "").trim();
+      if (nameText) {
+        document.getElementById("vwPortalClientName").innerText = nameText + "'s Wealth Portfolio";
+      }
+    } else {
+      portalBox.style.display = "none";
+      if (aboutCard) aboutCard.style.display = "";
+    }
+  }, 500);
+</script>
+
+      
       <!-- SINGLE-LINE CLEAN COMPANY DETAILS FOOTER -->
       <footer class="single-line-footer">
           Vijora Wealth | AMFI Registered Mutual Fund Distributor (ARN-148293) | 
