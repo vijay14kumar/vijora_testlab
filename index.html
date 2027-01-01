@@ -243,6 +243,72 @@
         <nav class="sidebar-nav" id="mainNav">
           
   <!-- 1. Dashboard -->
+          <!-- ==================== CLIENT ONLY SIDEBAR MENUS (SHOWS ONLY AFTER LOGIN) ==================== -->
+<div id="vwClientOnlyMenus" style="display: none; border-bottom: 1px solid rgba(200,155,60,0.25); padding-bottom: 8px; margin-bottom: 8px;">
+  <div style="font-size: 9px; font-weight: 700; color: #C89B3C; letter-spacing: 0.6px; padding: 4px 9px 6px; text-transform: uppercase;">
+    Client Portfolio Menu
+  </div>
+
+  <!-- 1. My Portfolio -->
+  <div class="nav-group">
+    <a href="javascript:void(0)" class="nav-link" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+      <span class="nav-ico">💼</span> My Portfolio ▾
+    </a>
+    <div style="padding-left: 16px; display: block;">
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" data-nav="reports" onclick="document.querySelector('[data-nav=\'reports\']')?.click()">• Portfolio Summary</a>
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" data-nav="reports" onclick="document.querySelector('[data-nav=\'reports\']')?.click()">• My Holdings</a>
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" data-nav="reports" onclick="document.querySelector('[data-nav=\'reports\']')?.click()">• Asset Allocation</a>
+    </div>
+  </div>
+
+  <!-- 2. My SIP & SWP -->
+  <div class="nav-group">
+    <a href="javascript:void(0)" class="nav-link" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+      <span class="nav-ico">📅</span> My SIP &amp; SWP ▾
+    </a>
+    <div style="padding-left: 16px; display: none;">
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" data-nav="reports" onclick="document.querySelector('[data-nav=\'reports\']')?.click()">• Active SIPs</a>
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" onclick="openWhatsApp('Hello Vijora Wealth, I want to start a New SIP / SIP Top-Up.')">• Start New SIP / Top-Up</a>
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" onclick="openWhatsApp('Hello Vijora Wealth, I want to check/start an SWP Plan.')">• SWP Plans</a>
+    </div>
+  </div>
+
+  <!-- 3. Quick Transactions -->
+  <div class="nav-group">
+    <a href="javascript:void(0)" class="nav-link" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+      <span class="nav-ico">⚡</span> Quick Transactions ▾
+    </a>
+    <div style="padding-left: 16px; display: none;">
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" onclick="openWhatsApp('Hello Vijora Wealth, I want to make a Lumpsum / Additional Purchase.')">• Purchase / Lumpsum</a>
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" onclick="openWhatsApp('Hello Vijora Wealth, I want to place a Redeem / Switch request.')">• Redeem / Switch</a>
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" data-nav="bse" onclick="document.querySelector('[data-nav=\'bse\']')?.click()">• Order Book</a>
+    </div>
+  </div>
+
+  <!-- 4. Statements & Tax Reports -->
+  <div class="nav-group">
+    <a href="javascript:void(0)" class="nav-link" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+      <span class="nav-ico">📄</span> Statements &amp; Tax ▾
+    </a>
+    <div style="padding-left: 16px; display: none;">
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" onclick="openWhatsApp('Hello Vijora Wealth, please send my Capital Gains (Tax P&L) Report.')">• Capital Gains (Tax P&amp;L)</a>
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" onclick="openWhatsApp('Hello Vijora Wealth, please send my Folio Statement (SOA).')">• Folio Statement (SOA)</a>
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" onclick="openWhatsApp('Hello Vijora Wealth, I want to upload/sync my CAS PDF.')">• Upload CAS PDF</a>
+    </div>
+  </div>
+
+  <!-- 5. KYC & Bank Mandate -->
+  <div class="nav-group">
+    <a href="javascript:void(0)" class="nav-link" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+      <span class="nav-ico">🏦</span> KYC &amp; Mandate ▾
+    </a>
+    <div style="padding-left: 16px; display: none;">
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" data-nav="bse" onclick="document.querySelector('[data-nav=\'bse\']')?.click()">• e-Mandate / Autopay</a>
+      <a href="javascript:void(0)" class="nav-link" style="font-size: 10.5px; padding: 4px 8px;" onclick="openProfileModal(event)">• KYC &amp; Nominee Status</a>
+    </div>
+  </div>
+</div>
+
                 <!-- 1. Dashboard -->
           <a href="#" class="active" data-nav="dashboard">
             <span class="nav-ico">⊞</span> Dashboard
