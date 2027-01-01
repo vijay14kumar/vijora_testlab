@@ -2028,33 +2028,44 @@
 </div>
 
 <script>
-  // लॉगिन और लॉगआउट के हिसाब से अपने आप डैशबोर्ड बदलने का साफ फंक्शन
   setInterval(function () {
     const clientDash = document.getElementById("vwClientDashboard");
-    const welcomeBanner = document.getElementById("clientWelcomeBanner") || document.querySelector(".center-client-banner");
-    const publicHero = document.querySelector(".about-hero-card");
-    const publicCards = document.querySelector(".three-cards-grid");
-    const publicProcess = document.querySelector(".process-container-card");
+    const dashboardView = document.getElementById("view-dashboard");
+    if (!clientDash || !dashboardView) return;
 
-    if (!clientDash || !welcomeBanner) return;
+    // चेक करें कि क्या यूज़र लॉगिन है (Logout बटन दिख रहा है या Welcome back में नाम लिखा है)
+    const logoutBtn = Array.from(document.querySelectorAll("button, a")).find(
+      (el) => (el.textContent || "").includes("Logout") && window.getComputedStyle(el).display !== "none"
+    );
 
-    const isLoggedIn = window.getComputedStyle(welcomeBanner).display !== "none";
+    const publicHero = dashboardView.querySelector(".about-hero-card");
+    const publicCards = dashboardView.querySelector(".three-cards-grid");
+    const publicProcess = dashboardView.querySelector(".process-container-card");
 
-    if (isLoggedIn) {
-      if (clientDash.previousElementSibling !== welcomeBanner) {
-        welcomeBanner.insertAdjacentElement("afterend", clientDash);
+    if (logoutBtn) {
+      // डैशबोर्ड को #view-dashboard के सबसे ऊपर ले जाएं
+      if (clientDash.parentElement !== dashboardView) {
+        dashboardView.insertBefore(clientDash, dashboardView.firstChild);
       }
       clientDash.style.display = "block";
+
+      // पब्लिक सेक्शन छिपाएं
       if (publicHero) publicHero.style.display = "none";
       if (publicCards) publicCards.style.display = "none";
       if (publicProcess) publicProcess.style.display = "none";
 
       // क्लाइंट का नाम अपडेट करें
-      const nameEl = welcomeBanner.querySelector("strong");
-      if (nameEl && nameEl.textContent.trim()) {
-        document.getElementById("vwDashClientName").textContent = "Welcome back, " + nameEl.textContent.trim();
+      const welcomeEl = Array.from(document.querySelectorAll("div, span")).find(
+        (el) => (el.textContent || "").includes("Welcome back,") && el.children.length <= 3
+      );
+      if (welcomeEl) {
+        const rawText = welcomeEl.innerText.replace("👤", "").replace("Welcome back,", "").trim();
+        if (rawText && rawText.length > 1) {
+          document.getElementById("vwDashClientName").textContent = "Welcome back, " + rawText;
+        }
       }
     } else {
+      // लॉगआउट होने पर डैशबोर्ड छिपाएं और पब्लिक होमपेज दिखाएं
       clientDash.style.display = "none";
       if (publicHero) publicHero.style.display = "";
       if (publicCards) publicCards.style.display = "";
@@ -2062,6 +2073,7 @@
     }
   }, 400);
 </script>
+
 
   
 </body>
