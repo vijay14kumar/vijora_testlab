@@ -1938,69 +1938,77 @@
   })();
 </script>
 
-<!-- ==================== VIJORA WEALTH: CLIENT PORTAL DASHBOARD ==================== -->
+
+<!-- ==================== VIJORA WEALTH: EXACT CLIENT DASHBOARD ==================== -->
 <div id="vwClientDashboard">
-  <!-- Top Welcome & KYC Bar -->
-  <div class="vw-dash-header">
+  <!-- Top Cream Welcome Banner -->
+  <div class="vw-hero-banner">
     <div>
-      <span style="font-size: 10px; font-weight: 600; color: #8A6D1B; letter-spacing: 0.4px;">CLIENT WEALTH PORTAL • ARN-148293</span>
       <h2 id="vwDashClientName">Welcome back, Investor</h2>
-      <span id="vwDashPanText" style="font-size: 10.5px; color: #6B7280;">Consolidated Mutual Fund &amp; SIP Portfolio</span>
+      <div id="vwDashPanLine" class="vw-hero-sub">Client Wealth Dashboard • ARN-148293 • Live AMFI Sync</div>
     </div>
-    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-      <span class="vw-kyc-badge">✔ KYC &amp; BSE UCC Active</span>
-      <button type="button" class="btn-white-outline" onclick="openWhatsApp('Hello Vijora Wealth, please send my latest CAMS/KFintech CAS Portfolio PDF.')">⬇ Download CAS PDF</button>
-      <button type="button" class="btn-gold-cta" onclick="openWhatsApp('Hello Vijora Wealth, I want to start a new SIP from my client portal.')">+ Start New SIP</button>
+    <div class="vw-top-btns">
+      <button type="button" class="vw-outline-btn" onclick="openWhatsApp('Hello Vijora Wealth, please send my Consolidated Portfolio PDF Report.')">⬇ Download Portfolio (PDF)</button>
+      <button type="button" class="vw-outline-btn" onclick="openWhatsApp('Hello Vijora Wealth, please send my FY Capital Gains Tax P&L Statement.')">📄 Tax P&amp;L Statement</button>
+      <button type="button" class="btn-gold-cta" onclick="openWhatsApp('Hello Vijora Wealth, I want to start a new SIP.')">+ Start New SIP</button>
     </div>
   </div>
 
-  <!-- 4 Wealth KPI Cards -->
-  <div class="vw-kpi-grid">
-    <div class="vw-kpi-card" style="border-left: 3px solid #0B1F3A;">
-      <span>Current Portfolio Value</span>
-      <strong id="vwKpiCurrent">₹0.00</strong>
-      <small>Live AMFI NAV Valuation</small>
+  <!-- 4 KPI Cards -->
+  <div class="vw-kpi-row">
+    <div class="vw-kpi-box">
+      <span class="vw-kpi-label">Current Portfolio Value</span>
+      <strong class="vw-kpi-val" id="vwValCurrent">₹0.00</strong>
+      <span class="vw-green-pill" id="vwValCurrentBadge">Live AMFI Valuation</span>
     </div>
-    <div class="vw-kpi-card">
-      <span>Total Invested Amount</span>
-      <strong id="vwKpiInvested">₹0.00</strong>
-      <small style="color: #6B7280;">Across Mapped Folios</small>
+    <div class="vw-kpi-box">
+      <span class="vw-kpi-label">Total Invested Amount</span>
+      <strong class="vw-kpi-val" id="vwValInvested">₹0.00</strong>
+      <span class="vw-kpi-meta" id="vwValFundsCount">Across Mapped Folios</span>
     </div>
-    <div class="vw-kpi-card">
-      <span>Total Unrealized Gain</span>
-      <strong id="vwKpiGain" style="color: #0F766E;">+₹0.00</strong>
-      <small>All-Time Wealth Gain</small>
+    <div class="vw-kpi-box">
+      <span class="vw-kpi-label">Total Unrealized Gain</span>
+      <strong class="vw-kpi-val" id="vwValGain" style="color: #0F766E;">+₹0.00</strong>
+      <span class="vw-kpi-meta">All-Time Wealth Gain</span>
     </div>
-    <div class="vw-kpi-card" style="border-left: 3px solid #C89B3C;">
-      <span>Active Monthly SIPs</span>
-      <strong id="vwKpiSip">₹0 / mo</strong>
-      <small style="color: #6B7280;">Auto-Debit NACH Active</small>
+    <div class="vw-kpi-box">
+      <span class="vw-kpi-label">Active Monthly SIPs</span>
+      <strong class="vw-kpi-val" id="vwValSip">₹0/mo</strong>
+      <span class="vw-kpi-meta">Auto-Debit e-NACH Active</span>
     </div>
   </div>
 
   <!-- Left: My Portfolio Holdings | Right: My Active SIPs -->
-  <div class="vw-portfolio-split">
-    <!-- My Portfolio Holdings -->
-    <div class="vw-box-panel">
-      <div class="vw-box-head">
-        <h3>💼 My Portfolio Holdings</h3>
-        <button type="button" class="btn-white-outline" style="padding: 3px 9px; font-size: 10px;" onclick="openWhatsApp('Hello Vijora Wealth, please sync my latest folios in my dashboard.')">🔄 Sync Folios</button>
+  <div class="vw-split-grid">
+    <!-- Left Holdings Card -->
+    <div class="vw-card-panel">
+      <div class="vw-panel-top">
+        <div>
+          <h3>My Portfolio Holdings</h3>
+          <span id="vwHoldingsSub">Current Holdings</span>
+        </div>
+        <button type="button" class="vw-outline-btn" style="padding: 4px 10px; font-size: 10.5px;" onclick="openWhatsApp('Hello Vijora Wealth, please sync my CAMS/KFintech CAS statement.')">🔄 Sync CAS</button>
       </div>
+
+      <div class="vw-search-row">
+        <input type="text" id="vwHoldingSearch" placeholder="🔍 Search your schemes..." oninput="filterVwHoldings(this.value)" />
+      </div>
+
       <div style="overflow-x: auto;">
-        <table class="vw-holdings-table">
+        <table class="vw-table">
           <thead>
             <tr>
-              <th>Scheme Name</th>
+              <th>Fund Name</th>
               <th>Folio No.</th>
               <th>Invested</th>
               <th>Current Value</th>
               <th>Action</th>
             </tr>
           </thead>
-          <tbody id="vwHoldingsBody">
+          <tbody id="vwHoldingsTableBody">
             <tr>
-              <td colspan="5" style="text-align: center; color: #6B7280; padding: 18px;">
-                No mutual fund holdings mapped yet. Click <strong>"+ Start New SIP"</strong> or request CAS sync to view your live portfolio here.
+              <td colspan="5" style="text-align: center; color: #6B7280; padding: 20px;">
+                No mutual fund holdings mapped yet. Click <strong>"+ Start New SIP"</strong> or <strong>"🔄 Sync CAS"</strong> to load your portfolio.
               </td>
             </tr>
           </tbody>
@@ -2008,34 +2016,53 @@
       </div>
     </div>
 
-    <!-- My Active SIPs -->
-    <div class="vw-box-panel">
-      <div class="vw-box-head">
-        <h3>📅 My Active SIPs</h3>
-        <span style="font-size: 10px; color: #0F766E; font-weight: 600;">e-NACH Ready</span>
-      </div>
-      <div id="vwActiveSipsList">
-        <div class="vw-sip-item">
-          <div>
-            <strong style="display: block; font-size: 11px; color: #0B1F3A;">No Active SIP Schedule Found</strong>
-            <span style="font-size: 10px; color: #6B7280;">Start a disciplined monthly SIP starting ₹500/mo</span>
-          </div>
-          <button type="button" class="vw-mini-btn" onclick="openWhatsApp('Hello Vijora Wealth, I want to register a new monthly SIP.')">+ Add SIP</button>
+    <!-- Right Active SIPs Card -->
+    <div class="vw-card-panel">
+      <div class="vw-panel-top">
+        <div>
+          <h3>My Active SIPs</h3>
+          <span>Active SIP Schedules</span>
         </div>
+        <button type="button" class="vw-outline-btn" style="padding: 4px 10px; font-size: 10.5px;" onclick="openWhatsApp('Hello Vijora Wealth, I want to manage my active SIPs.')">⚙ Manage SIPs</button>
+      </div>
+
+      <div id="vwSipListContainer">
+        <div class="vw-sip-box">
+          <div>
+            <h4>No Active SIP Schedule</h4>
+            <div class="vw-sip-meta">Start a monthly SIP from ₹500/mo</div>
+            <span class="vw-green-pill">e-NACH Mandate Ready</span>
+          </div>
+          <div class="vw-sip-right">
+            <small>Status</small>
+            <strong>Ready</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="vw-sip-footer">
+        <span>Total Monthly SIP Commitment: <strong id="vwTotalSipFooter">₹0</strong></span>
+        <button type="button" class="vw-outline-btn" style="padding: 4px 10px; font-size: 10.5px;" onclick="openWhatsApp('Hello Vijora Wealth, I want to add a new monthly SIP.')">+ Add SIP</button>
       </div>
     </div>
   </div>
 </div>
 
 <script>
+  function filterVwHoldings(query) {
+    const q = (query || "").toLowerCase();
+    document.querySelectorAll("#vwHoldingsTableBody tr").forEach((row) => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+    });
+  }
+
   setInterval(function () {
     const clientDash = document.getElementById("vwClientDashboard");
-    const dashboardView = document.getElementById("view-dashboard");
-    if (!clientDash || !dashboardView) return;
+    const dashboardWrap = document.querySelector("#view-dashboard .content-wrap") || document.getElementById("view-dashboard");
+    if (!clientDash || !dashboardWrap) return;
 
-    // चेक करें कि क्या क्लाइंट लॉगिन है ('Client Login' बटन छिपा है या ड्रॉपडाउन में क्लाइंट का नाम दिख रहा है)
-    const loginBtn = Array.from(document.querySelectorAll("button")).find(
-      (btn) => (btn.textContent || "").includes("Client Login") && btn.closest(".top-header")
+    const loginBtn = Array.from(document.querySelectorAll(".top-header button")).find(
+      (btn) => (btn.textContent || "").includes("Client Login")
     );
     const clientMenuBtn = Array.from(document.querySelectorAll(".top-header button")).find(
       (btn) => (btn.textContent || "").includes("▾") && !(btn.textContent || "").includes("Client Login")
@@ -2043,22 +2070,24 @@
 
     const isLoggedIn = (loginBtn && window.getComputedStyle(loginBtn).display === "none") || !!clientMenuBtn;
 
-    const publicHero = dashboardView.querySelector(".about-hero-card");
-    const publicCards = dashboardView.querySelector(".three-cards-grid");
-    const publicProcess = dashboardView.querySelector(".process-container-card");
+    const oldBanner = dashboardWrap.querySelector(".center-client-banner");
+    const publicHero = dashboardWrap.querySelector(".about-hero-card");
+    const publicCards = dashboardWrap.querySelector(".three-cards-grid");
+    const publicProcess = dashboardWrap.querySelector(".process-container-card");
+    const bottomCta = dashboardWrap.querySelector(".bottom-navy-cta");
 
     if (isLoggedIn) {
-      if (clientDash.parentElement !== dashboardView) {
-        dashboardView.insertBefore(clientDash, dashboardView.firstChild);
+      if (clientDash.parentElement !== dashboardWrap) {
+        dashboardWrap.insertBefore(clientDash, dashboardWrap.firstChild);
       }
       clientDash.style.display = "block";
 
-      // पब्लिक सेक्शन छिपाएं
+      if (oldBanner) oldBanner.style.display = "none";
       if (publicHero) publicHero.style.display = "none";
       if (publicCards) publicCards.style.display = "none";
       if (publicProcess) publicProcess.style.display = "none";
+      if (bottomCta) bottomCta.style.display = "none";
 
-      // क्लाइंट का नाम डैशबोर्ड हेडिंग पर लगाएं
       if (clientMenuBtn) {
         const cleanName = clientMenuBtn.textContent.replace("▾", "").replace("👤", "").trim();
         if (cleanName && cleanName.length > 1) {
@@ -2070,6 +2099,7 @@
       if (publicHero) publicHero.style.display = "";
       if (publicCards) publicCards.style.display = "";
       if (publicProcess) publicProcess.style.display = "";
+      if (bottomCta) bottomCta.style.display = "";
     }
   }, 400);
 </script>
