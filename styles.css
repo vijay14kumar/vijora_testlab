@@ -40,7 +40,7 @@ body {
 
 /* LEFT SIDEBAR — SLIM & COMPACT */
 .left-sidebar {
-  width: 168px;
+  width: 225px;
   background-color: var(--navy-sidebar);
   color: var(--white);
   display: flex;
