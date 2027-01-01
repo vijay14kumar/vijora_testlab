@@ -1110,18 +1110,7 @@ body {
 /* =====================================================================
    Vijora Wealth - Desktop Single-Screen Dashboard Fit & Docked CTA Strip
    ===================================================================== */
-@media (min-width: 1024px) {
-  #view-dashboard {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    min-height: calc(100vh - 102px) !important;
-    max-height: calc(100vh - 102px) !important;
-    overflow: hidden !important;
-    gap: 10px !important;
-    padding-top: 8px !important;
-    padding-bottom: 0px !important;
-  }
+
 
   #view-dashboard > div:first-child {
     padding: 14px 20px !important;
