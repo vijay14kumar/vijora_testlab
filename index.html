@@ -2033,17 +2033,21 @@
     const dashboardView = document.getElementById("view-dashboard");
     if (!clientDash || !dashboardView) return;
 
-    // चेक करें कि क्या यूज़र लॉगिन है (Logout बटन दिख रहा है या Welcome back में नाम लिखा है)
-    const logoutBtn = Array.from(document.querySelectorAll("button, a")).find(
-      (el) => (el.textContent || "").includes("Logout") && window.getComputedStyle(el).display !== "none"
+    // चेक करें कि क्या क्लाइंट लॉगिन है ('Client Login' बटन छिपा है या ड्रॉपडाउन में क्लाइंट का नाम दिख रहा है)
+    const loginBtn = Array.from(document.querySelectorAll("button")).find(
+      (btn) => (btn.textContent || "").includes("Client Login") && btn.closest(".top-header")
     );
+    const clientMenuBtn = Array.from(document.querySelectorAll(".top-header button")).find(
+      (btn) => (btn.textContent || "").includes("▾") && !(btn.textContent || "").includes("Client Login")
+    );
+
+    const isLoggedIn = (loginBtn && window.getComputedStyle(loginBtn).display === "none") || !!clientMenuBtn;
 
     const publicHero = dashboardView.querySelector(".about-hero-card");
     const publicCards = dashboardView.querySelector(".three-cards-grid");
     const publicProcess = dashboardView.querySelector(".process-container-card");
 
-    if (logoutBtn) {
-      // डैशबोर्ड को #view-dashboard के सबसे ऊपर ले जाएं
+    if (isLoggedIn) {
       if (clientDash.parentElement !== dashboardView) {
         dashboardView.insertBefore(clientDash, dashboardView.firstChild);
       }
@@ -2054,18 +2058,14 @@
       if (publicCards) publicCards.style.display = "none";
       if (publicProcess) publicProcess.style.display = "none";
 
-      // क्लाइंट का नाम अपडेट करें
-      const welcomeEl = Array.from(document.querySelectorAll("div, span")).find(
-        (el) => (el.textContent || "").includes("Welcome back,") && el.children.length <= 3
-      );
-      if (welcomeEl) {
-        const rawText = welcomeEl.innerText.replace("👤", "").replace("Welcome back,", "").trim();
-        if (rawText && rawText.length > 1) {
-          document.getElementById("vwDashClientName").textContent = "Welcome back, " + rawText;
+      // क्लाइंट का नाम डैशबोर्ड हेडिंग पर लगाएं
+      if (clientMenuBtn) {
+        const cleanName = clientMenuBtn.textContent.replace("▾", "").replace("👤", "").trim();
+        if (cleanName && cleanName.length > 1) {
+          document.getElementById("vwDashClientName").textContent = "Welcome back, " + cleanName;
         }
       }
     } else {
-      // लॉगआउट होने पर डैशबोर्ड छिपाएं और पब्लिक होमपेज दिखाएं
       clientDash.style.display = "none";
       if (publicHero) publicHero.style.display = "";
       if (publicCards) publicCards.style.display = "";
@@ -2073,7 +2073,6 @@
     }
   }, 400);
 </script>
-
 
   
 </body>
