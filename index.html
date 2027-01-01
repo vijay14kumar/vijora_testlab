@@ -125,21 +125,44 @@
       background: rgba(200, 155, 60, 0.12) !important;
     }
   </style>
-  <!-- स्क्रीन को फुटर के पीछे छिपने से रोकने का स्थायी फिक्स -->
+<!-- फ़ुटर के पास कंटेंट कटने का पक्का समाधान -->
 <style>
-  html, body, .app-shell, .main-wrap, main, .page-view, .content-wrap {
+  /* हर कंटेनर की फिक्स्ड हाइट और छिपाने वाली प्रॉपर्टी को खत्म करें */
+  html, body, body > div, main, section {
     height: auto !important;
-    min-height: 100vh !important;
     max-height: none !important;
-    overflow-y: visible !important;
+    overflow: visible !important;
   }
-  footer, .footer, [class*="footer"] {
-    position: relative !important;
+
+  /* फ़ुटर को स्क्रीन पर चिपकने (fixed/sticky) से रोकें और सबसे नीचे रखें */
+  footer, [class*="footer"], [id*="footer"] {
+    position: static !important;
     bottom: auto !important;
-    margin-top: 30px !important;
-    clear: both !important;
+    width: 100% !important;
+    margin-top: 40px !important;
+    z-index: 1 !important;
   }
 </style>
+
+<script>
+  // पेज लोड होते ही जिस भी बॉक्स में overflow: hidden या fixed height है उसे हटाएं
+  window.addEventListener("load", function() {
+    document.querySelectorAll("div, main, section").forEach(function(el) {
+      const style = window.getComputedStyle(el);
+      // अगर किसी बड़े बॉक्स की हाइट फिक्स है या वह नीचे से कंटेंट काट रहा है
+      if (el.offsetHeight > 300 && (style.overflowY === "hidden" || style.overflow === "hidden")) {
+        el.style.setProperty("overflow", "visible", "important");
+        el.style.setProperty("height", "auto", "important");
+      }
+      // अगर फ़ुटर वाला बार नीचे fixed है तो उसे सामान्य (static) बनाएं
+      if ((el.textContent || "").includes("ARN-148293") && el.offsetHeight < 120 && style.position === "fixed") {
+        el.style.setProperty("position", "static", "important");
+        el.style.setProperty("margin-top", "30px", "important");
+      }
+    });
+  });
+</script>
+
 
 </head>
 <body>
