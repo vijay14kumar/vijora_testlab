@@ -682,22 +682,25 @@
     }
   }
 
-  function openVwCompareSection(e) {
+    function openVwCompareSection(e) {
     if (e) e.preventDefault();
     toggleHomeBannerVisibility(false);
 
-    // Baaki sabhi sections ko hide karein
+    // 1. Baaki sabhi sections ko hide karein
     document.querySelectorAll(".view-section, [id^='view-']").forEach(el => {
-      el.style.setProperty("display", "none", "important");
-      el.classList.remove("active");
+      if (el.id !== "view-compare-funds") {
+        el.style.setProperty("display", "none", "important");
+        el.classList.remove("active");
+      }
     });
 
-    // Sirf Compare Funds section ko Header ke niche kholein
+    // 2. Sirf Compare Funds section ko Header ke niche kholein
     const sec = document.getElementById("view-compare-funds");
     if (sec) {
       sec.style.setProperty("display", "block", "important");
       sec.classList.add("active");
     }
+    if (vwCmpNavList.length === 0) initVwCompareTool();
     window.scrollTo({ top: 0, behavior: "smooth" });
 
     document.querySelectorAll("#leftSidebar a").forEach(a => a.classList.remove("active"));
@@ -710,26 +713,37 @@
     if (sb) sb.classList.remove("open");
   }
 
-  // Jab bhi side menu bar ya kisi button se koi tab khule toh Home vs Other Tabs ko sync karein
+  // Jab bhi user Compare Funds chhodkar kisi doosre tab par click kare, sabhi !important locks turant hata dein
   document.addEventListener("click", (e) => {
     const navLink = e.target.closest("[data-nav]");
     if (!navLink) return;
     const target = navLink.getAttribute("data-nav");
+    if (target === "compare-funds") return;
 
-    if (target === "dashboard") {
-      const cmpSec = document.getElementById("view-compare-funds");
-      if (cmpSec) cmpSec.style.setProperty("display", "none", "important");
-      toggleHomeBannerVisibility(true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (target !== "compare-funds") {
-      // Live MF NAV, NFO, NCD, Calculators, Reports, Admin khulne par Home aur Compare dono hide honge
-      const cmpSec = document.getElementById("view-compare-funds");
-      if (cmpSec) cmpSec.style.setProperty("display", "none", "important");
-      toggleHomeBannerVisibility(false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    // 1. Compare Funds ko hide karein
+    const cmpSec = document.getElementById("view-compare-funds");
+    if (cmpSec) {
+      cmpSec.style.setProperty("display", "none", "important");
+      cmpSec.classList.remove("active");
     }
+
+    // 2. Baaki sabhi sections se !important lock hatayein taaki aapki main site unhe dikha sake
+    document.querySelectorAll(".view-section, [id^='view-']").forEach(el => {
+      if (el.id !== "view-compare-funds") {
+        el.style.removeProperty("display");
+      }
+    });
+
+    // 3. Home vs Other Tabs ko sync karein
+    if (target === "dashboard") {
+      toggleHomeBannerVisibility(true);
+    } else {
+      toggleHomeBannerVisibility(false);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
+  
   function renderVwCompareTable() {
     const a = vwCmpState.A;
     const b = vwCmpState.B;
