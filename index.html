@@ -2120,6 +2120,33 @@
   }, 600);
 </script>
 <!-- ==================== CLIENT PORTAL DASHBOARD END ==================== -->
+<!-- टेस्टिंग के लिए: लॉगिन होने पर स्क्रीन की सीमा (Yellow) दिखाने का कोड -->
+<script>
+  setInterval(function () {
+    let welcomeBar = null;
+    document.querySelectorAll("div, section").forEach((el) => {
+      if ((el.textContent || "").includes("Welcome back,") && el.offsetHeight > 0 && el.offsetHeight < 150) {
+        welcomeBar = el;
+      }
+    });
+
+    const isLoggedIn = welcomeBar && window.getComputedStyle(welcomeBar).display !== "none";
+
+    if (isLoggedIn) {
+      // पूरे पेज को हल्का पीला करें
+      document.body.style.setProperty("background-color", "#fef08a", "important");
+      
+      // मेन कंटेंट कंटेनर को गाढ़ा पीला और लाल बॉर्डर दें ताकि सीमा साफ दिखे
+      const mainContainer = welcomeBar.parentElement;
+      if (mainContainer) {
+        mainContainer.style.setProperty("background-color", "#fde047", "important");
+        mainContainer.style.setProperty("border", "4px solid red", "important");
+      }
+    } else {
+      document.body.style.backgroundColor = "";
+    }
+  }, 500);
+</script>
 
   
 </body>
