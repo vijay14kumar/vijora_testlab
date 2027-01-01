@@ -477,26 +477,32 @@
             </div>
           </div>
 
-      <!-- Vijora Wealth Scrolling Ticker Start -->
+     
 <!-- Vijora Wealth Scrolling Ticker Start -->
 <style>
   .vw-ticker-wrap {
     grid-column: 1 / -1;
     width: 100%;
-    overflow: hidden;
+    height: auto !important;
+    min-height: 46px !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
     background-color: #0b192c;
     border-top: 2px solid #b48a1e;
     border-bottom: 2px solid #b48a1e;
-    padding: 12px 0;
-    margin-top: 25px;
+    padding: 12px 0 !important;
+    margin: 25px 0 15px 0 !important;
     font-family: sans-serif;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    position: relative;
+    z-index: 50;
   }
   .vw-ticker {
-    display: flex;
-    align-items: center;
+    display: flex !important;
+    align-items: center !important;
     width: max-content;
     animation: vw-scroll 28s linear infinite;
   }
@@ -505,25 +511,25 @@
   }
   .vw-ticker-item {
     color: #f8fafc;
-    font-size: 13px;
-    line-height: 1.2;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
     padding: 0 28px;
     white-space: nowrap;
-    display: flex;
-    align-items: center;
+    display: flex !important;
+    align-items: center !important;
     gap: 8px;
   }
   .vw-ticker-badge {
     background-color: #b48a1e;
     color: #0b192c;
     font-weight: 700;
-    font-size: 11px;
-    line-height: 1;
-    padding: 4px 8px;
+    font-size: 11px !important;
+    line-height: 1 !important;
+    padding: 4px 8px !important;
     border-radius: 3px;
     letter-spacing: 0.4px;
-    display: inline-flex;
-    align-items: center;
+    display: inline-flex !important;
+    align-items: center !important;
   }
   @keyframes vw-scroll {
     0% { transform: translateX(0); }
@@ -531,6 +537,7 @@
   }
 </style>
 
+            
 <div class="vw-ticker-wrap">
   <div class="vw-ticker">
     <!-- पहला सेट -->
