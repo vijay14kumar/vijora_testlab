@@ -31,14 +31,15 @@
   }
 
   .vw-fixed-brand-area img.vw-main-logo-img {
-    width: auto !important;
-    max-width: 145px !important;
-    max-height: 76px !important;
+    width: 100% !important;
+    max-width: 215px !important;
+    max-height: 145px !important;
     object-fit: contain !important;
     border-radius: 6px !important;
     display: block !important;
     margin: 0 auto 8px !important;
   }
+
 
   /* केवल नीचे वाले मेनू स्क्रॉल होंगे, लोगो और बटन ऊपर फिक्स रहेंगे */
   .left-sidebar .sidebar-nav {
