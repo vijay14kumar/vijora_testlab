@@ -302,7 +302,7 @@ body {
 
 /* CENTER CLIENT WELCOME BANNER */
 .center-client-banner {
-  display: none;
+  display: none !important;
   text-align: center;
   background: #FBF8F1;
   border: 1px solid #EADDC4;
