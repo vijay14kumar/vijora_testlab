@@ -1,18 +1,63 @@
-/* ==================== VIJORA WEALTH: CLIENT PORTAL & SIDEBAR STYLES (client.css) ==================== */
+/* ==================== VIJORA WEALTH: FINAL CLIENT PORTAL & FIXED LOGO STYLES (client.css) ==================== */
 
-/* 1. Sidebar Width & Compact Collapse Toggle */
+/* 1. Sidebar Width, Fixed Top Logo & Compact Collapse Toggle */
 @media (min-width: 769px) {
   .left-sidebar {
     width: 235px !important;
+    height: 100vh !important;
+    position: sticky !important;
+    top: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
     transition: width 0.25s ease !important;
   }
 
-  .left-sidebar.vw-collapsed {
-    width: 64px !important;
+  .left-sidebar .sidebar-top {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    overflow: hidden !important;
   }
 
-  .left-sidebar.vw-collapsed .brand-centered h1,
-  .left-sidebar.vw-collapsed .brand-centered span,
+  /* लोगो और Compact बटन को ऊपर फिक्स और कॉम्पैक्ट रखने वाला बॉक्स */
+  .vw-fixed-brand-area {
+    flex-shrink: 0 !important;
+    background: #0B1F3A !important;
+    padding: 10px 10px 8px !important;
+    border-bottom: 1px solid rgba(200, 155, 60, 0.25) !important;
+    z-index: 20 !important;
+    text-align: center !important;
+  }
+
+  .vw-fixed-brand-area img.vw-main-logo-img {
+    width: auto !important;
+    max-width: 145px !important;
+    max-height: 76px !important;
+    object-fit: contain !important;
+    border-radius: 6px !important;
+    display: block !important;
+    margin: 0 auto 8px !important;
+  }
+
+  /* केवल नीचे वाले मेनू स्क्रॉल होंगे, लोगो और बटन ऊपर फिक्स रहेंगे */
+  .left-sidebar .sidebar-nav {
+    flex: 1 !important;
+    overflow-y: auto !important;
+    padding-top: 8px !important;
+    padding-bottom: 14px !important;
+  }
+
+  /* जब साइडबार छोटा (Collapsed) हो */
+  .left-sidebar.vw-collapsed {
+    width: 66px !important;
+  }
+
+  .left-sidebar.vw-collapsed .vw-fixed-brand-area img.vw-main-logo-img {
+    max-width: 42px !important;
+    max-height: 42px !important;
+  }
+
   .left-sidebar.vw-collapsed .vw-sb-section-tag,
   .left-sidebar.vw-collapsed .vw-sb-sublist,
   .left-sidebar.vw-collapsed .sidebar-bottom-arn {
@@ -49,15 +94,14 @@
 
 .vw-sb-toggle-btn {
   width: 100%;
-  background: rgba(200, 155, 60, 0.14);
+  background: rgba(200, 155, 60, 0.16);
   color: #C89B3C;
-  border: 1px solid rgba(200, 155, 60, 0.35);
+  border: 1px solid rgba(200, 155, 60, 0.4);
   border-radius: 5px;
   padding: 5px 8px;
   font-size: 10.5px;
   font-weight: 600;
   cursor: pointer;
-  margin-bottom: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -75,7 +119,7 @@
   font-size: 13px;
 }
 
-/* 2. Client Private Sidebar Menus */
+/* 2. Client Private Sidebar Menus (शुरुआत में पूरी तरह छिपे रहेंगे) */
 #vwClientSidebarGroup {
   display: none;
   border-bottom: 1px solid rgba(200, 155, 60, 0.25);
@@ -149,7 +193,7 @@
   font-weight: 500;
 }
 
-/* 3. Main Client Wealth Dashboard */
+/* 3. Main Client Wealth Dashboard (शुरुआत में पूरी तरह छिपा रहेगा) */
 #vwClientPortalView {
   display: none;
   margin-bottom: 18px;
