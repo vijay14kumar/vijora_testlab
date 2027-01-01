@@ -1264,3 +1264,25 @@ body {
     padding: 5.5px 12px !important;
   }
 }
+
+/* ==================== VIJORA WEALTH: CLEAN DASHBOARD & ROUNDED BOX FIX ==================== */
+@media (min-width: 1024px) {
+  #view-dashboard {
+    height: auto !important;
+    min-height: calc(100vh - 110px) !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding-bottom: 18px !important;
+  }
+
+  /* नीचे वाले नेवी बॉक्स के चारों कोने गोल (Rounded) रखने और फ़ुटर से ऊपर जगह देने के लिए */
+  #view-dashboard .bottom-navy-cta {
+    margin-top: 14px !important;
+    margin-bottom: 10px !important;
+    border-radius: 10px !important;
+  }
+}
+
+.single-line-footer {
+  margin-top: 16px !important;
+}
