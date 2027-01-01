@@ -263,7 +263,7 @@
     }
   };
 
-    setInterval(function () {
+     setInterval(function () {
     const sidebarTop = document.querySelector(".sidebar-top");
     const sidebarNav = document.querySelector(".sidebar-nav");
     const dashboardWrap = document.querySelector("#view-dashboard .content-wrap") || document.getElementById("view-dashboard");
@@ -291,6 +291,53 @@
     if (!document.getElementById("vwClientPortalView")) {
       dashboardWrap.insertAdjacentHTML("afterbegin", clientDashboardHTML);
     }
+
+    // 3. सीधा और पक्का लॉगिन चेक:
+    // ऊपर के हेडर में जब क्लाइंट लॉगिन होता है, तो नाम वाला ड्रॉपडाउन (▾) दिखता है
+    const headerButtons = Array.from(document.querySelectorAll(".top-header button, header button"));
+    const clientProfileBtn = headerButtons.find((btn) => {
+      const txt = (btn.textContent || "").trim();
+      const style = window.getComputedStyle(btn);
+      return (
+        style.display !== "none" &&
+        btn.offsetHeight > 0 &&
+        txt.includes("▾") &&
+        !txt.includes("Client Login") &&
+        !txt.includes("Dashboard")
+      );
+    });
+
+    const isLoggedIn = Boolean(clientProfileBtn);
+
+    const sbGroup = document.getElementById("vwClientSidebarGroup");
+    const cpView = document.getElementById("vwClientPortalView");
+    const publicHero = dashboardWrap.querySelector(".about-hero-card");
+    const publicCards = dashboardWrap.querySelector(".three-cards-grid");
+    const publicProcess = dashboardWrap.querySelector(".process-container-card");
+    const bottomCta = dashboardWrap.querySelector(".bottom-navy-cta");
+
+    if (isLoggedIn) {
+      sbGroup.style.setProperty("display", "block", "important");
+      cpView.style.setProperty("display", "block", "important");
+      if (publicHero) publicHero.style.display = "none";
+      if (publicCards) publicCards.style.display = "none";
+      if (publicProcess) publicProcess.style.display = "none";
+      if (bottomCta) bottomCta.style.display = "none";
+
+      const cleanName = clientProfileBtn.textContent.replace("▾", "").replace("👤", "").trim();
+      if (cleanName && cleanName.length > 1) {
+        document.getElementById("vwClientHeading").textContent = "Welcome back, " + cleanName;
+      }
+    } else {
+      sbGroup.style.setProperty("display", "none", "important");
+      cpView.style.setProperty("display", "none", "important");
+      if (publicHero) publicHero.style.display = "";
+      if (publicCards) publicCards.style.display = "";
+      if (publicProcess) publicProcess.style.display = "";
+      if (bottomCta) bottomCta.style.display = "";
+    }
+  }, 350);
+})();
 
     // 3. सटीक लॉगिन/लॉगआउट जाँच:
     // सबसे पहले देखें कि क्या 'Client Login' बटन दिख रहा है
