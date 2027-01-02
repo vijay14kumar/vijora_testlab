@@ -1263,14 +1263,15 @@
         return (Math.pow(latest.nav / closest.nav, 1 / years) - 1) * 100;
     }
 
-    async function getPeerHistory(codeStr, memoryCache) {
+        async function getPeerHistory(codeStr, memoryCache) {
         if (memoryCache[codeStr] && memoryCache[codeStr].length > 5) {
             return memoryCache[codeStr];
         }
         const bases = [
             "./history/",
-            "https://githubusercontent.com"
+            "https://raw." + "githubusercontent.com" + "/vijay14kumar/vijorawealth/main/history/"
         ];
+
         for (const base of bases) {
             try {
                 const res = await fetch(`${base}${codeStr}.json`);
