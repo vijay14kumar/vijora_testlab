@@ -1044,9 +1044,15 @@
         } catch (e) {}
     }
 
-        function updateLiveNavDisplay(scheme) {
+          function updateLiveNavDisplay(scheme) {
+        const promptBox = document.getElementById("vwSelectFundPrompt");
+        if (promptBox) promptBox.style.display = "none";
+        const explorerGrid = document.querySelector(".mf-explorer-grid");
+        if (explorerGrid) explorerGrid.style.removeProperty("display");
+
         currentScheme = scheme;
         const formattedNav = `₹${Number(scheme.v).toFixed(2)}`;
+
 
         const headings = Array.from(document.querySelectorAll("h3"));
         const fundTitle = headings.find(h =>
