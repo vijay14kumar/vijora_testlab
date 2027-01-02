@@ -21,11 +21,12 @@
  * Local Cloud History Graph + Online Kuvera Fund Overview + 5Y Benchmark + Zero Blank Space
  */
 (function () {
-    const NAV_MASTER_URLS = [
-        "./nav_data.json",
+        const NAV_MASTER_URLS = [
         "https://raw." + "githubusercontent.com" + "/vijay14kumar/vijorawealth/main/nav_data.json",
+        "./nav_data.json",
         "https://raw." + "githubusercontent.com" + "/vijay14kumar/vijora_testlab/main/nav_data.json"
     ];
+
 
     const HISTORY_BASES = [
         "./history/",
