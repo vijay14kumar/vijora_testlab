@@ -1216,7 +1216,7 @@
         "Large Cap": [108466, 106235, 103504, 102000, 107578],
         "Mid Cap": [127039, 105758, 104908, 100377, 107567],
         "Small Cap": [113177, 125494, 130502, 100177, 147944],
-        "Large & Mid Cap": [112932, 103024, 102594, 100356, 100122],
+        "Large & Mid Cap": [112932, 103024, 108597, 154957, 103234, 100349, 130496, 102920, 103819, 147701],
         "Multi Cap": [102885, 100354, 101065, 141404],
         "ELSS": [135784, 103166, 147479, 100175],
         "Balanced Advantage": [104481, 100119, 112214, 144335]
@@ -1364,7 +1364,7 @@
         `;
 
         const selectedCode = Number(selectedScheme.c);
-        const finalCodes = [...new Set([selectedCode, ...peerInfo.codes])].slice(0, 5);
+        const finalCodes = [...new Set([selectedCode, ...peerInfo.codes])].slice(0, 10);
 
         const rowsData = await Promise.all(finalCodes.map(async (code) => {
             const codeStr = String(code);
