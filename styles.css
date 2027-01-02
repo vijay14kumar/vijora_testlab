@@ -1236,13 +1236,15 @@ body {
     }
   }, 400);
 </script>
+
 /* ==================== SIDEBAR COMPACT (SMALL) MODE — WORKING FIX ==================== */
+/* ==================== SIDEBAR COMPACT (SMALL) MODE — 100% WORKING FIX ==================== */
 @media (min-width: 769px) {
   .left-sidebar {
-    width: 225px !important;
-    min-width: 225px !important;
-    flex: 0 0 225px !important;
-    transition: all 0.25s ease !important;
+    width: 225px;
+    min-width: 225px;
+    flex: 0 0 225px;
+    transition: width 0.25s ease;
   }
 
   .left-sidebar.vw-mini-sb {
@@ -1255,29 +1257,46 @@ body {
     overflow: hidden !important;
   }
 
+  /* ब्रांड नाम, टैगलाइन, ARN, एरो और सबमेन्यू छिपाएँ */
   .left-sidebar.vw-mini-sb .brand-centered h1,
   .left-sidebar.vw-mini-sb .brand-centered span,
   .left-sidebar.vw-mini-sb .sidebar-bottom-arn,
+  .left-sidebar.vw-mini-sb .caret-arrow,
+  .left-sidebar.vw-mini-sb .nav-submenu,
   .left-sidebar.vw-mini-sb #vwClientOnlyMenus > div:first-child,
   .left-sidebar.vw-mini-sb .nav-group > div {
     display: none !important;
   }
 
-  .left-sidebar.vw-mini-sb .brand-logo-box {
-    width: 36px !important;
-    height: 36px !important;
-    margin: 0 auto 6px !important;
+  /* लोगो को सेंटर और छोटा करें */
+  .left-sidebar.vw-mini-sb .sidebar-logo-img {
+    height: 24px !important;
+    margin: 0 auto !important;
   }
 
-  .left-sidebar.vw-mini-sb .nav-link {
+  .left-sidebar.vw-mini-sb .w-monogram-fallback {
+    font-size: 20px !important;
+    margin: 0 auto !important;
+  }
+
+  /* सभी मेन्यू लिंक्स का टेक्स्ट छिपाएँ और आइकन को बीच में लाएँ */
+  .left-sidebar.vw-mini-sb .sidebar-nav a,
+  .left-sidebar.vw-mini-sb .nav-parent-toggle,
+  .left-sidebar.vw-mini-sb .nav-parent-left {
     font-size: 0 !important;
     justify-content: center !important;
     padding: 9px 0 !important;
+    gap: 0 !important;
+    width: 100% !important;
   }
 
-  .left-sidebar.vw-mini-sb .nav-link .nav-ico {
+  /* केवल आइकन का साइज़ दिखाएँ */
+  .left-sidebar.vw-mini-sb .nav-ico {
     font-size: 16px !important;
+    line-height: 1 !important;
     margin: 0 !important;
+    display: inline-block !important;
   }
 }
 
+      
