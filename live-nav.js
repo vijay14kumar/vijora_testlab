@@ -64,29 +64,16 @@
     let kuveraMapPromise = null;
 
     // 1. Apni site ke nav_data.json se Regular Plans load karein
-    async function loadVijoraMasterNav() {
-        updateStatusBadge("⏳ Loading Regular Mutual Fund schemes...");
+       function updateLiveNavDisplay(scheme) {
+        // जैसे ही ग्राहक कोई फंड चुने, नीचे का पूरा NAV और चार्ट कार्ड दिखाएं
+        const promptBox = document.getElementById("vwSelectFundPrompt");
+        if (promptBox) promptBox.style.display = "none";
+        const explorerGrid = document.querySelector(".mf-explorer-grid");
+        if (explorerGrid) explorerGrid.style.display = "";
 
-        for (const baseUrl of NAV_MASTER_URLS) {
-            try {
-                const sep = baseUrl.includes("?") ? "&" : "?";
-                const response = await fetch(`${baseUrl}${sep}t=${Date.now()}`, { cache: "no-store" });
-                if (!response.ok) continue;
+        currentScheme = scheme;
+        const formattedNav = `₹${Number(scheme.v).toFixed(2)}`;
 
-                const data = await response.json();
-                if (Array.isArray(data) && data.length > 0) {
-                    vijoraNavCache = data.filter(item => !item.n.toLowerCase().includes("direct plan"));
-                    const countFormatted = vijoraNavCache.length.toLocaleString("en-IN");
-                    updateStatusBadge(`✓ Live Search Ready! (${countFormatted} Regular Schemes) Type the fund name.`);
-
-                    const defaultFund = vijoraNavCache.find(item => String(item.c) === "122640") || vijoraNavCache[0];
-                    if (defaultFund) updateLiveNavDisplay(defaultFund);
-                    return;
-                }
-            } catch (err) {}
-        }
-        updateStatusBadge("⚠️ Unable to load NAV master file.");
-    }
 
     // 2. Seedha `./history/{code}.json` se real graph load karein (+ Smart MFapi Fallback)
     async function fetchAndRenderLocalChart(schemeCode) {
