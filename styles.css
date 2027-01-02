@@ -1178,125 +1178,58 @@ body {
   margin-top: 16px !important;
 }
 
-<!-- ==================== VIJORA WEALTH: EXACT CLIENT DASHBOARD ==================== -->
-<div id="vwClientDashboard">
-    function filterVwHoldings(query) {
-    const q = (query || "").toLowerCase();
-    document.querySelectorAll("#vwHoldingsTableBody tr").forEach((row) => {
-      row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
-    });
-  }
-
-  setInterval(function () {
-    const clientDash = document.getElementById("vwClientDashboard");
-    const dashboardWrap = document.querySelector("#view-dashboard .content-wrap") || document.getElementById("view-dashboard");
-    if (!clientDash || !dashboardWrap) return;
-
-    // चेक करें कि क्या क्लाइंट लॉगिन है (ऊपर Client Login बटन छिपा है या नाम वाला बटन दिख रहा है)
-    const loginBtn = Array.from(document.querySelectorAll(".top-header button")).find(
-      (btn) => (btn.textContent || "").includes("Client Login")
-    );
-    const clientMenuBtn = Array.from(document.querySelectorAll(".top-header button")).find(
-      (btn) => (btn.textContent || "").includes("▾") && !(btn.textContent || "").includes("Client Login")
-    );
-
-    const isLoggedIn = (loginBtn && window.getComputedStyle(loginBtn).display === "none") || !!clientMenuBtn;
-
-    const publicHero = dashboardWrap.querySelector(".about-hero-card");
-    const publicCards = dashboardWrap.querySelector(".three-cards-grid");
-    const publicProcess = dashboardWrap.querySelector(".process-container-card");
-    const bottomCta = dashboardWrap.querySelector(".bottom-navy-cta");
-
-    if (isLoggedIn) {
-      // डैशबोर्ड को .content-wrap के सबसे ऊपर रखें ताकि लेआउट बिल्कुल इमेज जैसा दिखे
-      if (clientDash.parentElement !== dashboardWrap) {
-        dashboardWrap.insertBefore(clientDash, dashboardWrap.firstChild);
-      }
-      clientDash.style.display = "block";
-
-      // पब्लिक सेक्शन छिपाएं
-      if (publicHero) publicHero.style.display = "none";
-      if (publicCards) publicCards.style.display = "none";
-      if (publicProcess) publicProcess.style.display = "none";
-      if (bottomCta) bottomCta.style.display = "none";
-
-      // क्लाइंट का नाम अपडेट करें
-      if (clientMenuBtn) {
-        const cleanName = clientMenuBtn.textContent.replace("▾", "").replace("👤", "").trim();
-        if (cleanName && cleanName.length > 1) {
-          document.getElementById("vwDashClientName").textContent = "Welcome back, " + cleanName;
-        }
-      }
-    } else {
-      clientDash.style.display = "none";
-      if (publicHero) publicHero.style.display = "";
-      if (publicCards) publicCards.style.display = "";
-      if (publicProcess) publicProcess.style.display = "";
-      if (bottomCta) bottomCta.style.display = "";
-    }
-  }, 400);
-</script>
-
-/* ==================== SIDEBAR COMPACT (SMALL) MODE — WORKING FIX ==================== */
-/* ==================== SIDEBAR COMPACT (SMALL) MODE — 100% WORKING FIX ==================== */
-@media (min-width: 769px) {
-  .left-sidebar {
-    width: 225px;
-    min-width: 225px;
-    flex: 0 0 225px;
-    transition: width 0.25s ease;
-  }
-
-  .left-sidebar.vw-mini-sb {
-    width: 64px !important;
-    min-width: 64px !important;
-    max-width: 64px !important;
-    flex: 0 0 64px !important;
-    padding-left: 4px !important;
-    padding-right: 4px !important;
-    overflow: hidden !important;
-  }
-
-  /* ब्रांड नाम, टैगलाइन, ARN, एरो और सबमेन्यू छिपाएँ */
-  .left-sidebar.vw-mini-sb .brand-centered h1,
-  .left-sidebar.vw-mini-sb .brand-centered span,
-  .left-sidebar.vw-mini-sb .sidebar-bottom-arn,
-  .left-sidebar.vw-mini-sb .caret-arrow,
-  .left-sidebar.vw-mini-sb .nav-submenu,
-  .left-sidebar.vw-mini-sb #vwClientOnlyMenus > div:first-child,
-  .left-sidebar.vw-mini-sb .nav-group > div {
-    display: none !important;
-  }
-
-  /* लोगो को सेंटर और छोटा करें */
-  .left-sidebar.vw-mini-sb .sidebar-logo-img {
-    height: 24px !important;
-    margin: 0 auto !important;
-  }
-
-  .left-sidebar.vw-mini-sb .w-monogram-fallback {
-    font-size: 20px !important;
-    margin: 0 auto !important;
-  }
-
-  /* सभी मेन्यू लिंक्स का टेक्स्ट छिपाएँ और आइकन को बीच में लाएँ */
-  .left-sidebar.vw-mini-sb .sidebar-nav a,
-  .left-sidebar.vw-mini-sb .nav-parent-toggle,
-  .left-sidebar.vw-mini-sb .nav-parent-left {
-    font-size: 0 !important;
-    justify-content: center !important;
-    padding: 9px 0 !important;
-    gap: 0 !important;
-    width: 100% !important;
-  }
-
-  /* केवल आइकन का साइज़ दिखाएँ */
-  .left-sidebar.vw-mini-sb .nav-ico {
-    font-size: 16px !important;
-    line-height: 1 !important;
-    margin: 0 !important;
-    display: inline-block !important;
-  }
+/* ==================== SIDEBAR COMPACT (SMALL) MODE — CLEAN FINAL ==================== */
+.left-sidebar {
+  width: 225px;
+  min-width: 225px;
+  flex: 0 0 225px;
+  transition: width 0.25s ease;
 }
 
-      
+.left-sidebar.vw-mini-sb {
+  width: 64px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  flex: 0 0 64px !important;
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+  overflow: hidden !important;
+}
+
+.left-sidebar.vw-mini-sb .brand-centered h1,
+.left-sidebar.vw-mini-sb .brand-centered span,
+.left-sidebar.vw-mini-sb .sidebar-bottom-arn,
+.left-sidebar.vw-mini-sb .caret-arrow,
+.left-sidebar.vw-mini-sb .nav-submenu,
+.left-sidebar.vw-mini-sb #vwClientOnlyMenus > div:first-child,
+.left-sidebar.vw-mini-sb .nav-group > div {
+  display: none !important;
+}
+
+.left-sidebar.vw-mini-sb .sidebar-logo-img {
+  height: 24px !important;
+  margin: 0 auto !important;
+}
+
+.left-sidebar.vw-mini-sb .w-monogram-fallback {
+  font-size: 20px !important;
+  margin: 0 auto !important;
+}
+
+.left-sidebar.vw-mini-sb .sidebar-nav a,
+.left-sidebar.vw-mini-sb .nav-parent-toggle,
+.left-sidebar.vw-mini-sb .nav-parent-left {
+  font-size: 0 !important;
+  justify-content: center !important;
+  padding: 9px 0 !important;
+  gap: 0 !important;
+  width: 100% !important;
+}
+
+.left-sidebar.vw-mini-sb .nav-ico {
+  font-size: 16px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  display: inline-block !important;
+}
+
