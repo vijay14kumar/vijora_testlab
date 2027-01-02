@@ -1497,7 +1497,7 @@
         return (Math.pow(latest.nav / closest.nav, 1 / years) - 1) * 100;
     }
 
-    // Kuvera se AUM, Fund Manager, Asset Allocation (Equity/Debt/Cash), Exit Load लाना
+       // Kuvera se AUM, Fund Manager, Asset Allocation (Equity/Debt/Cash), Exit Load लाना
     async function fetchKuveraRichMeta(scheme) {
         const codeStr = String(scheme.c);
         if (kuveraDetailCache[codeStr]) return kuveraDetailCache[codeStr];
@@ -1505,8 +1505,8 @@
         const nLower = scheme.n.toLowerCase();
         const fallbackMeta = {
             fundHouse: scheme.n.split(" ")[0] + " Mutual Fund",
-            fundManager: "AMC Investment Team",
-            aum: "N/A",
+            fundManager: "AMC Fund Management Team",
+            aum: "Not Disclosed",
             exitLoad: nLower.includes("elss") ? "Nil (3Y Lock-in)" : (nLower.includes("liquid") ? "Nil / Graded (7d)" : "1.0% (within 365 days)"),
             riskLevel: nLower.includes("liquid") || nLower.includes("overnight") ? "Low to Moderate Risk" : (nLower.includes("debt") ? "Moderate Risk" : "Very High Risk"),
             equityPct: nLower.includes("liquid") || nLower.includes("debt") || nLower.includes("gilt") ? 0 : (nLower.includes("balanced") || nLower.includes("hybrid") ? 65 : 94),
@@ -1514,26 +1514,42 @@
             cashPct: nLower.includes("liquid") || nLower.includes("debt") ? 8 : (nLower.includes("balanced") || nLower.includes("hybrid") ? 7 : 6)
         };
 
+        const KUVERA_BASE = "https://api." + "kuvera.in" + "/mf/api/v4/fund_schemes/";
+        const CAPTNEMO_BASE = "https://mf." + "captnemo.in" + "/kuvera/";
+        const PROXY = "https://corsproxy.io" + "/?";
+
         try {
             let dirMap = null;
             const saved = localStorage.getItem("vw_kuvera_dir_v1");
             if (saved) {
                 const p = JSON.parse(saved);
-                if (p && p.map) dirMap = p.map;
+                if (p && p.map && Object.keys(p.map).length > 100) dirMap = p.map;
             }
+
             if (!dirMap) {
-                const listRes = await fetch("https://kuvera.in");
-                if (listRes.ok) {
-                    const listJson = await listRes.json();
-                    dirMap = {};
-                    const walk = (node) => {
-                        if (Array.isArray(node)) {
-                            node.forEach(item => { if (item && item.name && item.code) dirMap[cleanMatchKey(item.name)] = item.code; });
-                        } else if (node && typeof node === "object") {
-                            Object.values(node).forEach(walk);
+                const listEndpoints = [
+                    KUVERA_BASE + "list.json",
+                    PROXY + encodeURIComponent(KUVERA_BASE + "list.json")
+                ];
+                for (const lUrl of listEndpoints) {
+                    try {
+                        const listRes = await fetch(lUrl);
+                        if (!listRes.ok) continue;
+                        const listJson = await listRes.json();
+                        dirMap = {};
+                        const walk = (node) => {
+                            if (Array.isArray(node)) {
+                                node.forEach(item => { if (item && item.name && item.code) dirMap[cleanMatchKey(item.name)] = item.code; });
+                            } else if (node && typeof node === "object") {
+                                Object.values(node).forEach(walk);
+                            }
+                        };
+                        walk(listJson);
+                        if (Object.keys(dirMap).length > 100) {
+                            try { localStorage.setItem("vw_kuvera_dir_v1", JSON.stringify({ ts: Date.now(), map: dirMap })); } catch (e) {}
+                            break;
                         }
-                    };
-                    walk(listJson);
+                    } catch (e) {}
                 }
             }
 
@@ -1543,9 +1559,11 @@
                 return fallbackMeta;
             }
 
+            const targetUrl = KUVERA_BASE + kCode + ".json";
             const urls = [
-                `https://kuvera.in{kCode}.json`,
-                `https://captnemo.in{kCode}`
+                CAPTNEMO_BASE + kCode,
+                targetUrl,
+                PROXY + encodeURIComponent(targetUrl)
             ];
 
             for (const u of urls) {
@@ -1555,9 +1573,17 @@
                     const raw = await res.json();
                     const info = Array.isArray(raw) ? raw[0] : raw;
                     if (info && typeof info === "object") {
-                        const aumVal = info.aum ? `₹${Number(info.aum).toLocaleString("en-IN", { maximumFractionDigits: 0 })} Cr` : fallbackMeta.aum;
-                        let eq = fallbackMeta.equityPct, db = fallbackMeta.debtPct, cs = fallbackMeta.cashPct;
+                        let aumVal = fallbackMeta.aum;
+                        if (info.aum !== undefined && info.aum !== null && !isNaN(Number(info.aum))) {
+                            const numAum = Number(info.aum);
+                            const aumInCr = numAum > 500000 ? (numAum / 100) : numAum;
+                            aumVal = `₹${aumInCr.toLocaleString("en-IN", { maximumFractionDigits: 0 })} Cr`;
+                        }
 
+                        let mgr = info.fund_manager || info.fundManager || fallbackMeta.fundManager;
+                        if (Array.isArray(mgr)) mgr = mgr.join(", ");
+
+                        let eq = fallbackMeta.equityPct, db = fallbackMeta.debtPct, cs = fallbackMeta.cashPct;
                         if (info.asset_allocation && typeof info.asset_allocation === "object") {
                             eq = Number(info.asset_allocation.equity ?? info.asset_allocation.Equity ?? eq);
                             db = Number(info.asset_allocation.debt ?? info.asset_allocation.Debt ?? db);
@@ -1570,7 +1596,7 @@
 
                         const rich = {
                             fundHouse: info.fund_house || fallbackMeta.fundHouse,
-                            fundManager: info.fund_manager || fallbackMeta.fundManager,
+                            fundManager: mgr,
                             aum: aumVal,
                             exitLoad: info.exit_load ? String(info.exit_load).slice(0, 48) : fallbackMeta.exitLoad,
                             riskLevel: info.crisil_rating || info.riskometer || fallbackMeta.riskLevel,
