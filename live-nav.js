@@ -63,16 +63,40 @@
     let kuveraMapCache = null;
     let kuveraMapPromise = null;
 
-    // 1. Apni site ke nav_data.json se Regular Plans load karein
-       function updateLiveNavDisplay(scheme) {
-        // जैसे ही ग्राहक कोई फंड चुने, नीचे का पूरा NAV और चार्ट कार्ड दिखाएं
-        const promptBox = document.getElementById("vwSelectFundPrompt");
-        if (promptBox) promptBox.style.display = "none";
-        const explorerGrid = document.querySelector(".mf-explorer-grid");
-        if (explorerGrid) explorerGrid.style.display = "";
+    // 1. Apni site ke nav_data.json se Regular Plans load karein (Bina kisi default fund ke)
+    async function loadVijoraMasterNav() {
+        updateStatusBadge("⏳ Loading Regular Mutual Fund schemes...");
 
-        currentScheme = scheme;
-        const formattedNav = `₹${Number(scheme.v).toFixed(2)}`;
+        const explorerGrid = document.querySelector(".mf-explorer-grid");
+        if (explorerGrid) {
+            explorerGrid.style.display = "none";
+            if (!document.getElementById("vwSelectFundPrompt")) {
+                const promptBox = document.createElement("div");
+                promptBox.id = "vwSelectFundPrompt";
+                promptBox.style.cssText = "background: #FBF8F1; border: 1px dashed #C89B3C; border-radius: 10px; padding: 28px 18px; text-align: center; color: #0B1F3A; font-size: 13.5px; font-weight: 500; margin-top: 12px;";
+                promptBox.innerHTML = "🔍 <strong>Search any Mutual Fund scheme above</strong> or click on a quick fund chip to view its live AMFI NAV, performance graph &amp; trailing returns.";
+                explorerGrid.parentNode.insertBefore(promptBox, explorerGrid);
+            }
+        }
+
+        for (const baseUrl of NAV_MASTER_URLS) {
+            try {
+                const sep = baseUrl.includes("?") ? "&" : "?";
+                const response = await fetch(`${baseUrl}${sep}t=${Date.now()}`, { cache: "no-store" });
+                if (!response.ok) continue;
+
+                const data = await response.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    vijoraNavCache = data.filter(item => !item.n.toLowerCase().includes("direct plan"));
+                    const countFormatted = vijoraNavCache.length.toLocaleString("en-IN");
+                    updateStatusBadge(`✓ Live Search Ready! (${countFormatted} Regular Schemes) Select a fund to view NAV.`);
+                    return;
+                }
+            } catch (err) {}
+        }
+        updateStatusBadge("⚠️ Unable to load NAV master file.");
+    }
+
 
 
     // 2. Seedha `./history/{code}.json` se real graph load karein (+ Smart MFapi Fallback)
