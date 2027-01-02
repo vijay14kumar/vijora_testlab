@@ -740,6 +740,42 @@
         });
     }
 
+    // =========================================================================
+    // RESET MUTUAL FUND TAB WHEN RETURNING FROM OTHER PAGES/TABS
+    // =========================================================================
+    function resetMutualFundExplorer() {
+        const explorerGrid = document.querySelector(".mf-explorer-grid");
+        if (explorerGrid) {
+            explorerGrid.style.display = "none";
+        }
+
+        const promptBox = document.getElementById("vwSelectFundPrompt");
+        if (promptBox) {
+            promptBox.style.display = "block";
+        }
+
+        document.querySelectorAll("#mfQuickChips .chip, .chip").forEach(c => {
+            c.classList.remove("active");
+        });
+
+        const searchInput = getOrCreateSearchInput();
+        if (searchInput) {
+            searchInput.value = "";
+        }
+    }
+
+    document.addEventListener("click", (e) => {
+        const navTrigger = e.target.closest("[data-nav], #mainNav a, .nav-link, .tab-btn");
+        if (navTrigger) {
+            setTimeout(() => {
+                const mfView = document.getElementById("view-mutual-funds");
+                if (mfView && mfView.classList.contains("active") && !e.target.closest(".clickable-row")) {
+                    resetMutualFundExplorer();
+                }
+            }, 50);
+        }
+    });
+  
     function detectCategoryFromName(name) {
         const n = name.toLowerCase();
         if (n.includes("flexi cap") || n.includes("flexicap")) return "Equity: Flexi Cap";
